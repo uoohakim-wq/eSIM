@@ -1,0 +1,92 @@
+import Link from "next/link";
+import { Calculator } from "lucide-react";
+import { LAST_UPDATED, SITE_NAME } from "@/data/japanData";
+import { BUSINESS_INFO, SOCIAL_LINKS } from "@/data/siteContent";
+import { NAV_SECTIONS, sectionHref, type SectionId } from "@/components/site/SiteHeader";
+
+interface Props {
+  localSections: readonly SectionId[];
+}
+
+const activeSocialLinks = SOCIAL_LINKS.filter((link) => link.href);
+
+export default function SiteFooter({ localSections }: Props) {
+  return (
+    // 모바일 하단 고정 바에 가리지 않도록 아래 여백 확보
+    <footer className="bg-brand-deep pb-28 text-white md:pb-0">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1.4fr]">
+        <div>
+          <Link href="/" className="inline-flex items-center gap-2 rounded-full focus-visible:outline-white">
+            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white text-brand-deep">
+              <Calculator className="size-4" strokeWidth={2.5} />
+            </span>
+            <span className="text-lg font-black tracking-tight">{SITE_NAME}</span>
+          </Link>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/90">
+            여행 고정비를 1인 기준으로 계산하고, 직계약 인하우스 상품으로 연결합니다.
+          </p>
+        </div>
+
+        <nav aria-label="바로가기">
+          <h2 className="text-sm font-bold">바로가기</h2>
+          <ul className="mt-4 space-y-2 text-sm">
+            {NAV_SECTIONS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={sectionHref(item.id, localSections)}
+                  className="text-white/90 underline-offset-4 hover:text-white hover:underline focus-visible:outline-white"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="text-sm">
+          <h2 className="font-bold">고객센터</h2>
+          <p className="mt-4 text-white/90">
+            전화 {BUSINESS_INFO.phone} · {BUSINESS_INFO.csHours}
+          </p>
+          <p className="mt-1 break-all text-white/90">이메일 {BUSINESS_INFO.email}</p>
+          {activeSocialLinks.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {activeSocialLinks.map((link) => (
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block rounded-full border border-white/40 px-3 py-1 text-xs font-semibold hover:bg-white/10 focus-visible:outline-white"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ul className="mt-6 space-y-1 break-keep text-xs text-white/90">
+            <li>
+              상호 {BUSINESS_INFO.companyName} · 대표 {BUSINESS_INFO.ceo}
+            </li>
+            <li>주소 {BUSINESS_INFO.address}</li>
+            <li>사업자등록번호 {BUSINESS_INFO.bizNumber}</li>
+            <li>통신판매업 신고 {BUSINESS_INFO.mailOrderNumber}</li>
+            <li>관광사업 등록 {BUSINESS_INFO.tourismNumber}</li>
+            <li>호스팅 제공 {BUSINESS_INFO.hostingProvider}</li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="border-t border-white/20">
+        <div className="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-white/90 sm:px-6">
+          <p>
+            ※ 계산 결과는 평균 시세 기반 추정치이며(기준일 {LAST_UPDATED}), 최종 결제 금액은 예약 시점 판매처 기준입니다.
+          </p>
+          <p>※ 일부 링크는 제휴 링크이며, 이를 통해 구매 시 소정의 수수료를 받을 수 있습니다.</p>
+          <p>© {LAST_UPDATED.slice(0, 4)} {SITE_NAME}</p>
+        </div>
+      </div>
+    </footer>
+  );
+}

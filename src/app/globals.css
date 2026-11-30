@@ -1,1 +1,48 @@
 @import "tailwindcss";
+
+/* 브랜드 디자인 토큰 — 색상은 이곳에서만 변경 */
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  --color-brand: #47a615; /* Primary: CTA·활성 탭·포커스 */
+  --color-brand-hover: #3a8a10;
+  --color-brand-deep: #235908; /* 넓은 초록 배경 섹션 전용 (흰 글씨) */
+  --color-brand-tint: #edf7e6; /* 연한 강조 배경 */
+  --color-brand-tint-ink: #1f4f07; /* tint 위 텍스트 */
+
+  --color-surface-alt: #f5f7f5;
+  --color-ink: #111810;
+  --color-ink-sub: #4b5548;
+  --color-ink-muted: #7a8577;
+  --color-line: #d4ddd0;
+  --color-line-soft: #e2e8df;
+  --color-timeline: #dce3d9;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* 고정 GNB 높이만큼 앵커 이동 위치 보정 (모바일은 메뉴 줄 포함) */
+    scroll-padding-top: 7rem;
+    /* 모바일 하단 고정 바에 포커스 요소가 가려지지 않도록 */
+    scroll-padding-bottom: 6rem;
+  }
+
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-top: 5rem;
+      scroll-padding-bottom: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+}
