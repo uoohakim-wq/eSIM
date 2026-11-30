@@ -1,6 +1,5 @@
 import {
   AFFILIATE_LINKS,
-  POCKET_WIFI,
   TELECOM_RATES,
   getRentalCarClass,
   type CityData,
@@ -14,10 +13,14 @@ import {
   ESIM_PLAN_COUNT,
   type DataNeed,
 } from "@/lib/esim";
-import { CHANNEL_LABELS, ROAMING_PLANS } from "@/data/esimPlans";
+import { CHANNEL_LABELS, ESIM_PLANS, ROAMING_PLANS } from "@/data/esimPlans";
+
+const ESIM_PROVIDERS = [...new Set(ESIM_PLANS.map((p) => p.provider))];
 import { roundTo10 } from "@/lib/format";
 import { rentalDaysForTrip } from "@/lib/rental";
-import { pocketWifiTotalKrw, rentalDailyKrw, transitQuote, type TransitQuote } from "@/lib/transit";
+import { rentalDailyKrw, transitQuote, type TransitQuote } from "@/lib/transit";
+import { matchWifiPlans } from "@/lib/wifi";
+import { PICKUP_LABELS, WIFI_PLANS, WIFI_PROVIDERS } from "@/data/wifiPlans";
 
 export type TelecomKey = "esim" | "wifi" | "roaming";
 
@@ -42,16 +45,24 @@ export interface RankedTelecom {
   isEstimate: boolean;
 }
 
+export type TelecomType = "esim" | "wifi";
+
+export const TELECOM_TYPES: { key: TelecomType; label: string }[] = [
+  { key: "esim", label: "eSIM" },
+  { key: "wifi", label: "포켓 와이파이" },
+];
+
 export interface TripQuote {
   telecom: {
+    type: TelecomType;
     roaming: TelecomOption;
-    esim: TelecomOption | null; // eSIM 미지원 폰 포함 시 null
-    wifi: TelecomOption;
-    best: TelecomOption;
+    primary: TelecomOption; // 선택한 통신 수단(eSIM 또는 포켓 와이파이)의 최저가
+    best: TelecomOption; // primary와 로밍 중 더 싼 쪽
     savedTotal: number; // 로밍 대비 일행 전체 절약액
     savedPerPerson: number;
-    ranked: RankedTelecom[]; // 1인 가격순 (eSIM은 조건에 맞는 요금제 전부)
-    comparedPlans: number; // 실제로 비교한 요금제 수 (eSIM 판매처 요금제 + 로밍 상품, 조건 무관)
+    ranked: RankedTelecom[]; // 선택한 수단의 조건 맞는 요금제 전부 + 로밍 최저, 1인 가격순
+    comparedPlans: number; // 비교한 요금제 수 (선택 수단 요금표 + 로밍 상품, 조건 무관)
+    providers: string[]; // 비교한 판매처
   };
   transport: {
     transitPerPerson: number;
@@ -72,12 +83,12 @@ export function quoteTrip(
   city: CityData,
   days: number,
   people: number,
-  noEsimSupport: boolean,
+  type: TelecomType,
   dataNeed: DataNeed = DEFAULT_FILTERS.dataNeed,
 ): TripQuote {
   const perPerson = (total: number) => roundTo10(total / people);
 
-  // 로밍·eSIM은 요금표의 실제 요금제 기준 (아래 비교 목록과 같은 데이터 조건) → 없을 때만 평균 시세
+  // 로밍 기준선: 요금표의 실제 상품 (같은 데이터 조건) → 없을 때만 평균 단가
   const roamingPlan = cheapestRoaming(days, dataNeed);
   const roamingPer = roamingPlan?.price ?? TELECOM_RATES.roamingDailyPerPerson * days;
   const roaming: TelecomOption = {
@@ -94,42 +105,67 @@ export function quoteTrip(
     isAffiliate: false,
   };
 
-  let esim: TelecomOption | null = null;
-  const esimMatches = noEsimSupport ? [] : matchEsimPlans(days, { ...DEFAULT_FILTERS, dataNeed });
-  if (!noEsimSupport) {
-    const esimPlan = esimMatches[0];
-    const esimPer = esimPlan?.price ?? TELECOM_RATES.esimDailyPerPerson * days;
-    esim = {
+  let primary: TelecomOption;
+  let typeRows: RankedTelecom[];
+  let typePlanCount: number;
+  let providers: string[];
+
+  if (type === "esim") {
+    // eSIM: 1인 1개씩 (아래 eSIM 비교 목록과 같은 데이터)
+    const matches = matchEsimPlans(days, { ...DEFAULT_FILTERS, dataNeed });
+    const top = matches[0];
+    const per = top?.price ?? TELECOM_RATES.esimDailyPerPerson * days;
+    primary = {
       key: "esim",
       label: "일본 eSIM",
-      detail: esimPlan
-        ? `${esimPlan.plan.provider} ${esimPlan.plan.name}` +
-          (esimPlan.offers.length > 1 ? ` · ${CHANNEL_LABELS[esimPlan.offer.channel]}` : "")
+      detail: top
+        ? `${top.plan.provider} ${top.plan.name}` + (top.offers.length > 1 ? ` · ${CHANNEL_LABELS[top.offer.channel]}` : "")
         : null,
-      isEstimate: !esimPlan,
-      total: esimPer * people,
-      perPerson: esimPer,
-      link: esimPlan?.offer.url ?? AFFILIATE_LINKS.esimGlobal,
-      isAffiliate: esimPlan?.offer.isAffiliate ?? false,
+      isEstimate: !top,
+      total: per * people,
+      perPerson: per,
+      link: top?.offer.url ?? AFFILIATE_LINKS.esimGlobal,
+      isAffiliate: top?.offer.isAffiliate ?? false,
     };
+    typeRows = matches.map((m) => ({
+      id: m.plan.id,
+      kind: "esim" as const,
+      title: m.plan.provider,
+      detail: m.plan.name + (m.offers.length > 1 ? ` · ${CHANNEL_LABELS[m.offer.channel]}` : ""),
+      perPerson: m.price,
+      isEstimate: false,
+    }));
+    typePlanCount = ESIM_PLAN_COUNT;
+    providers = ESIM_PROVIDERS;
+  } else {
+    // 포켓 와이파이: 1대를 일행이 나눠 씀 (1인 = 대여료 ÷ 인원)
+    const matches = matchWifiPlans(days, people, dataNeed);
+    const top = matches[0];
+    const total = top?.total ?? 0;
+    primary = {
+      key: "wifi",
+      label: "포켓 와이파이",
+      detail: top ? `${top.plan.provider} ${top.plan.name}` : null,
+      isEstimate: false,
+      total,
+      perPerson: perPerson(total),
+      link: top?.plan.url ?? null,
+      isAffiliate: top?.plan.isAffiliate ?? false,
+    };
+    typeRows = matches.map((m) => ({
+      id: m.plan.id,
+      kind: "wifi" as const,
+      title: m.plan.provider,
+      detail: `${m.plan.name} · ${PICKUP_LABELS[m.plan.pickup]}` + (people > 1 ? ` · 1대를 ${people}명이 나눠 쓰기` : ""),
+      perPerson: m.perPerson,
+      isEstimate: false,
+    }));
+    typePlanCount = WIFI_PLANS.length;
+    providers = WIFI_PROVIDERS;
   }
 
-  // 포켓 와이파이: 공식 요금 (1대 대여료를 인원수로 나눔)
-  const wifiTotal = pocketWifiTotalKrw(days);
-  const wifi: TelecomOption = {
-    key: "wifi",
-    label: "포켓 와이파이",
-    detail: `${POCKET_WIFI.provider} ${POCKET_WIFI.plan}`,
-    isEstimate: false,
-    total: wifiTotal,
-    perPerson: perPerson(wifiTotal),
-    link: POCKET_WIFI.url,
-    isAffiliate: POCKET_WIFI.isAffiliate,
-  };
-
-  // 동률이면 앞쪽(eSIM → 포켓 와이파이 → 로밍)을 우선
-  const candidates = [esim, wifi, roaming].filter((o): o is TelecomOption => o !== null);
-  const best = candidates.reduce((acc, o) => (o.total < acc.total ? o : acc));
+  // 선택 수단에 조건 맞는 요금제가 없으면 로밍이 최저
+  const best = typeRows.length > 0 && primary.total <= roaming.total ? primary : roaming;
 
   // 운영사 공식 요금 기준 (공항 왕복 + 시내 패스)
   const transit = transitQuote(city, days);
@@ -143,24 +179,9 @@ export function quoteTrip(
   const withTransit = best.perPerson + transitPerPerson;
   const withRental = best.perPerson + rentalPerPerson;
 
-  // 비교 근거: 조건에 맞는 eSIM 요금제 전부 + 포켓 와이파이 + 로밍 최저를 1인 가격순으로
+  // 비교 근거: 선택 수단의 조건 맞는 요금제 전부 + 로밍 최저를 1인 가격순으로
   const ranked: RankedTelecom[] = [
-    ...esimMatches.map((m) => ({
-      id: m.plan.id,
-      kind: "esim" as const,
-      title: m.plan.provider,
-      detail: m.plan.name + (m.offers.length > 1 ? ` · ${CHANNEL_LABELS[m.offer.channel]}` : ""),
-      perPerson: m.price,
-      isEstimate: false,
-    })),
-    {
-      id: "wifi",
-      kind: "wifi" as const,
-      title: "포켓 와이파이",
-      detail: `${POCKET_WIFI.provider} ${POCKET_WIFI.plan}` + (people > 1 ? ` · 1대를 ${people}명이 나눠 쓰기` : " · 1대"),
-      perPerson: wifi.perPerson,
-      isEstimate: false,
-    },
+    ...typeRows,
     {
       id: "roaming",
       kind: "roaming" as const,
@@ -173,14 +194,15 @@ export function quoteTrip(
 
   return {
     telecom: {
+      type,
       roaming,
-      esim,
-      wifi,
+      primary,
       best,
       savedTotal: roaming.total - best.total,
       savedPerPerson: roaming.perPerson - best.perPerson,
       ranked,
-      comparedPlans: (noEsimSupport ? 0 : ESIM_PLAN_COUNT) + ROAMING_PLANS.length + 1,
+      comparedPlans: typePlanCount + ROAMING_PLANS.length,
+      providers: [...providers, "통신사 로밍"],
     },
     transport: { transitPerPerson, transit, car, rentalDays, carTotal, rentalPerPerson },
     perPerson: { withTransit, withRental, lowest: Math.min(withTransit, withRental) },

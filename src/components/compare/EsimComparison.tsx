@@ -21,6 +21,8 @@ import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
+import TelecomTypeSwitch from "@/components/compare/TelecomTypeSwitch";
+import type { TelecomType } from "@/lib/calc";
 
 const INITIAL_VISIBLE = 8;
 const NETWORK_KEYS = Object.keys(NETWORK_LABELS) as NetworkKey[];
@@ -32,6 +34,7 @@ interface Props {
   filters: PlanFilters;
   onDaysChange: (days: number) => void;
   onFiltersChange: (filters: PlanFilters) => void;
+  onTelecomTypeChange: (type: TelecomType) => void;
 }
 
 function hotspotText(hotspot: boolean | null) {
@@ -172,7 +175,7 @@ function PlanRow({
 }
 
 // 다나와식 요금제 목록: 일정·데이터 조건을 덮는 요금제를 판매처별 최저 1개씩, 가장 싼 판매 채널 가격순으로
-export default function EsimComparison({ citySlug, days, people, filters, onDaysChange, onFiltersChange }: Props) {
+export default function EsimComparison({ citySlug, days, people, filters, onDaysChange, onFiltersChange, onTelecomTypeChange }: Props) {
   const [showAll, setShowAll] = useState(false);
   const matches = useMemo(() => matchEsimPlans(days, filters), [days, filters]);
   const roaming = useMemo(() => cheapestRoaming(days, filters.dataNeed), [days, filters.dataNeed]);
@@ -200,6 +203,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
 
         {/* ── 조건 ── */}
         <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
+          <TelecomTypeSwitch value="esim" onChange={onTelecomTypeChange} />
           <div className="max-w-xs">
             <Stepper
               label="여행 일정 (계산기와 연동)"

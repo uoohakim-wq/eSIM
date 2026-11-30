@@ -5,7 +5,7 @@ import { ArrowRight, CarFront, ChevronDown, Divide, Dot, Equal, Minus, TrainFron
 import { CITIES, LAST_UPDATED, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
 import { INCLUDE_OPTIONS, INHOUSE_ENABLED, type IncludeOptionKey, type IncludeOptions } from "@/data/products";
-import type { TelecomKey, TripQuote } from "@/lib/calc";
+import { TELECOM_TYPES, type TelecomKey, type TelecomType, type TripQuote } from "@/lib/calc";
 import { DATA_NEED_LABEL, type DataNeed } from "@/lib/esim";
 import { formatKoreanApprox, formatNightsDays, formatNumber, formatWon } from "@/lib/format";
 import Stepper from "@/components/ui/Stepper";
@@ -26,14 +26,14 @@ interface Props {
   city: CityData;
   days: number;
   people: number;
-  noEsimSupport: boolean;
+  telecomType: TelecomType;
   dataNeed: DataNeed;
   includeOptions: IncludeOptions;
   quote: TripQuote;
   onCityChange: (slug: string) => void;
   onDaysChange: (days: number) => void;
   onPeopleChange: (people: number) => void;
-  onToggleEsim: () => void;
+  onTelecomTypeChange: (type: TelecomType) => void;
   onToggleOption: (key: IncludeOptionKey) => void;
   onCompareEsim: () => void;
   onCompareRental: () => void;
@@ -106,14 +106,14 @@ export default function CalculatorCard({
   city,
   days,
   people,
-  noEsimSupport,
+  telecomType,
   dataNeed,
   includeOptions,
   quote,
   onCityChange,
   onDaysChange,
   onPeopleChange,
-  onToggleEsim,
+  onTelecomTypeChange,
   onToggleOption,
   onCompareEsim,
   onCompareRental,
@@ -203,12 +203,19 @@ export default function CalculatorCard({
         )}
 
         <fieldset>
-          <legend className="text-sm font-semibold text-ink-sub">통신 조건</legend>
-          <div className="mt-2">
-            <TogglePill pressed={noEsimSupport} onToggle={onToggleEsim}>
-              eSIM 미지원 휴대폰 포함
-            </TogglePill>
+          <legend className="text-sm font-semibold text-ink-sub">통신 수단</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {TELECOM_TYPES.map((t) => (
+              <TogglePill key={t.key} pressed={telecomType === t.key} onToggle={() => onTelecomTypeChange(t.key)}>
+                {t.label}
+              </TogglePill>
+            ))}
           </div>
+          <p className="mt-2 text-xs text-ink-sub">
+            {telecomType === "esim"
+              ? "eSIM은 1인 1개씩 필요해요. eSIM이 안 되는 휴대폰이 있다면 포켓 와이파이를 골라 보세요."
+              : "포켓 와이파이는 1대를 일행이 나눠 써서 인원이 많을수록 1인 금액이 내려가요."}
+          </p>
         </fieldset>
       </div>
 
@@ -222,10 +229,11 @@ export default function CalculatorCard({
         {/* 비교 근거: 여러 안을 한 줄로 세워 최저가를 바로 확인 */}
         <div className="mt-3">
           <CompareEvidence
-            runKey={`${city.slug}-${days}-${people}-${noEsimSupport}-${dataNeed}`}
+            runKey={`${city.slug}-${days}-${people}-${telecomType}-${dataNeed}`}
             ranked={telecom.ranked}
             comparedPlans={telecom.comparedPlans}
-            noEsim={noEsimSupport}
+            providers={telecom.providers}
+            seeAllLabel={telecomType === "esim" ? "eSIM 전체 비교 보기" : "포켓 와이파이 전체 비교 보기"}
             onSeeAll={onCompareEsim}
           />
         </div>
@@ -254,8 +262,8 @@ export default function CalculatorCard({
             <TimelineRow
               icon={<Divide className="size-3.5" strokeWidth={3} />}
               label={`포켓 와이파이 1대 ÷ ${people}명`}
-              sub={`1대 ${formatWon(telecom.wifi.total)}`}
-              value={<RollingNumber value={telecom.wifi.perPerson} className="text-ink" />}
+              sub={`1대 ${formatWon(telecom.best.total)}`}
+              value={<RollingNumber value={telecom.best.perPerson} className="text-ink" />}
             />
           )}
           <TimelineRow

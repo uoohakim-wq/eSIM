@@ -116,7 +116,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "no-esim",
     question: "eSIM이 안 되는 휴대폰이 있으면 어떻게 하나요?",
     answer:
-      "계산기에서 'eSIM 미지원 휴대폰 포함'을 켜면 eSIM을 빼고 포켓 와이파이와 통신사 로밍만 비교해요.",
+      "계산기의 통신 수단에서 '포켓 와이파이'를 고르면 판매처별 포켓 와이파이 요금을 비교해요. 1대를 일행이 나눠 쓰기 때문에 eSIM이 안 되는 휴대폰도 함께 쓸 수 있어요.",
   },
   {
     id: "wifi-vs-esim",

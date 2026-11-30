@@ -83,19 +83,6 @@ export const RENTAL_RATES = {
   basis: "대형 4사 정가 + 면책보상(CDW) 중앙값 · 통상기",
 };
 
-// ── 포켓 와이파이: 와이파이도시락 일본 무제한 공식 요금 (VAT 포함, 한국 수령) ──
-// 6일째부터 할인 단가. 선택 보험(안심플랜 990원/일)·택배비 제외
-export const POCKET_WIFI = {
-  provider: "와이파이도시락",
-  plan: "일본 무제한",
-  dailyKrw: 4900,
-  discountedDailyKrw: 3900,
-  discountFromDay: 6,
-  url: "https://www.wifidosirak.com/v3/oversea_price",
-  isAffiliate: false,
-  checkedAt: "2026-11-30",
-};
-
 export const AFFILIATE_LINKS = {
   esimGlobal: "https://example.com/your-airalo-or-saily-link", // 요금표에 맞는 eSIM이 없을 때만 쓰는 대체 링크
 };

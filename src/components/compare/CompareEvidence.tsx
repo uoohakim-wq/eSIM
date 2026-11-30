@@ -1,23 +1,22 @@
 import { ArrowRight } from "lucide-react";
-import { ESIM_PLANS } from "@/data/esimPlans";
 import type { RankedTelecom } from "@/lib/calc";
 import { formatWon } from "@/lib/format";
 import RollingNumber from "@/components/ui/RollingNumber";
 
-const ESIM_PROVIDERS = [...new Set(ESIM_PLANS.map((p) => p.provider))];
 const TOP_N = 3;
 
 interface Props {
   runKey: string; // 조건이 바뀌면 값이 바뀜 → 진행 바·판매처 체크 모션 재생
   ranked: RankedTelecom[];
   comparedPlans: number;
-  noEsim: boolean;
+  providers: string[]; // 비교한 판매처·수단 (칩 표시)
+  seeAllLabel: string;
   onSeeAll: () => void;
 }
 
 // "여러 안을 비교했더니 이게 제일 싸다"를 바로 납득할 수 있게: 비교 대상 + 1인 가격순 TOP 3 + 차액
-export default function CompareEvidence({ runKey, ranked, comparedPlans, noEsim, onSeeAll }: Props) {
-  const sources = [...(noEsim ? [] : ESIM_PROVIDERS), "포켓 와이파이", "통신사 로밍"];
+export default function CompareEvidence({ runKey, ranked, comparedPlans, providers, seeAllLabel, onSeeAll }: Props) {
+  const sources = providers;
   const top = ranked.slice(0, TOP_N);
   const best = top[0];
   const rest = ranked.length - top.length;
@@ -88,13 +87,13 @@ export default function CompareEvidence({ runKey, ranked, comparedPlans, noEsim,
           {rest > 0 && `그 외 ${rest}개`}
           {roaming && !roamingInTop && ` · 통신사 로밍 최저 ${formatWon(roaming.perPerson)}`}
         </span>
-        {!noEsim && (
+        {(
           <button
             type="button"
             onClick={onSeeAll}
             className="inline-flex items-center gap-1 rounded-full font-bold text-brand-deep underline-offset-4 hover:underline"
           >
-            전체 비교 보기
+            {seeAllLabel}
             <ArrowRight className="size-3.5" aria-hidden />
           </button>
         )}

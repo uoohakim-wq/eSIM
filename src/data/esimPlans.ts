@@ -54,9 +54,12 @@ export const FX_USD_KRW = { rate: 1335, checkedAt: "2026-11-27" };
 const usdToKrw = (usd: number) => Math.round((usd * FX_USD_KRW.rate) / 10) * 10;
 
 // ── 판매처 링크: 제휴 승인 후 url을 제휴 링크로 바꾸고 isAffiliate: true ──────
-// 제휴 프로그램: Airalo(Travelpayouts 12%), Holafly(자체), Nomad(Refersion) / 도시락·로밍도깨비·말톡은 공개 프로그램 없음
+// 제휴: Airalo·Saily(Travelpayouts 연결 완료), Holafly(자체), Nomad(Refersion) / 도시락·로밍도깨비·말톡은 공개 프로그램 없음
 const PROVIDER_LINKS = {
-  airalo: { url: "https://www.airalo.com/japan-esim", isAffiliate: false },
+  // Travelpayouts 제휴 링크 (→ airalo.com/japan-esim)
+  airalo: { url: "https://airalo.tp.st/mstIIHTp", isAffiliate: true },
+  // Travelpayouts 제휴 링크 (→ saily.com/ko/esim-japan) — 공식 요금 확보 후 요금제 추가 시 사용
+  saily: { url: "https://saily.tp.st/QcxMiZP4", isAffiliate: true },
   holafly: { url: "https://esim.holafly.com/esim-japan/", isAffiliate: false },
   nomad: { url: "https://www.nomadesim.com/japan-esim", isAffiliate: false },
   dosirak: { url: "https://dosirakesim.com/Product/List?cId=JPN", isAffiliate: false },

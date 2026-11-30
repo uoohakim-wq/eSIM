@@ -50,7 +50,7 @@ function priceMatch(plan: TelecomPlan, days: number): PlanMatch {
 
 const DAILY_GB_NEED: Record<"daily1" | "daily2", number> = { daily1: 1, daily2: 2 };
 
-function meetsDataNeed(data: DataAllowance, days: number, need: DataNeed): boolean {
+export function meetsDataNeed(data: DataAllowance, days: number, need: DataNeed): boolean {
   if (need === "any") return true;
   if (need === "unlimited") return data.kind === "unlimited";
   const required = DAILY_GB_NEED[need];

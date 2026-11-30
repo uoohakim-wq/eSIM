@@ -12,13 +12,14 @@ import {
   type IncludeOptions,
   type InhouseProduct,
 } from "@/data/products";
-import { quoteTrip } from "@/lib/calc";
+import { quoteTrip, type TelecomType } from "@/lib/calc";
 import { DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
 import { formatWon } from "@/lib/format";
 import { useScrolledPast } from "@/lib/useScrolledPast";
 import CalculatorCard from "@/components/landing/CalculatorCard";
 import EsimComparison from "@/components/compare/EsimComparison";
+import WifiComparison from "@/components/compare/WifiComparison";
 import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
@@ -49,7 +50,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [citySlug, setCitySlug] = useState(initialCitySlug);
   const [days, setDays] = useState(initialDays);
   const [people, setPeople] = useState(2);
-  const [noEsimSupport, setNoEsimSupport] = useState(false);
+  const [telecomType, setTelecomType] = useState<TelecomType>("esim");
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
@@ -63,8 +64,8 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
 
   // 계산기 eSIM 금액 = 아래 비교 목록 1위 (같은 데이터 조건) → 두 화면 숫자가 항상 일치
   const quote = useMemo(
-    () => quoteTrip(city, days, people, noEsimSupport, esimFilters.dataNeed),
-    [city, days, people, noEsimSupport, esimFilters.dataNeed],
+    () => quoteTrip(city, days, people, telecomType, esimFilters.dataNeed),
+    [city, days, people, telecomType, esimFilters.dataNeed],
   );
 
   const regionProducts = INHOUSE_PRODUCTS.filter((p) => regionFilter === "all" || p.region === regionFilter);
@@ -137,14 +138,14 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               city={city}
               days={days}
               people={people}
-              noEsimSupport={noEsimSupport}
+              telecomType={telecomType}
               dataNeed={esimFilters.dataNeed}
               includeOptions={includeOptions}
               quote={quote}
               onCityChange={changeCity}
               onDaysChange={setDays}
               onPeopleChange={setPeople}
-              onToggleEsim={() => setNoEsimSupport((v) => !v)}
+              onTelecomTypeChange={setTelecomType}
               onToggleOption={(key: IncludeOptionKey) => setIncludeOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
               onCompareEsim={() => goToCompare("esim", "calculator")}
               onCompareRental={() => goToCompare("rental", "calculator")}
@@ -154,14 +155,29 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
         </div>
       </section>
 
-      <EsimComparison
-        citySlug={city.slug}
-        days={days}
-        people={people}
-        filters={esimFilters}
-        onDaysChange={setDays}
-        onFiltersChange={setEsimFilters}
-      />
+      {/* 계산기에서 고른 통신 수단에 맞춰 eSIM 또는 포켓 와이파이 비교 (데이터 조건 공유) */}
+      {telecomType === "esim" ? (
+        <EsimComparison
+          citySlug={city.slug}
+          days={days}
+          people={people}
+          filters={esimFilters}
+          onDaysChange={setDays}
+          onFiltersChange={setEsimFilters}
+          onTelecomTypeChange={setTelecomType}
+        />
+      ) : (
+        <WifiComparison
+          citySlug={city.slug}
+          days={days}
+          people={people}
+          dataNeed={esimFilters.dataNeed}
+          onDaysChange={setDays}
+          onPeopleChange={setPeople}
+          onDataNeedChange={(dataNeed) => setEsimFilters((f) => ({ ...f, dataNeed }))}
+          onTelecomTypeChange={setTelecomType}
+        />
+      )}
 
       <RentalComparison city={city} days={days} people={people} onDaysChange={setDays} onPeopleChange={setPeople} />
 

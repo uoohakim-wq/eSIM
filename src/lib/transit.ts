@@ -1,4 +1,4 @@
-import { FX_JPY_KRW, POCKET_WIFI, RENTAL_RATES, type CityData, type RentalCarClassKey } from "@/data/japanData";
+import { FX_JPY_KRW, RENTAL_RATES, type CityData, type RentalCarClassKey } from "@/data/japanData";
 import { roundTo10 } from "@/lib/format";
 
 export const jpyToKrw = (jpy: number) => roundTo10((jpy * FX_JPY_KRW.per100) / 100);
@@ -6,13 +6,6 @@ export const jpyToKrw = (jpy: number) => roundTo10((jpy * FX_JPY_KRW.per100) / 1
 // 렌터카 1대 1일 참고가(원): 공식 정가+CDW 중앙값 × 지역 보정
 export const rentalDailyKrw = (city: CityData, key: RentalCarClassKey) =>
   jpyToKrw(RENTAL_RATES.jpyPerDay[key] * city.rentalFactor.value);
-
-// 포켓 와이파이 1대 대여료(원): 할인 시작일부터 낮은 단가
-export function pocketWifiTotalKrw(days: number): number {
-  const fullDays = Math.min(days, POCKET_WIFI.discountFromDay - 1);
-  const discountedDays = Math.max(0, days - fullDays);
-  return fullDays * POCKET_WIFI.dailyKrw + discountedDays * POCKET_WIFI.discountedDailyKrw;
-}
 
 // 체류 일수를 덮는 시내 패스 최저 조합 (예: 3일 → 72시간권 1장, 4일 → 72시간 + 24시간)
 export function minPassCostJpy(options: { days: number; jpy: number }[], days: number): number {
