@@ -47,6 +47,7 @@ export interface TelecomPlan {
   networks: NetworkKey[]; // 확인 못 하면 빈 배열
   hotspot: boolean | null; // 테더링 허용 여부 (null = 확인 불가)
   offers: PlanOffer[]; // 1개 이상
+  sourceName?: string; // 판매처가 쓰는 원래 상품명 (대조용)
 }
 
 // 외화 요금제 원화 환산 기준: 2026-11-27 USD/KRW 종가 1,334.5원 → 1,335원 (카드 해외결제 수수료 별도)
@@ -265,6 +266,7 @@ interface AutoPlan {
   priceKRW: number;
   listKRW: number;
   url: string;
+  sourceName?: string;
 }
 interface AutoSource {
   status: string;
@@ -287,6 +289,7 @@ const AUTO_ESIM_PLANS: TelecomPlan[] = autoSources.flatMap((source) =>
     data: p.data,
     networks: p.networks,
     hotspot: p.hotspot,
+    sourceName: p.sourceName,
     offers: [
       {
         channel: "direct" as const,

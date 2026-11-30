@@ -97,6 +97,9 @@ function PlanRow({
             )}
           </p>
           <h3 className="mt-1 break-keep text-lg font-bold leading-snug text-ink">{plan.name}</h3>
+          {plan.sourceName && (
+            <p className="mt-0.5 break-keep text-xs text-ink-sub">판매처 상품명: {plan.sourceName}</p>
+          )}
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {chips.map((chip) => (
               <li key={chip} className="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold text-ink-sub">

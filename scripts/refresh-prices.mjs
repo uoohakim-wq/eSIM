@@ -70,7 +70,8 @@ async function collectRokebi() {
       hotspot: null,
       priceKRW: price,
       listKRW: list,
-      url: "https://www.rokebi.com/store",
+      url: "https://www.rokebi.com/store", // 상품별 주소가 없는 앱형 스토어
+      sourceName: p.tt,
     });
   }
   return plans;
@@ -110,7 +111,7 @@ async function collectDosirak() {
       hotspot: hs === "Y",
       priceKRW: Number(price),
       listKRW: Number(base),
-      url: "https://dosirakesim.com/Product/List?cId=JPN",
+      url: `https://dosirakesim.com/Product/Detail/1/${code}`, // 해당 상품 상세로 바로 연결
       sourceName: name,
     });
   }
@@ -164,6 +165,7 @@ async function collectMaaltalk() {
         priceKRW: price,
         listKRW: price,
         url: `https://store.maaltalk.com/goods/goods_view.php?goodsNo=${MAALTALK_GOODS}`,
+        sourceName: `${type} ${days}일 (옵션 선택)`,
       });
     });
   }
