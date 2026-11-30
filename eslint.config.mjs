@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // wrangler dev 로컬 임시 파일
+    ".wrangler/**",
   ]),
 ]);
 

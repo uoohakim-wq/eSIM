@@ -2,6 +2,9 @@ import type { MetadataRoute } from "next";
 import { CITIES, DAYS_OPTIONS, SITE_URL, LAST_UPDATED } from "@/data/japanData";
 import { INHOUSE_ENABLED, INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE } from "@/data/products";
 
+// 정적 내보내기(output: "export")에서 빌드 시 파일로 생성
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(LAST_UPDATED);
 

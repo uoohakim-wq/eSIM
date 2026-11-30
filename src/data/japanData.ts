@@ -1,20 +1,14 @@
 export const SITE_NAME = "새로트래블"; // 서비스 워드마크 (도메인 serotravel.co.kr)
 export const SITE_TAGLINE = "일본 eSIM·렌터카 가격 비교";
 
-const PLACEHOLDER_SITE_URL = "https://your-domain.com";
+// 환경변수 NEXT_PUBLIC_SITE_URL이 없을 때 쓰는 기본 도메인 (미리보기 배포 등은 환경변수로 덮어씀)
+const DEFAULT_SITE_URL = "https://serotravel.co.kr";
 export const isServerProduction = typeof window === "undefined" && process.env.NODE_ENV === "production";
 
 // NEXT_PUBLIC_SITE_URL 정규화: 스킴 없으면 https:// 보정, 경로·끝 슬래시 제거(origin만 사용), 형식 오류면 명확한 에러
 function resolveSiteUrl(raw: string | undefined): string {
   const value = raw?.trim();
-  if (!value) {
-    if (isServerProduction) {
-      console.warn(
-        `[japanData] NEXT_PUBLIC_SITE_URL 미설정 → canonical·sitemap·robots가 ${PLACEHOLDER_SITE_URL} 로 생성됩니다.`,
-      );
-    }
-    return PLACEHOLDER_SITE_URL;
-  }
+  if (!value) return DEFAULT_SITE_URL;
   const withScheme = /^https?:\/\//i.test(value) ? value : `https://${value}`;
   try {
     return new URL(withScheme).origin;

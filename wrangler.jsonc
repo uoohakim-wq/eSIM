@@ -1,0 +1,14 @@
+// Cloudflare Workers 배포 설정: next build(output: "export")가 만든 out/ 폴더를 정적 자산으로 서비스
+// Workers Builds 설정 → 빌드 명령 `npm run build`, 배포 명령 `npx wrangler deploy`
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "esim",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./out",
+    // /tokyo/3days → tokyo/3days.html 로 매칭
+    "html_handling": "auto-trailing-slash",
+    // 없는 경로는 404.html을 404 상태 코드로 응답
+    "not_found_handling": "404-page"
+  }
+}

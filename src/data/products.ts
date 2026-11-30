@@ -12,7 +12,9 @@ export const INCLUDE_OPTIONS: { key: IncludeOptionKey; label: string }[] = [
 
 // ── 인하우스 상품 (2단계) ───────────────────────────────────────────────
 // 1단계 핵심은 eSIM·렌터카 가격 비교. 트래픽이 안정된 뒤 true로 켜면
-// 상품 섹션·빠른 보기·상세 페이지·포함 조건 필터·맞춤 견적 버튼이 함께 노출됨
+// 상품 섹션·빠른 보기·포함 조건 필터·맞춤 견적 버튼이 함께 노출됨.
+// 상세 페이지는 정적 내보내기 제약(페이지 0개 경로 불가)으로 비공개 폴더에 보관 중 →
+// 켤 때 src/app/_products 폴더 이름을 src/app/products 로 바꿀 것
 export const INHOUSE_ENABLED = false;
 
 // 샘플 데이터: 실제 판매 상품으로 교체 전까지
