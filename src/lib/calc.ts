@@ -6,6 +6,7 @@ import {
   type RentalCarClass,
 } from "@/data/japanData";
 import { cheapestRoaming, matchEsimPlans, DATA_NEED_LABEL, DEFAULT_FILTERS, type DataNeed } from "@/lib/esim";
+import { CHANNEL_LABELS } from "@/data/esimPlans";
 import { roundTo10 } from "@/lib/format";
 import { rentalDaysForTrip } from "@/lib/rental";
 
@@ -76,11 +77,14 @@ export function quoteTrip(
     esim = {
       key: "esim",
       label: "일본 eSIM",
-      detail: esimPlan ? `${esimPlan.plan.provider} ${esimPlan.plan.name}` : null,
+      detail: esimPlan
+        ? `${esimPlan.plan.provider} ${esimPlan.plan.name}` +
+          (esimPlan.offers.length > 1 ? ` · ${CHANNEL_LABELS[esimPlan.offer.channel]}` : "")
+        : null,
       isEstimate: !esimPlan,
       total: esimPer * people,
       perPerson: esimPer,
-      link: esimPlan?.plan.url ?? AFFILIATE_LINKS.esimGlobal,
+      link: esimPlan?.offer.url ?? AFFILIATE_LINKS.esimGlobal,
     };
   }
 

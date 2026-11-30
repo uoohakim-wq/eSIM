@@ -2,9 +2,11 @@ import {
   ESIM_PLANS,
   ROAMING_PLANS,
   coversTrip,
-  tripPrice,
+  offerTripPrice,
+  sortedOffers,
   type DataAllowance,
   type NetworkKey,
+  type PlanOffer,
   type TelecomPlan,
 } from "@/data/esimPlans";
 
@@ -29,9 +31,21 @@ export interface PlanFilters {
 
 export const DEFAULT_FILTERS: PlanFilters = { dataNeed: "daily1", hotspotOnly: false, network: "all" };
 
+export interface PricedOffer {
+  offer: PlanOffer;
+  price: number; // 여행 일정 전체 1인 가격
+}
+
 export interface PlanMatch {
   plan: TelecomPlan;
-  price: number; // 여행 일정 전체 1인 가격
+  offers: PricedOffer[]; // 싼 채널 순
+  offer: PlanOffer; // 최저가 채널
+  price: number; // 최저가 채널 기준 여행 일정 전체 1인 가격
+}
+
+function priceMatch(plan: TelecomPlan, days: number): PlanMatch {
+  const offers = sortedOffers(plan).map((offer) => ({ offer, price: offerTripPrice(plan, offer, days) }));
+  return { plan, offers, offer: offers[0].offer, price: offers[0].price };
 }
 
 const DAILY_GB_NEED: Record<"daily1" | "daily2", number> = { daily1: 1, daily2: 2 };
@@ -59,14 +73,14 @@ function matchPlans(plans: TelecomPlan[], days: number, filters: PlanFilters): P
     if (!meetsDataNeed(plan.data, days, filters.dataNeed)) continue;
     if (filters.hotspotOnly && plan.hotspot !== true) continue;
     if (filters.network !== "all" && !plan.networks.includes(filters.network)) continue;
-    const price = tripPrice(plan, days);
+    const match = priceMatch(plan, days);
     const current = bySeries.get(plan.seriesId);
     if (
       !current ||
-      price < current.price ||
-      (price === current.price && plan.validityDays < current.plan.validityDays)
+      match.price < current.price ||
+      (match.price === current.price && plan.validityDays < current.plan.validityDays)
     ) {
-      bySeries.set(plan.seriesId, { plan, price });
+      bySeries.set(plan.seriesId, match);
     }
   }
   return [...bySeries.values()].sort((a, b) => a.price - b.price || a.plan.validityDays - b.plan.validityDays);

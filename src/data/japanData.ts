@@ -1,4 +1,5 @@
-export const SITE_NAME = "3초 여행경비"; // 서비스 워드마크 (확정 시 교체)
+export const SITE_NAME = "새로트래블"; // 서비스 워드마크 (도메인 serotravel.co.kr)
+export const SITE_TAGLINE = "일본 eSIM·렌터카 가격 비교";
 
 const PLACEHOLDER_SITE_URL = "https://your-domain.com";
 export const isServerProduction = typeof window === "undefined" && process.env.NODE_ENV === "production";

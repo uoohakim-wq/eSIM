@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Calculator } from "lucide-react";
-import { SITE_NAME } from "@/data/japanData";
+import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import { INHOUSE_LINKS } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
 import TrackedLink from "@/components/ui/TrackedLink";
@@ -35,6 +35,14 @@ export default function SiteHeader({ localSections }: Props) {
             <Calculator className="size-4" strokeWidth={2.5} />
           </span>
           <span className="text-lg font-black tracking-tight text-ink">{SITE_NAME}</span>
+          {/* 설명 문구: 견적 버튼(2단계)이 켜지면 좁은 화면에서 자리를 양보 */}
+          <span
+            className={`whitespace-nowrap border-l border-line pl-2 text-xs font-semibold text-ink-sub sm:text-sm ${
+              INHOUSE_ENABLED ? "hidden md:inline" : ""
+            }`}
+          >
+            {SITE_TAGLINE}
+          </span>
         </Link>
 
         <nav aria-label="주요 메뉴" className="hidden md:block">

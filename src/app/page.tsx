@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
@@ -7,7 +8,8 @@ import CommunitySection from "@/components/landing/CommunitySection";
 import ScheduleLinks from "@/components/landing/ScheduleLinks";
 
 export const metadata: Metadata = {
-  title: "일본 eSIM·렌터카 가격 비교 | 판매처별 최저가와 여행 고정비 계산",
+  // 메인은 템플릿 없이 브랜드 + 설명 문구
+  title: { absolute: `${SITE_NAME} | ${SITE_TAGLINE} · 판매처별 최저가와 여행 고정비 계산` },
   description:
     "일본 eSIM 요금제를 판매처별로 가격순 비교하고, 도쿄·오사카·후쿠오카·오키나와·삿포로 렌터카 실시간 가격과 1인 여행 고정비를 한 번에 확인하세요.",
   alternates: {

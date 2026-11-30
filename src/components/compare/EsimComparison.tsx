@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, SearchX, Smartphone } from "lucide-react";
 import { TRIP_LIMITS } from "@/data/japanData";
-import { FX_USD_KRW, NETWORK_LABELS, type NetworkKey, type TelecomPlan } from "@/data/esimPlans";
+import { CHANNEL_LABELS, FX_USD_KRW, NETWORK_LABELS, type NetworkKey, type PlanOffer } from "@/data/esimPlans";
 import {
   DATA_NEED_LABEL,
   DATA_NEED_OPTIONS,
@@ -14,6 +14,7 @@ import {
   describeData,
   matchEsimPlans,
   type PlanFilters,
+  type PlanMatch,
 } from "@/lib/esim";
 import { formatNightsDays, formatNumber, formatWon, roundTo10 } from "@/lib/format";
 import Stepper from "@/components/ui/Stepper";
@@ -37,21 +38,24 @@ function hotspotText(hotspot: boolean | null) {
   return hotspot ? "테더링 가능" : "테더링 불가";
 }
 
+const affiliateRel = (isAffiliate: boolean) =>
+  isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow";
+
 function PlanRow({
-  plan,
-  price,
+  match,
   rank,
   days,
   people,
   eventBase,
 }: {
-  plan: TelecomPlan;
-  price: number;
+  match: PlanMatch;
   rank: number;
   days: number;
   people: number;
   eventBase: Record<string, string | number>;
 }) {
+  const { plan, offer, price, offers } = match;
+  const otherOffers = offers.slice(1);
   const isLowest = rank === 0;
   const chips = [
     describeData(plan.data),
@@ -59,6 +63,16 @@ function PlanRow({
     plan.networks.length > 0 ? plan.networks.map((n) => NETWORK_LABELS[n]).join("·") + " 망" : "망 정보 없음",
     hotspotText(plan.hotspot),
   ];
+  const offerEvent = (o: PlanOffer, offerRank: number) => ({
+    ...eventBase,
+    button_type: "esim",
+    provider: plan.provider,
+    plan_id: plan.id,
+    channel: o.channel,
+    rank: rank + 1,
+    offer_rank: offerRank,
+    is_affiliate: o.isAffiliate,
+  });
 
   return (
     <li
@@ -71,7 +85,7 @@ function PlanRow({
               <span className="rounded-full bg-brand-deep px-2.5 py-0.5 text-xs font-bold text-white">최저가</span>
             )}
             <span className="text-sm font-bold text-brand-deep">{plan.provider}</span>
-            {plan.promo && (
+            {offer.promo && (
               <span className="rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-ink-sub">
                 기간 한정 할인가
               </span>
@@ -90,7 +104,9 @@ function PlanRow({
         {/* 좁은 화면: 가격 왼쪽 + 버튼 오른쪽 한 줄 / 넓은 화면: 오른쪽 세로 정렬 */}
         <div className="flex w-full flex-wrap items-end justify-between gap-3 sm:w-auto sm:shrink-0 sm:flex-col sm:items-end sm:gap-0 sm:text-right">
           <div>
-            <p className="text-xs font-semibold text-ink-sub">{formatNightsDays(days)} · 1인</p>
+            <p className="text-xs font-semibold text-ink-sub">
+              {formatNightsDays(days)} · 1인{offers.length > 1 && ` · ${CHANNEL_LABELS[offer.channel]} 최저`}
+            </p>
             <p className="text-2xl font-black tracking-tight tabular-nums text-ink">{formatWon(price)}</p>
             <p className="text-xs tabular-nums text-ink-sub">
               하루 약 {formatWon(roundTo10(price / days))}
@@ -98,36 +114,55 @@ function PlanRow({
             </p>
           </div>
           <TrackedLink
-            href={plan.url}
+            href={offer.url}
             target="_blank"
-            rel={plan.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}
+            rel={affiliateRel(offer.isAffiliate)}
             event="affiliate_click"
-            eventParams={{
-              ...eventBase,
-              button_type: "esim",
-              provider: plan.provider,
-              plan_id: plan.id,
-              rank: rank + 1,
-              is_affiliate: plan.isAffiliate,
-            }}
+            eventParams={offerEvent(offer, 1)}
             className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover sm:ml-0 sm:mt-3"
           >
-            판매처에서 보기
+            {CHANNEL_LABELS[offer.channel]}에서 보기
             <ArrowRight className="size-4" aria-hidden />
           </TrackedLink>
         </div>
       </div>
+
+      {/* 같은 요금제의 다른 판매 채널 가격 (다나와식 판매처별 가격) */}
+      {otherOffers.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-surface-alt px-4 py-3">
+          <p className="text-xs font-semibold text-ink-sub">다른 판매 채널</p>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+            {otherOffers.map(({ offer: o, price: p }, i) => (
+              <li key={o.channel}>
+                <TrackedLink
+                  href={o.url}
+                  target="_blank"
+                  rel={affiliateRel(o.isAffiliate)}
+                  event="affiliate_click"
+                  eventParams={offerEvent(o, i + 2)}
+                  className="inline-flex items-center gap-1 rounded-full text-sm font-bold text-ink underline-offset-4 hover:underline"
+                >
+                  {CHANNEL_LABELS[o.channel]} <span className="tabular-nums">{formatWon(p)}</span>
+                  {o.promo && <span className="text-xs font-semibold text-ink-sub">(할인가)</span>}
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </TrackedLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <p className="mt-4 border-t border-line-soft pt-3 text-xs text-ink-sub">
-        가격 확인 {plan.checkedAt}
-        {plan.originalPrice &&
-          ` · US$${plan.originalPrice.amount} 기준 환산 (1달러 ${formatNumber(FX_USD_KRW.rate)}원, ${FX_USD_KRW.checkedAt})`}
-        {!plan.isAffiliate && " · 제휴 링크 아님"}
+        {CHANNEL_LABELS[offer.channel]} 가격 확인 {offer.checkedAt}
+        {offer.originalPrice &&
+          ` · US$${offer.originalPrice.amount} 기준 환산 (1달러 ${formatNumber(FX_USD_KRW.rate)}원, ${FX_USD_KRW.checkedAt})`}
+        {!offer.isAffiliate && " · 제휴 링크 아님"}
       </p>
     </li>
   );
 }
 
-// 다나와식 요금제 목록: 일정·데이터 조건을 덮는 요금제를 판매처별 최저 1개씩, 가격순으로
+// 다나와식 요금제 목록: 일정·데이터 조건을 덮는 요금제를 판매처별 최저 1개씩, 가장 싼 판매 채널 가격순으로
 export default function EsimComparison({ citySlug, days, people, filters, onDaysChange, onFiltersChange }: Props) {
   const [showAll, setShowAll] = useState(false);
   const matches = useMemo(() => matchEsimPlans(days, filters), [days, filters]);
@@ -149,7 +184,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         </h2>
         <p className="mt-3 break-keep text-ink-sub">
           {ESIM_PROVIDER_COUNT > 0
-            ? `판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개를 여행 일정과 데이터 조건으로 걸러 1인 가격순으로 보여드려요. 순위는 가격으로만 정해요.`
+            ? `판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개를 여행 일정과 데이터 조건으로 걸러 1인 가격순으로 보여드려요. 같은 요금제를 여러 곳에서 팔면 가장 싼 판매 채널 가격으로 비교하고, 순위는 가격으로만 정해요.`
             : "판매처별 요금표를 준비하고 있어요."}
         </p>
 
@@ -224,15 +259,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
             </p>
             <ol className="mt-3 space-y-3">
               {visible.map((m, i) => (
-                <PlanRow
-                  key={m.plan.id}
-                  plan={m.plan}
-                  price={m.price}
-                  rank={i}
-                  days={days}
-                  people={people}
-                  eventBase={eventBase}
-                />
+                <PlanRow key={m.plan.id} match={m} rank={i} days={days} people={people} eventBase={eventBase} />
               ))}
             </ol>
             {matches.length > INITIAL_VISIBLE && (
@@ -265,8 +292,9 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         )}
 
         <p className="mt-6 text-xs leading-relaxed text-ink-sub">
-          ※ 가격은 각 판매처 공식 페이지에서 확인한 값이며 확인일 이후 바뀔 수 있어요. 최종 가격은 판매처 결제 화면 기준이에요.
-          외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의 수수료를 받을 수 있어요.
+          ※ 가격은 각 판매 채널(공식몰·쿠팡·네이버) 상품 페이지에서 확인한 값이며 확인일 이후 바뀔 수 있어요. 최종 가격은 결제
+          화면 기준이에요. 외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의
+          수수료를 받을 수 있어요.
         </p>
       </div>
     </section>

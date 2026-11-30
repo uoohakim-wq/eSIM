@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, CalendarDays, Check, ChevronRight, CircleCheck, CircleX, Clock, Info, MapPin, X } from "lucide-react";
-import { CITIES, DAYS_OPTIONS, SITE_NAME } from "@/data/japanData";
+import { CITIES, DAYS_OPTIONS } from "@/data/japanData";
 import { INHOUSE_ENABLED, INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE, getProductById } from "@/data/products";
 import { formatNightsDays, formatWon } from "@/lib/format";
 import SiteHeader from "@/components/site/SiteHeader";
@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!product) return {};
 
   return {
-    title: `${product.title} | 1인 ${formatWon(product.pricePerPerson)}~ | ${SITE_NAME}`,
+    title: `${product.title} | 1인 ${formatWon(product.pricePerPerson)}~`, // 뒤에 " | 새로트래블" 자동 추가
     description: `${product.summary}. 일차별 일정, 포함·불포함 사항, 인원별 총액을 한 번에 확인하세요.`,
     alternates: {
       canonical: `/products/${product.id}`,

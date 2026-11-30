@@ -1,13 +1,23 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
-import { SITE_URL } from "@/data/japanData";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/data/japanData";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "일본 여행 통신비·이동비 3초 최저가 계산기 | eSIM·포켓와이파이·렌터카",
+  // 하위 페이지 제목 뒤에 " | 새로트래블"이 자동으로 붙음
+  title: {
+    default: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    template: `%s | ${SITE_NAME}`,
+  },
   description:
-    "도쿄·오사카·후쿠오카·오키나와·삿포로 여행 시 통신사 로밍, eSIM, 포켓와이파이와 렌터카·교통패스 최저가 조합을 3초 만에 계산하세요.",
+    "일본 eSIM 요금제를 판매처별 가격순으로 비교하고, 도쿄·오사카·후쿠오카·오키나와·삿포로 렌터카 실시간 가격과 1인 여행 고정비를 확인하세요.",
+  applicationName: SITE_NAME,
+  openGraph: {
+    siteName: SITE_NAME,
+    locale: "ko_KR",
+    type: "website",
+  },
   // canonical은 각 페이지에서 지정 (여기 두면 404·신규 페이지까지 모두 '/'를 상속)
 };
 

@@ -16,6 +16,25 @@ export type DataAllowance =
   | { kind: "daily"; gb: number; afterCap: string | null } // afterCap: 소진 후 속도 (예: "384kbps")
   | { kind: "unlimited"; note: string | null }; // note: 테더링 한도 등 판매처 명시 조건
 
+// 같은 요금제를 파는 판매 채널 (다나와식: 요금제 1개 = 채널별 가격 여러 개)
+export type ChannelKey = "direct" | "coupang" | "naver";
+
+export const CHANNEL_LABELS: Record<ChannelKey, string> = {
+  direct: "공식몰",
+  coupang: "쿠팡",
+  naver: "네이버",
+};
+
+export interface PlanOffer {
+  channel: ChannelKey;
+  priceKRW: number; // 그 채널의 원화 판매가 (외화 상품은 아래 환율로 환산한 값)
+  originalPrice: { currency: "USD"; amount: number } | null;
+  url: string; // 링크가 가는 곳의 가격과 priceKRW가 반드시 같아야 함
+  isAffiliate: boolean;
+  checkedAt: string; // YYYY-MM-DD
+  promo: boolean; // 기간 한정 할인가 여부
+}
+
 export interface TelecomPlan {
   id: string;
   provider: string;
@@ -26,12 +45,7 @@ export interface TelecomPlan {
   data: DataAllowance;
   networks: NetworkKey[]; // 확인 못 하면 빈 배열
   hotspot: boolean | null; // 테더링 허용 여부 (null = 확인 불가)
-  priceKRW: number; // 원화 판매가 (외화 상품은 아래 환율로 환산한 값)
-  originalPrice: { currency: "USD"; amount: number } | null;
-  url: string; // 제휴 링크가 있으면 제휴 링크, 없으면 판매처 상품 페이지
-  isAffiliate: boolean;
-  checkedAt: string; // YYYY-MM-DD
-  promo: boolean; // 기간 한정 할인가 여부
+  offers: PlanOffer[]; // 1개 이상
 }
 
 // 외화 요금제 원화 환산 기준: 2026-11-27 USD/KRW 종가 1,334.5원 → 1,335원 (카드 해외결제 수수료 별도)
@@ -56,6 +70,8 @@ const PROVIDER_LINKS = {
 
 type LinkKey = keyof typeof PROVIDER_LINKS;
 
+type DayPrices = [days: number, amount: number][];
+
 interface SeriesSpec {
   provider: string;
   link: LinkKey;
@@ -65,30 +81,66 @@ interface SeriesSpec {
   networks: NetworkKey[];
   hotspot: boolean | null;
   currency?: "USD";
-  promoDays?: number[]; // 이 일수 상품만 기간 한정 할인가
+  promoDays?: number[]; // 공식몰에서 이 일수 상품만 기간 한정 할인가
   checkedAt?: string;
 }
 
-// 일수별 가격표 → 요금제 목록 (가격은 [일수, 금액] 쌍)
-function series(spec: SeriesSpec, prices: [days: number, amount: number][]): TelecomPlan[] {
+// 쿠팡·네이버 등 다른 채널 가격 (같은 요금제·같은 일수일 때만 연결)
+export interface ChannelSpec {
+  channel: Exclude<ChannelKey, "direct">;
+  url: string; // 제휴 링크 (쿠팡 파트너스·네이버 쇼핑 커넥트로 생성)
+  isAffiliate: boolean;
+  prices: DayPrices;
+  promoDays?: number[];
+  checkedAt: string;
+}
+
+// 일수별 가격표 → 요금제 목록. 공식몰 가격(prices)과 채널 가격(channels)을 일수 기준으로 묶음
+function series(spec: SeriesSpec, prices: DayPrices, channels: ChannelSpec[] = []): TelecomPlan[] {
   const link = PROVIDER_LINKS[spec.link];
-  return prices.map(([days, amount]) => ({
-    id: `${spec.seriesId}-${days}d`,
-    provider: spec.provider,
-    seriesId: spec.seriesId,
-    name: `${spec.label} ${days}일`,
-    validityDays: days,
-    dailyRate: false,
-    data: spec.data,
-    networks: spec.networks,
-    hotspot: spec.hotspot,
-    priceKRW: spec.currency === "USD" ? usdToKrw(amount) : amount,
-    originalPrice: spec.currency === "USD" ? { currency: "USD", amount } : null,
-    url: link.url,
-    isAffiliate: link.isAffiliate,
-    checkedAt: spec.checkedAt ?? "2026-11-30",
-    promo: spec.promoDays?.includes(days) ?? false,
-  }));
+  const allDays = [...new Set([...prices, ...channels.flatMap((c) => c.prices)].map(([d]) => d))].sort((a, b) => a - b);
+
+  return allDays.map((days) => {
+    const offers: PlanOffer[] = [];
+    const direct = prices.find(([d]) => d === days);
+    if (direct) {
+      const amount = direct[1];
+      offers.push({
+        channel: "direct",
+        priceKRW: spec.currency === "USD" ? usdToKrw(amount) : amount,
+        originalPrice: spec.currency === "USD" ? { currency: "USD", amount } : null,
+        url: link.url,
+        isAffiliate: link.isAffiliate,
+        checkedAt: spec.checkedAt ?? "2026-11-30",
+        promo: spec.promoDays?.includes(days) ?? false,
+      });
+    }
+    for (const c of channels) {
+      const hit = c.prices.find(([d]) => d === days);
+      if (!hit) continue;
+      offers.push({
+        channel: c.channel,
+        priceKRW: hit[1],
+        originalPrice: null,
+        url: c.url,
+        isAffiliate: c.isAffiliate,
+        checkedAt: c.checkedAt,
+        promo: c.promoDays?.includes(days) ?? false,
+      });
+    }
+    return {
+      id: `${spec.seriesId}-${days}d`,
+      provider: spec.provider,
+      seriesId: spec.seriesId,
+      name: `${spec.label} ${days}일`,
+      validityDays: days,
+      dailyRate: false,
+      data: spec.data,
+      networks: spec.networks,
+      hotspot: spec.hotspot,
+      offers,
+    };
+  });
 }
 
 const UNLIMITED: DataAllowance = { kind: "unlimited", note: null };
@@ -214,12 +266,17 @@ function roaming(
     data: opts.data,
     networks: [],
     hotspot: opts.hotspot ?? null,
-    priceKRW,
-    originalPrice: null,
-    url: PROVIDER_LINKS[link].url,
-    isAffiliate: false,
-    checkedAt: "2026-11-30",
-    promo: false,
+    offers: [
+      {
+        channel: "direct",
+        priceKRW,
+        originalPrice: null,
+        url: PROVIDER_LINKS[link].url,
+        isAffiliate: false,
+        checkedAt: "2026-11-30",
+        promo: false,
+      },
+    ],
   };
 }
 
@@ -236,6 +293,15 @@ export const ROAMING_PLANS: TelecomPlan[] = [
   roaming("lgu-asia-7gb", "LG U+", "lguAsiaPass", "아시아로밍패스 7GB", 39000, { dailyRate: false, validityDays: 30, data: { kind: "total", gb: 7 } }),
 ];
 
-export const tripPrice = (plan: TelecomPlan, days: number) => (plan.dailyRate ? plan.priceKRW * days : plan.priceKRW);
+// 채널별 가격을 여행 일정 기준 금액으로 (1일 단가 상품은 일수만큼 곱함)
+export const offerTripPrice = (plan: TelecomPlan, offer: PlanOffer, days: number) =>
+  plan.dailyRate ? offer.priceKRW * days : offer.priceKRW;
+
+// 가장 싼 채널 순으로 정렬한 가격 목록 (동률이면 공식몰 → 쿠팡 → 네이버 순)
+const CHANNEL_ORDER: ChannelKey[] = ["direct", "coupang", "naver"];
+export const sortedOffers = (plan: TelecomPlan) =>
+  [...plan.offers].sort(
+    (a, b) => a.priceKRW - b.priceKRW || CHANNEL_ORDER.indexOf(a.channel) - CHANNEL_ORDER.indexOf(b.channel),
+  );
 
 export const coversTrip = (plan: TelecomPlan, days: number) => plan.dailyRate || plan.validityDays >= days;
