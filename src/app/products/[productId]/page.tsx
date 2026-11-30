@@ -21,8 +21,6 @@ import ProductLinkCard from "@/components/products/ProductLinkCard";
 import ProductPageNotice from "@/components/products/ProductPageNotice";
 import ProductGallery from "@/components/products/ProductGallery";
 
-// 상세 페이지에는 메인 섹션이 없으므로 GNB는 모두 메인(/#id)으로 이동
-const LOCAL_SECTIONS = [] as const;
 
 // 상품 목록 밖 경로는 실제 404 응답
 export const dynamicParams = false;
@@ -74,7 +72,7 @@ export default async function ProductPage({ params }: { params: Params }) {
 
   return (
     <>
-      <SiteHeader localSections={LOCAL_SECTIONS} />
+      <SiteHeader current="products" />
       <main className="bg-surface-alt">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
           <Breadcrumb
@@ -288,7 +286,7 @@ export default async function ProductPage({ params }: { params: Params }) {
           )}
         </div>
       </main>
-      <SiteFooter localSections={LOCAL_SECTIONS} />
+      <SiteFooter />
     </>
   );
 }

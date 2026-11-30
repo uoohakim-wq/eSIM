@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Calculator, CarFront, Check, Lightbulb, Package, Smartphone } from "lucide-react";
 import { CITIES } from "@/data/japanData";
 import { HERO_BADGES, type RegionFilter } from "@/data/siteContent";
 import {
   INCLUDE_OPTIONS,
   INHOUSE_ENABLED,
   INHOUSE_PRODUCTS,
-  type IncludeOptionKey,
   type IncludeOptions,
   type InhouseProduct,
 } from "@/data/products";
@@ -24,6 +23,7 @@ import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
 import MobileStickyBar, { STICKY_ACTION_CLASS } from "@/components/landing/MobileStickyBar";
+import SectionDock, { type DockSection } from "@/components/site/SectionDock";
 
 const NO_OPTIONS: IncludeOptions = { flight: false, hotel4: false, pickup: false };
 
@@ -32,6 +32,7 @@ interface Props {
   initialDays: number;
   hero: { eyebrow?: string; title: ReactNode; description: string };
   children?: ReactNode; // 비교 섹션 뒤에 들어갈 섹션 (메인: 가격 기준, 상세: 도시 팁)
+  hasTipsSection?: boolean; // 페이지에 #tips(여행 팁·질문) 섹션이 있으면 플로팅 버튼에 포함
 }
 
 // 스크롤 이동 후 섹션 제목으로 포커스 이동 (키보드·스크린리더 사용자가 위치를 잃지 않도록)
@@ -45,8 +46,19 @@ function scrollToSection(id: string) {
   }
 }
 
+// 플로팅 섹션 이동 버튼 목록 (상단 메뉴는 페이지 이동, 페이지 안 이동은 이 버튼으로)
+function dockSections(hasTips: boolean): DockSection[] {
+  return [
+    { id: "calculator", label: "계산기", icon: Calculator },
+    { id: "esim", label: "통신 비교", icon: Smartphone },
+    { id: "rental", label: "렌터카 비교", icon: CarFront },
+    ...(INHOUSE_ENABLED ? [{ id: "products", label: "여행 상품", icon: Package }] : []),
+    ...(hasTips ? [{ id: "tips", label: "여행 팁", icon: Lightbulb }] : []),
+  ];
+}
+
 // 계산기 ↔ eSIM 비교 ↔ 렌터카 비교 ↔ 모바일 고정 바 (+ 2단계 인하우스 상품)를 하나의 상태로 연동
-export default function TripPlanner({ initialCitySlug, initialDays, hero, children }: Props) {
+export default function TripPlanner({ initialCitySlug, initialDays, hero, children, hasTipsSection = false }: Props) {
   const [citySlug, setCitySlug] = useState(initialCitySlug);
   const [days, setDays] = useState(initialDays);
   const [people, setPeople] = useState(2);
@@ -54,9 +66,10 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
-  const [regionFilter, setRegionFilter] = useState<RegionFilter>(city.region === "japan" ? "japan" : "all");
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>("all");
   const [selectedProduct, setSelectedProduct] = useState<InhouseProduct | null>(null);
 
+  const dock = useMemo(() => dockSections(hasTipsSection), [hasTipsSection]);
   const calculatorRef = useRef<HTMLDivElement>(null);
   const productsHeadingRef = useRef<HTMLHeadingElement>(null);
   // 계산기 카드가 화면 위로 지나가면 모바일 고정 바 노출
@@ -77,7 +90,6 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
     const next = CITIES.find((c) => c.slug === slug);
     if (!next) return;
     setCitySlug(next.slug);
-    setRegionFilter(next.region === "japan" ? "japan" : "all");
   };
 
   // 상품 탭 → 계산기 여행지 연동 (선택 가능한 도시가 있는 지역일 때만)
@@ -89,12 +101,6 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
     scrollToSection(section);
   };
 
-  const goToProducts = (placement: string) => {
-    setRegionFilter(city.region === "japan" ? "japan" : "all");
-    trackEvent("inhouse_click", { type: "product_cta", placement, city: city.slug, days, people });
-    scrollToSection("products");
-    productsHeadingRef.current?.focus({ preventScroll: true });
-  };
 
   const openProduct = (product: InhouseProduct) => {
     trackEvent("inhouse_click", { type: "product_open", product_id: product.id, people });
@@ -136,16 +142,13 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               people={people}
               telecomType={telecomType}
               dataNeed={esimFilters.dataNeed}
-              includeOptions={includeOptions}
               quote={quote}
               onCityChange={changeCity}
               onDaysChange={setDays}
               onPeopleChange={setPeople}
               onTelecomTypeChange={setTelecomType}
-              onToggleOption={(key: IncludeOptionKey) => setIncludeOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
               onCompareEsim={() => goToCompare("esim", "calculator")}
               onCompareRental={() => goToCompare("rental", "calculator")}
-              onProductsCta={() => goToProducts("calculator")}
             />
           </div>
         </div>
@@ -208,6 +211,8 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           </button>
         }
       />
+
+      <SectionDock sections={dock} />
 
       {INHOUSE_ENABLED && (
         <ProductModal

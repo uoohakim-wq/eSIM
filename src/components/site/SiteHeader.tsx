@@ -1,31 +1,33 @@
 import Link from "next/link";
 import { Calculator } from "lucide-react";
 import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
-import { INHOUSE_LINKS } from "@/data/siteContent";
+import { INHOUSE_LINKS, isPlaceholderUrl } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
 import TrackedLink from "@/components/ui/TrackedLink";
 
-export const NAV_SECTIONS = [
-  { id: "calculator", label: "최저가 계산기" },
-  { id: "esim", label: "통신 비교" },
-  { id: "rental", label: "렌터카 비교" },
-  { id: "tips", label: "여행 팁" },
+// 상단 메뉴: 각 항목은 별도 페이지 (페이지 안 섹션 이동은 SectionDock 플로팅 버튼이 담당)
+export const NAV_PAGES = [
+  { key: "calculator", label: "최저가 계산기", href: "/", soon: false },
+  { key: "products", label: "여행 상품", href: "/products", soon: false },
+  { key: "about", label: "회사 소개", href: "/about", soon: false },
+  { key: "community", label: "커뮤니티", href: "/community", soon: true },
 ] as const;
 
-export type SectionId = (typeof NAV_SECTIONS)[number]["id"];
+export type NavPageKey = (typeof NAV_PAGES)[number]["key"];
 
-// 현재 페이지에 있는 섹션은 #id로, 없는 섹션은 메인(/#id)으로 이동
-export function sectionHref(id: SectionId, localSections: readonly SectionId[]) {
-  return localSections.includes(id) ? `#${id}` : `/#${id}`;
-}
+// 2단계(인하우스) 꺼져 있으면 여행 상품 메뉴 숨김
+export const visibleNavPages = () => NAV_PAGES.filter((p) => p.key !== "products" || INHOUSE_ENABLED);
 
 interface Props {
-  localSections: readonly SectionId[];
+  current: NavPageKey;
 }
 
-export default function SiteHeader({ localSections }: Props) {
-  const navLinkClass =
-    "whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold text-ink-sub transition hover:bg-surface-alt hover:text-ink";
+export default function SiteHeader({ current }: Props) {
+  const pages = visibleNavPages();
+  const linkClass = (active: boolean) =>
+    `whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition ${
+      active ? "bg-brand-tint text-brand-tint-ink" : "text-ink-sub hover:bg-surface-alt hover:text-ink"
+    }`;
 
   return (
     <header className="sticky top-0 z-50 border-b border-line-soft bg-white/95 backdrop-blur">
@@ -35,30 +37,29 @@ export default function SiteHeader({ localSections }: Props) {
             <Calculator className="size-4" strokeWidth={2.5} />
           </span>
           <span className="text-lg font-black tracking-tight text-ink">{SITE_NAME}</span>
-          {/* 설명 문구: 견적 버튼(2단계)이 켜지면 좁은 화면에서 자리를 양보 */}
-          <span
-            className={`whitespace-nowrap border-l border-line pl-2 text-xs font-semibold text-ink-sub sm:text-sm ${
-              INHOUSE_ENABLED ? "hidden md:inline" : ""
-            }`}
-          >
+          <span className="hidden whitespace-nowrap border-l border-line pl-2 text-sm font-semibold text-ink-sub lg:inline">
             {SITE_TAGLINE}
           </span>
         </Link>
 
         <nav aria-label="주요 메뉴" className="hidden md:block">
           <ul className="flex items-center gap-1">
-            {NAV_SECTIONS.map((item) => (
-              <li key={item.id}>
-                <a href={sectionHref(item.id, localSections)} className={navLinkClass}>
-                  {item.label}
-                </a>
+            {pages.map((p) => (
+              <li key={p.key}>
+                <Link href={p.href} aria-current={current === p.key ? "page" : undefined} className={linkClass(current === p.key)}>
+                  {p.label}
+                  {p.soon && (
+                    <span className="ml-1 rounded-full bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold text-ink-sub">
+                      준비 중
+                    </span>
+                  )}
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        {/* 인하우스 상품(2단계) 오픈 시에만 견적 버튼 노출 */}
-        {INHOUSE_ENABLED && (
+        {INHOUSE_ENABLED && !isPlaceholderUrl(INHOUSE_LINKS.quote) && (
           <TrackedLink
             href={INHOUSE_LINKS.quote}
             target="_blank"
@@ -72,17 +73,23 @@ export default function SiteHeader({ localSections }: Props) {
         )}
       </div>
 
-      {/* 모바일: 4개 카테고리를 숨기지 않고 4칸 균등 줄로 제공 (좁으면 줄바꿈, 잘림 없음) */}
+      {/* 모바일: 메뉴를 숨기지 않고 균등 칸으로 제공 */}
       <nav aria-label="주요 메뉴 (모바일)" className="border-t border-line-soft md:hidden">
-        <ul className="mx-auto grid max-w-6xl grid-cols-4 gap-1 px-2 py-1">
-          {NAV_SECTIONS.map((item) => (
-            <li key={item.id}>
-              <a
-                href={sectionHref(item.id, localSections)}
-                className="block break-keep rounded-full px-1 py-2 text-center text-[13px] font-semibold text-ink-sub transition hover:bg-surface-alt hover:text-ink"
+        <ul
+          className="mx-auto grid max-w-6xl gap-1 px-2 py-1"
+          style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }}
+        >
+          {pages.map((p) => (
+            <li key={p.key}>
+              <Link
+                href={p.href}
+                aria-current={current === p.key ? "page" : undefined}
+                className={`block break-keep rounded-full px-1 py-2 text-center text-[13px] font-semibold transition ${
+                  current === p.key ? "bg-brand-tint text-brand-tint-ink" : "text-ink-sub hover:bg-surface-alt hover:text-ink"
+                }`}
               >
-                {item.label}
-              </a>
+                {p.label}
+              </Link>
             </li>
           ))}
         </ul>

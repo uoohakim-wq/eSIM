@@ -3,15 +3,12 @@ import { Calculator } from "lucide-react";
 import { LAST_UPDATED, SITE_NAME } from "@/data/japanData";
 import { BUSINESS_INFO, SOCIAL_LINKS } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
-import { NAV_SECTIONS, sectionHref, type SectionId } from "@/components/site/SiteHeader";
+import { visibleNavPages } from "@/components/site/SiteHeader";
 
-interface Props {
-  localSections: readonly SectionId[];
-}
 
 const activeSocialLinks = SOCIAL_LINKS.filter((link) => link.href);
 
-export default function SiteFooter({ localSections }: Props) {
+export default function SiteFooter() {
   return (
     // 모바일 하단 고정 바에 가리지 않도록 아래 여백 확보
     <footer className="bg-brand-deep pb-28 text-white md:pb-0">
@@ -31,14 +28,15 @@ export default function SiteFooter({ localSections }: Props) {
         <nav aria-label="바로가기">
           <h2 className="text-sm font-bold">바로가기</h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {NAV_SECTIONS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={sectionHref(item.id, localSections)}
+            {visibleNavPages().map((item) => (
+              <li key={item.key}>
+                <Link
+                  href={item.href}
                   className="text-white/90 underline-offset-4 hover:text-white hover:underline focus-visible:outline-white"
                 >
                   {item.label}
-                </a>
+                  {item.soon && " (준비 중)"}
+                </Link>
               </li>
             ))}
           </ul>

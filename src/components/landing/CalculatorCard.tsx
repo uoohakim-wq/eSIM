@@ -4,7 +4,6 @@ import { useId, type ReactNode } from "react";
 import { ArrowRight, CarFront, ChevronDown, Divide, Dot, Equal, Minus, TrainFront } from "lucide-react";
 import { CITIES, LAST_UPDATED, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
-import { INCLUDE_OPTIONS, INHOUSE_ENABLED, type IncludeOptionKey, type IncludeOptions } from "@/data/products";
 import { TELECOM_TYPES, type TelecomKey, type TelecomType, type TripQuote } from "@/lib/calc";
 import { DATA_NEED_LABEL, type DataNeed } from "@/lib/esim";
 import { formatKoreanApprox, formatNightsDays, formatNumber, formatWon } from "@/lib/format";
@@ -28,16 +27,13 @@ interface Props {
   people: number;
   telecomType: TelecomType;
   dataNeed: DataNeed;
-  includeOptions: IncludeOptions;
   quote: TripQuote;
   onCityChange: (slug: string) => void;
   onDaysChange: (days: number) => void;
   onPeopleChange: (people: number) => void;
   onTelecomTypeChange: (type: TelecomType) => void;
-  onToggleOption: (key: IncludeOptionKey) => void;
   onCompareEsim: () => void;
   onCompareRental: () => void;
-  onProductsCta: () => void; // 2단계(인하우스) 전용
 }
 
 // Wise 스타일 세로 타임라인 한 줄: 원형 연산자 아이콘이 세로선 중앙을 관통
@@ -108,16 +104,13 @@ export default function CalculatorCard({
   people,
   telecomType,
   dataNeed,
-  includeOptions,
   quote,
   onCityChange,
   onDaysChange,
   onPeopleChange,
   onTelecomTypeChange,
-  onToggleOption,
   onCompareEsim,
   onCompareRental,
-  onProductsCta,
 }: Props) {
   const destinationId = useId();
   const { telecom, transport, perPerson } = quote;
@@ -183,24 +176,6 @@ export default function CalculatorCard({
           />
         </div>
 
-        {INHOUSE_ENABLED && (
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink-sub">
-              포함 항목 <span className="font-normal">· 아래 여행 상품 추천에 반영돼요</span>
-            </legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {INCLUDE_OPTIONS.map((option) => (
-                <TogglePill
-                  key={option.key}
-                  pressed={includeOptions[option.key]}
-                  onToggle={() => onToggleOption(option.key)}
-                >
-                  {option.label}
-                </TogglePill>
-              ))}
-            </div>
-          </fieldset>
-        )}
 
         <fieldset>
           <legend className="text-sm font-semibold text-ink-sub">통신 수단</legend>
@@ -363,12 +338,10 @@ export default function CalculatorCard({
 
       <button
         type="button"
-        onClick={INHOUSE_ENABLED ? onProductsCta : onCompareEsim}
+        onClick={onCompareEsim}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover"
       >
-        {INHOUSE_ENABLED
-          ? `${city.name} ${people}인 최저가 상품 바로 보기`
-          : `${formatNightsDays(days)} eSIM 요금제 가격순 보기`}
+        {`${formatNightsDays(days)} 통신 요금제 가격순 보기`}
         <ArrowRight className="size-5 shrink-0" aria-hidden />
       </button>
 

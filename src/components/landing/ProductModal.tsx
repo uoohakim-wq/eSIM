@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, X } from "lucide-react";
 import { TRIP_LIMITS } from "@/data/japanData";
-import { INHOUSE_LINKS } from "@/data/siteContent";
 import { PRODUCTS_ARE_SAMPLE, type InhouseProduct } from "@/data/products";
 import { formatWon } from "@/lib/format";
 import IncludeFlags from "@/components/products/IncludeFlags";
@@ -132,11 +131,9 @@ export default function ProductModal({ product, people, onPeopleChange, onClose 
           )}
 
           <TrackedLink
-            href={INHOUSE_LINKS.booking}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`/products/${product.id}/booking?adults=${people}&children=0`}
             event="inhouse_click"
-            eventParams={{ type: "booking", product_id: product.id, people }}
+            eventParams={{ type: "booking", placement: "product_modal", product_id: product.id, people }}
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover"
           >
             {people}인 예약 문의하기

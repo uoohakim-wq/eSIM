@@ -17,16 +17,16 @@ export const metadata: Metadata = {
   },
 };
 
-const LOCAL_SECTIONS = ["calculator", "esim", "rental", "tips"] as const;
 
 export default function HomePage() {
   return (
     <>
-      <SiteHeader localSections={LOCAL_SECTIONS} />
+      <SiteHeader current="calculator" />
       <main>
         <TripPlanner
           initialCitySlug="tokyo"
           initialDays={4}
+          hasTipsSection
           hero={{
             title: (
               <>
@@ -46,7 +46,7 @@ export default function HomePage() {
         <TipsFaqSection />
         <ScheduleLinks />
       </main>
-      <SiteFooter localSections={LOCAL_SECTIONS} />
+      <SiteFooter />
     </>
   );
 }

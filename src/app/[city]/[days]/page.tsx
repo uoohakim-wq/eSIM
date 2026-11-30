@@ -8,8 +8,6 @@ import CityTipsSection from "@/components/landing/CityTipsSection";
 import ScheduleLinks from "@/components/landing/ScheduleLinks";
 import type { Metadata } from "next";
 
-// 상세 페이지에 있는 섹션 (여행 팁·질문은 메인으로 이동)
-const LOCAL_SECTIONS = ["calculator", "esim", "rental"] as const;
 
 // generateStaticParams 목록 밖 경로(/tokyo/99days, /tokyo/03days, /seoul/3days 등)는 실제 404 응답
 export const dynamicParams = false;
@@ -60,7 +58,7 @@ export default async function CityDaysPage({
 
   return (
     <>
-      <SiteHeader localSections={LOCAL_SECTIONS} />
+      <SiteHeader current="calculator" />
       <main>
         <TripPlanner
           initialCitySlug={city.slug}
@@ -81,7 +79,7 @@ export default async function CityDaysPage({
         </TripPlanner>
         <ScheduleLinks currentCitySlug={city.slug} currentDays={days} />
       </main>
-      <SiteFooter localSections={LOCAL_SECTIONS} />
+      <SiteFooter />
     </>
   );
 }

@@ -7,7 +7,6 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import BookingFlow from "@/components/products/BookingFlow";
 import ProductPageNotice from "@/components/products/ProductPageNotice";
 
-const LOCAL_SECTIONS = [] as const;
 
 export const dynamicParams = false;
 
@@ -36,7 +35,7 @@ export default async function BookingPage({ params }: { params: Params }) {
 
   return (
     <>
-      <SiteHeader localSections={LOCAL_SECTIONS} />
+      <SiteHeader current="products" />
       <main className="bg-surface-alt">
         <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
           <Breadcrumb
@@ -53,7 +52,7 @@ export default async function BookingPage({ params }: { params: Params }) {
           <BookingFlow product={product} />
         </div>
       </main>
-      <SiteFooter localSections={LOCAL_SECTIONS} />
+      <SiteFooter />
     </>
   );
 }

@@ -13,7 +13,7 @@ export const INCLUDE_OPTIONS: { key: IncludeOptionKey; label: string }[] = [
 // 1단계 핵심은 eSIM·렌터카 가격 비교. 트래픽이 안정된 뒤 true로 켜면
 // 메인 상품 섹션·빠른 보기·포함 조건 필터·맞춤 견적 버튼·메뉴가 함께 노출됨.
 // false인 동안 /products 이하 페이지는 "미리보기"로만 존재 (메뉴·사이트맵 미노출, 검색 noindex)
-export const INHOUSE_ENABLED = false;
+export const INHOUSE_ENABLED = true;
 
 // ── 출발일·요금 규칙 (샘플) ───────────────────────────────────────────
 // 1인 요금 = 기본가(비수기·평일 출발·2인 1실) + 해당하는 추가 요금
