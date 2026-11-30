@@ -44,7 +44,7 @@ export default function HomePage() {
       <TravelCalculator city={currentCity} initialDays={4} />
 
       {/* SEO 내부 링크 허브 (25개 정적 페이지 연결) */}
-      <section className="pt-6 border-t space-y-4">
+      <section className="pt-6 border-t border-gray-200 space-y-4">
         <h2 className="text-lg font-bold text-gray-900">인기 일정별 상세 계산기 바로가기</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {CITIES.map((city) => (

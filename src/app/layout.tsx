@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import { SITE_URL } from "@/data/japanData";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "일본 여행 통신비·이동비 3초 최저가 계산기 | eSIM·포켓와이파이·렌터카",
   description:
     "도쿄·오사카·후쿠오카·오키나와·삿포로 여행 시 통신사 로밍, eSIM, 포켓와이파이와 렌터카·교통패스 최저가 조합을 3초 만에 계산하세요.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function RootLayout({

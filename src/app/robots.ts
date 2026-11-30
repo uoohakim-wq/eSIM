@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
-
-const SITE_URL = "https://your-domain.com"; // ← 본인 도메인으로 변경
+import { SITE_URL } from "@/data/japanData";
 
 export default function robots(): MetadataRoute.Robots {
   return {

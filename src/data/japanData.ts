@@ -1,3 +1,6 @@
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://your-domain.com";
+export const LAST_UPDATED = "2026-11-30"; // 데이터 갱신 시에만 수동 변경
+
 export interface CityData {
   slug: string;
   name: string;
@@ -53,9 +56,9 @@ export const CITIES: CityData[] = [
     name: "오키나와",
     airport: "나하 공항",
     recommendCar: true,
-    transitDailyPerPerson: 32000,
-    rentalCarDailyTotal: 68000,
-    transitTip: "중·북부(츄라우미 등)는 전철이 없어 2인 이상이면 무조건 렌터카가 택시·투어보다 저렴합니다.",
+    transitDailyPerPerson: 38000,
+    rentalCarDailyTotal: 64000,
+    transitTip: "중·북부(츄라우미 등)는 전철이 없어 2인 이상이면 렌터카가 택시·버스투어보다 저렴합니다.",
     esimTip: "렌터카 내비게이션(구글맵) 상시 사용을 위해 일일 2GB 이상 또는 무제한 eSIM을 권장합니다.",
   },
   {

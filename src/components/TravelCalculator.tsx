@@ -112,7 +112,7 @@ export default function TravelCalculator({ city, initialDays }: Props) {
         <a
           href={bestTelecom.link}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel="noopener noreferrer nofollow sponsored"
           className="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition"
         >
           {bestTelecom.name} 최저가 확인하기 →
@@ -120,7 +120,7 @@ export default function TravelCalculator({ city, initialDays }: Props) {
       </div>
 
       {/* 2. 이동비 비교 카드 */}
-      <div className="space-y-3 pt-4 border-t">
+      <div className="space-y-3 pt-4 border-t border-gray-200">
         <h2 className="text-lg font-bold text-gray-900">2. 현지 이동비 비교 (교통패스 vs 렌터카)</h2>
         <div className="grid grid-cols-2 gap-3 text-center text-sm">
           <div className={`p-3 rounded-lg ${!isRentalCheaper ? "bg-green-50 border-2 border-green-500" : "bg-gray-50"}`}>
@@ -135,7 +135,7 @@ export default function TravelCalculator({ city, initialDays }: Props) {
         <a
           href={bestTransport.link}
           target="_blank"
-          rel="noopener noreferrer nofollow"
+          rel="noopener noreferrer nofollow sponsored"
           className="block w-full text-center bg-gray-900 hover:bg-black text-white font-bold py-3 rounded-xl transition"
         >
           {city.name} {bestTransport.name} 최저가 보기 →

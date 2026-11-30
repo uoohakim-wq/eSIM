@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
-import { CITIES, DAYS_OPTIONS } from "@/data/japanData";
-
-const SITE_URL = "https://your-domain.com"; // ← 본인 도메인으로 변경
+import { CITIES, DAYS_OPTIONS, SITE_URL, LAST_UPDATED } from "@/data/japanData";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date(LAST_UPDATED);
+
   const routes: MetadataRoute.Sitemap = [
     {
       url: SITE_URL,
-      lastModified: new Date(),
+      lastModified,
       changeFrequency: "weekly",
       priority: 1.0,
     },
@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     for (const days of DAYS_OPTIONS) {
       routes.push({
         url: `${SITE_URL}/${city.slug}/${days}days`,
-        lastModified: new Date(),
+        lastModified,
         changeFrequency: "monthly",
         priority: 0.8,
       });
