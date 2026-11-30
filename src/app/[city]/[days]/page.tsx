@@ -5,7 +5,6 @@ import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
 import CityTipsSection from "@/components/landing/CityTipsSection";
-import ScheduleLinks from "@/components/landing/ScheduleLinks";
 import type { Metadata } from "next";
 
 
@@ -77,7 +76,6 @@ export default async function CityDaysPage({
         >
           <CityTipsSection city={city} />
         </TripPlanner>
-        <ScheduleLinks currentCitySlug={city.slug} currentDays={days} />
       </main>
       <SiteFooter />
     </>

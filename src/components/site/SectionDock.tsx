@@ -53,11 +53,11 @@ export default function SectionDock({ sections }: { sections: DockSection[] }) {
     <nav
       aria-label="이 페이지 섹션 바로가기"
       inert={!visible}
-      className={`fixed bottom-24 right-4 z-40 transition duration-300 motion-reduce:transition-none md:bottom-8 ${
+      className={`fixed bottom-24 right-3 z-40 md:right-4 transition duration-300 motion-reduce:transition-none md:bottom-8 ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
-      <ul className="flex flex-col items-end gap-2">
+      <ul className="flex flex-col items-end gap-1.5 md:gap-2">
         {sections.map(({ id, label, icon: Icon }) => {
           const isActive = active === id;
           return (
@@ -69,8 +69,8 @@ export default function SectionDock({ sections }: { sections: DockSection[] }) {
                 title={label}
                 className={itemClass(isActive)}
               >
-                <span className="grid size-11 place-items-center">
-                  <Icon className="size-5" aria-hidden />
+                <span className="grid size-9 place-items-center md:size-11">
+                  <Icon className="size-4 md:size-5" aria-hidden />
                 </span>
                 <span className="hidden text-sm font-bold md:inline">{label}</span>
               </a>
@@ -79,8 +79,8 @@ export default function SectionDock({ sections }: { sections: DockSection[] }) {
         })}
         <li>
           <button type="button" onClick={scrollTop} aria-label="맨 위로" title="맨 위로" className={itemClass(false)}>
-            <span className="grid size-11 place-items-center">
-              <ArrowUp className="size-5" aria-hidden />
+            <span className="grid size-9 place-items-center md:size-11">
+              <ArrowUp className="size-4 md:size-5" aria-hidden />
             </span>
             <span className="hidden text-sm font-bold md:inline">맨 위로</span>
           </button>

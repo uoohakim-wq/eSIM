@@ -80,15 +80,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* 고정 GNB 높이만큼 앵커 이동 위치 보정 (모바일은 메뉴 줄 포함) */
-    scroll-padding-top: 7rem;
+    /* 고정 헤더 실제 높이(HeaderHeightVar가 측정) + 여유 8px만큼 앵커 이동 위치 보정. 측정 전 기본값 7rem */
+    scroll-padding-top: calc(var(--header-h, 7rem) + 0.5rem);
     /* 모바일 하단 고정 바에 포커스 요소가 가려지지 않도록 */
     scroll-padding-bottom: 6rem;
   }
 
   @media (min-width: 48rem) {
     html {
-      scroll-padding-top: 5rem;
       scroll-padding-bottom: 0;
     }
   }

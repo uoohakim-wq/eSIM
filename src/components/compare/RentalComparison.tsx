@@ -43,7 +43,7 @@ export default function RentalComparison({ city, days, people, onDaysChange, onP
   const eventBase = { city: city.slug, days, people, placement: "rental_section", car_class: car.key };
 
   return (
-    <section id="rental" aria-labelledby="rental-title" className="bg-white">
+    <section id="rental" aria-labelledby="rental-title" className="-scroll-mt-14 bg-white">
       <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
         <p className="flex items-center gap-1.5 text-sm font-bold text-brand-deep">
           <CarFront className="size-4" aria-hidden />

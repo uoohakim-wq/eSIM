@@ -5,7 +5,6 @@ import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
 import PriceMethodSection from "@/components/landing/PriceMethodSection";
 import TipsFaqSection from "@/components/landing/TipsFaqSection";
-import ScheduleLinks from "@/components/landing/ScheduleLinks";
 
 export const metadata: Metadata = {
   // 메인은 템플릿 없이 브랜드 + 설명 문구
@@ -44,7 +43,6 @@ export default function HomePage() {
           <PriceMethodSection />
         </TripPlanner>
         <TipsFaqSection />
-        <ScheduleLinks />
       </main>
       <SiteFooter />
     </>

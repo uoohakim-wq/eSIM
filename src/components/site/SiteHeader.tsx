@@ -4,6 +4,7 @@ import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import { INHOUSE_LINKS, isPlaceholderUrl } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
 import TrackedLink from "@/components/ui/TrackedLink";
+import HeaderHeightVar from "@/components/site/HeaderHeightVar";
 
 // 상단 메뉴: 각 항목은 별도 페이지 (페이지 안 섹션 이동은 SectionDock 플로팅 버튼이 담당)
 export const NAV_PAGES = [
@@ -31,6 +32,7 @@ export default function SiteHeader({ current }: Props) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line-soft bg-white/95 backdrop-blur">
+      <HeaderHeightVar />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2 rounded-full">
           <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-white">

@@ -21,7 +21,7 @@ export default function TipsFaqSection() {
   const [tab, setTab] = useState<Tab>("tips");
 
   return (
-    <section id="tips" aria-labelledby="tips-title" className="bg-surface-alt">
+    <section id="tips" aria-labelledby="tips-title" className="-scroll-mt-14 bg-surface-alt">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>

@@ -99,7 +99,7 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, onDay
   const runKey = `${days}-${people}-${dataNeed}`;
 
   return (
-    <section id="esim" aria-labelledby="esim-title" className="bg-surface-alt">
+    <section id="esim" aria-labelledby="esim-title" className="-scroll-mt-14 bg-surface-alt">
       <div className="mx-auto max-w-4xl px-4 py-20 sm:px-6">
         <p className="flex items-center gap-1.5 text-sm font-bold text-brand-deep">
           <Wifi className="size-4" aria-hidden />

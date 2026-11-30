@@ -92,7 +92,7 @@ export default function ProductsSection({
   const activeOptions = INCLUDE_OPTIONS.filter((o) => includeOptions[o.key]);
 
   return (
-    <section id="products" aria-labelledby="products-title" className="bg-white">
+    <section id="products" aria-labelledby="products-title" className="-scroll-mt-14 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div>
