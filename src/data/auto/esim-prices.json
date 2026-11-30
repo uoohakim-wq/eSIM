@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-11-30 17:21",
+ "generatedAt": "2026-11-30 17:23",
  "sources": {
   "rokebi": {
    "status": "ok",
-   "fetchedAt": "2026-11-30 17:21",
+   "fetchedAt": "2026-11-30 17:23",
    "plans": [
     {
      "provider": "로밍도깨비",
@@ -2535,7 +2535,7 @@
   },
   "dosirak": {
    "status": "ok",
-   "fetchedAt": "2026-11-30 17:21",
+   "fetchedAt": "2026-11-30 17:23",
    "plans": [
     {
      "provider": "도시락eSIM",
@@ -9780,7 +9780,7 @@
   },
   "maaltalk": {
    "status": "ok",
-   "fetchedAt": "2026-11-30 17:22",
+   "fetchedAt": "2026-11-30 17:23",
    "plans": [
     {
      "provider": "말톡",

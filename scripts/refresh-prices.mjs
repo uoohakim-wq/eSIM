@@ -178,7 +178,9 @@ function dedupe(plans) {
     const cur = best.get(key);
     if (!cur || p.priceKRW < cur.priceKRW) best.set(key, p);
   }
-  return [...best.values()].sort((a, b) => a.seriesKey.localeCompare(b.seriesKey) || a.days - b.days);
+  // 실행 환경(로케일)과 무관하게 같은 순서 → 가격이 그대로면 파일 변경 최소화
+  const byCodePoint = (x, y) => (x < y ? -1 : x > y ? 1 : 0);
+  return [...best.values()].sort((a, b) => byCodePoint(a.seriesKey, b.seriesKey) || a.days - b.days);
 }
 
 // 이상값 방어: 요금제 수가 이전의 절반 미만으로 줄거나, 겹치는 요금제 중 30% 이상이 50% 넘게 변하면 수집 결과를 버림
