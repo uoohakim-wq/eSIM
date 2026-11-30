@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Calculator } from "lucide-react";
 import { LAST_UPDATED, SITE_NAME } from "@/data/japanData";
 import { BUSINESS_INFO, SOCIAL_LINKS } from "@/data/siteContent";
+import { INHOUSE_ENABLED } from "@/data/products";
 import { NAV_SECTIONS, sectionHref, type SectionId } from "@/components/site/SiteHeader";
 
 interface Props {
@@ -23,7 +24,7 @@ export default function SiteFooter({ localSections }: Props) {
             <span className="text-lg font-black tracking-tight">{SITE_NAME}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/90">
-            여행 고정비를 1인 기준으로 계산하고, 직계약 인하우스 상품으로 연결합니다.
+            일본 eSIM·렌터카 가격을 판매처별로 비교하고, 여행 고정비를 1인 기준으로 계산합니다.
           </p>
         </div>
 
@@ -71,8 +72,13 @@ export default function SiteFooter({ localSections }: Props) {
             </li>
             <li>주소 {BUSINESS_INFO.address}</li>
             <li>사업자등록번호 {BUSINESS_INFO.bizNumber}</li>
-            <li>통신판매업 신고 {BUSINESS_INFO.mailOrderNumber}</li>
-            <li>관광사업 등록 {BUSINESS_INFO.tourismNumber}</li>
+            {/* 여행상품 직접 판매(인하우스) 시에만 필요한 표시 항목 */}
+            {INHOUSE_ENABLED && (
+              <>
+                <li>통신판매업 신고 {BUSINESS_INFO.mailOrderNumber}</li>
+                <li>관광사업 등록 {BUSINESS_INFO.tourismNumber}</li>
+              </>
+            )}
             <li>호스팅 제공 {BUSINESS_INFO.hostingProvider}</li>
           </ul>
         </div>

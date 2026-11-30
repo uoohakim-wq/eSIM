@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { CITIES, DAYS_OPTIONS, SITE_URL, LAST_UPDATED } from "@/data/japanData";
-import { INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE } from "@/data/products";
+import { INHOUSE_ENABLED, INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE } from "@/data/products";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date(LAST_UPDATED);
@@ -26,7 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }
 
   // 샘플 상품 상세는 noindex이므로 실제 상품으로 교체된 뒤에만 사이트맵에 포함
-  if (!PRODUCTS_ARE_SAMPLE) {
+  if (INHOUSE_ENABLED && !PRODUCTS_ARE_SAMPLE) {
     for (const product of INHOUSE_PRODUCTS) {
       routes.push({
         url: `${SITE_URL}/products/${product.id}`,

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowRight, CalendarDays, Check, ChevronRight, CircleCheck, CircleX, Clock, Info, MapPin, X } from "lucide-react";
 import { CITIES, DAYS_OPTIONS, SITE_NAME } from "@/data/japanData";
-import { INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE, getProductById } from "@/data/products";
+import { INHOUSE_ENABLED, INHOUSE_PRODUCTS, PRODUCTS_ARE_SAMPLE, getProductById } from "@/data/products";
 import { formatNightsDays, formatWon } from "@/lib/format";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
@@ -17,7 +17,9 @@ const LOCAL_SECTIONS = [] as const;
 // 상품 목록 밖 경로는 실제 404 응답
 export const dynamicParams = false;
 
+// 2단계(인하우스) 전에는 상세 페이지를 만들지 않음 → 모든 /products/* 경로 404
 export function generateStaticParams() {
+  if (!INHOUSE_ENABLED) return [];
   return INHOUSE_PRODUCTS.map((p) => ({ productId: p.id }));
 }
 

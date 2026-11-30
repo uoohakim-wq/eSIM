@@ -8,8 +8,8 @@ import CityTipsSection from "@/components/landing/CityTipsSection";
 import ScheduleLinks from "@/components/landing/ScheduleLinks";
 import type { Metadata } from "next";
 
-// 상세 페이지에 있는 섹션 (회사 소개·커뮤니티는 메인으로 이동)
-const LOCAL_SECTIONS = ["calculator", "products"] as const;
+// 상세 페이지에 있는 섹션 (커뮤니티는 메인으로 이동)
+const LOCAL_SECTIONS = ["calculator", "esim", "rental"] as const;
 
 // generateStaticParams 목록 밖 경로(/tokyo/99days, /tokyo/03days, /seoul/3days 등)는 실제 404 응답
 export const dynamicParams = false;
@@ -40,8 +40,8 @@ export async function generateMetadata({
   if (!city || !days) return {};
 
   return {
-    title: `${city.name} ${days - 1}박 ${days}일 eSIM · 포켓와이파이 · 렌터카 최저가 3초 계산기`,
-    description: `${city.name} ${days}일 여행 시 통신사 로밍 vs eSIM vs 포켓와이파이 가격과 렌터카·교통패스 비용을 3초 만에 비교하세요.`,
+    title: `${city.name} ${days - 1}박 ${days}일 eSIM 요금제 가격 비교 · 렌터카 실시간 최저가`,
+    description: `${city.name} ${days}일 여행에 맞는 일본 eSIM 요금제를 판매처별 가격순으로 비교하고, 통신사 로밍·포켓와이파이·렌터카·교통패스 비용을 1인 기준으로 확인하세요.`,
     alternates: {
       canonical: `/${city.slug}/${days}days`,
     },
@@ -74,8 +74,7 @@ export default async function CityDaysPage({
                 계산기
               </>
             ),
-            description:
-              "인원수만 조절하면 로밍·eSIM·포켓와이파이와 대중교통·렌터카 비용을 1인 기준으로 바로 비교합니다.",
+            description: `${days}일 일정을 덮는 eSIM 요금제를 판매처별 가격순으로 비교하고, ${city.airport} 렌터카 실시간 가격과 1인 고정비를 확인하세요.`,
           }}
         >
           <CityTipsSection city={city} />

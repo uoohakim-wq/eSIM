@@ -2,18 +2,20 @@ import type { Metadata } from "next";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
-import AboutSection from "@/components/landing/AboutSection";
+import PriceMethodSection from "@/components/landing/PriceMethodSection";
 import CommunitySection from "@/components/landing/CommunitySection";
 import ScheduleLinks from "@/components/landing/ScheduleLinks";
 
-// canonical '/'은 메인에만 지정 (title·description은 루트 레이아웃 값 사용)
 export const metadata: Metadata = {
+  title: "일본 eSIM·렌터카 가격 비교 | 판매처별 최저가와 여행 고정비 계산",
+  description:
+    "일본 eSIM 요금제를 판매처별로 가격순 비교하고, 도쿄·오사카·후쿠오카·오키나와·삿포로 렌터카 실시간 가격과 1인 여행 고정비를 한 번에 확인하세요.",
   alternates: {
     canonical: "/",
   },
 };
 
-const LOCAL_SECTIONS = ["calculator", "about", "products", "community"] as const;
+const LOCAL_SECTIONS = ["calculator", "esim", "rental", "community"] as const;
 
 export default function HomePage() {
   return (
@@ -26,16 +28,18 @@ export default function HomePage() {
           hero={{
             title: (
               <>
-                복잡한 여행 경비,{" "}
-                <span className="underline decoration-brand decoration-[0.12em] underline-offset-[0.18em]">거품 뺀 최저가</span>로
-                바로 계산하세요
+                일본 eSIM·렌터카,{" "}
+                <span className="underline decoration-brand decoration-[0.12em] underline-offset-[0.18em]">
+                  판매처별 최저가
+                </span>
+                를 한눈에
               </>
             ),
             description:
-              "통신비·현지 이동비를 1인 기준으로 바로 비교하고, 개별 예약·타사 패키지보다 투명한 직계약 인하우스 상품으로 이어가세요.",
+              "여행 일정과 인원만 넣으면 eSIM 요금제를 가격순으로 비교하고, 렌터카·교통비까지 1인 고정비로 계산해 드려요.",
           }}
         >
-          <AboutSection />
+          <PriceMethodSection />
         </TripPlanner>
         <CommunitySection />
         <ScheduleLinks />

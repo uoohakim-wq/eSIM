@@ -1,4 +1,5 @@
-import { CITIES, DAYS_OPTIONS, LAST_UPDATED, isServerProduction, type RegionKey } from "@/data/japanData";
+import { CITIES, LAST_UPDATED, isServerProduction, type RegionKey } from "@/data/japanData";
+import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
 
 // ── 사업자 정보: 인하우스 상품 판매 전 반드시 실제 값으로 교체 ───────────────
 // 여행상품 직접 판매 시 전자상거래법상 표시 항목:
@@ -37,9 +38,9 @@ if (isServerProduction && Object.values(INHOUSE_LINKS).some((url) => url.include
 
 // 히어로 신뢰 배지 — 사실인 문구만 사용 (근거 없는 누적 수치·보장 문구 금지)
 export const HERO_BADGES = [
-  "현지 직계약 수수료 0%", // ← 실제 계약 구조와 일치하는지 확인 필요
-  `${CITIES.length}개 도시 · ${CITIES.length * DAYS_OPTIONS.length}개 일정 비교`,
-  "월 1회 시세 갱신",
+  `eSIM 판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개`,
+  "가격순 정렬 · 제휴 여부 무관",
+  "요금제별 가격 확인일 표시",
 ];
 
 export const UPCOMING_DESTINATIONS: { label: string; flag: string; region: RegionKey }[] = [
@@ -137,7 +138,7 @@ const qnaPosts: CommunityPost[] = [
     tab: "qna",
     title: "계산기 가격은 어떤 기준인가요?",
     body: [
-      "통신사 로밍·eSIM·포켓 와이파이·대중교통·렌터카 평균 시세를 정적 기준표로 계산해요. 월 1회 갱신하며, 최종 결제 금액은 예약 시점 판매처 기준이에요.",
+      "eSIM과 통신사 로밍은 판매처 공식 요금표에서 직접 확인한 가격이에요(요금제마다 확인일 표시). 포켓 와이파이·대중교통·렌터카는 평균 시세 추정치이고, 렌터카 실제 가격은 비교 사이트의 실시간 검색으로 연결해요. 최종 결제 금액은 판매처 기준이에요.",
     ],
     tags: ["#계산기준", "#시세갱신"],
     author: "운영팀",

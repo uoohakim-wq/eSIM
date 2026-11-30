@@ -2,12 +2,13 @@ import Link from "next/link";
 import { Calculator } from "lucide-react";
 import { SITE_NAME } from "@/data/japanData";
 import { INHOUSE_LINKS } from "@/data/siteContent";
+import { INHOUSE_ENABLED } from "@/data/products";
 import TrackedLink from "@/components/ui/TrackedLink";
 
 export const NAV_SECTIONS = [
   { id: "calculator", label: "최저가 계산기" },
-  { id: "about", label: "회사 소개" },
-  { id: "products", label: "여행 상품" },
+  { id: "esim", label: "eSIM 비교" },
+  { id: "rental", label: "렌터카 비교" },
   { id: "community", label: "커뮤니티" },
 ] as const;
 
@@ -48,16 +49,19 @@ export default function SiteHeader({ localSections }: Props) {
           </ul>
         </nav>
 
-        <TrackedLink
-          href={INHOUSE_LINKS.quote}
-          target="_blank"
-          rel="noopener noreferrer"
-          event="inhouse_click"
-          eventParams={{ type: "quote", placement: "header" }}
-          className="shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
-        >
-          맞춤 견적 받기
-        </TrackedLink>
+        {/* 인하우스 상품(2단계) 오픈 시에만 견적 버튼 노출 */}
+        {INHOUSE_ENABLED && (
+          <TrackedLink
+            href={INHOUSE_LINKS.quote}
+            target="_blank"
+            rel="noopener noreferrer"
+            event="inhouse_click"
+            eventParams={{ type: "quote", placement: "header" }}
+            className="shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
+          >
+            맞춤 견적 받기
+          </TrackedLink>
+        )}
       </div>
 
       {/* 모바일: 4개 카테고리를 숨기지 않고 4칸 균등 줄로 제공 (좁으면 줄바꿈, 잘림 없음) */}

@@ -6,16 +6,20 @@ import { CITIES } from "@/data/japanData";
 import { HERO_BADGES, type RegionFilter } from "@/data/siteContent";
 import {
   INCLUDE_OPTIONS,
+  INHOUSE_ENABLED,
   INHOUSE_PRODUCTS,
   type IncludeOptionKey,
   type IncludeOptions,
   type InhouseProduct,
 } from "@/data/products";
 import { quoteTrip } from "@/lib/calc";
+import { DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
 import { formatWon } from "@/lib/format";
 import { useScrolledPast } from "@/lib/useScrolledPast";
 import CalculatorCard from "@/components/landing/CalculatorCard";
+import EsimComparison from "@/components/compare/EsimComparison";
+import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
 import MobileStickyBar, { STICKY_ACTION_CLASS } from "@/components/landing/MobileStickyBar";
@@ -26,15 +30,27 @@ interface Props {
   initialCitySlug: string;
   initialDays: number;
   hero: { eyebrow?: string; title: ReactNode; description: string };
-  children?: ReactNode; // 계산기와 상품 섹션 사이에 들어갈 섹션 (메인: 회사 소개, 상세: 도시 팁)
+  children?: ReactNode; // 비교 섹션 뒤에 들어갈 섹션 (메인: 가격 기준, 상세: 도시 팁)
 }
 
-// 계산기 ↔ 상품 필터 ↔ 모달 금액 ↔ 모바일 고정 바를 하나의 상태로 연동
+// 스크롤 이동 후 섹션 제목으로 포커스 이동 (키보드·스크린리더 사용자가 위치를 잃지 않도록)
+function scrollToSection(id: string) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  const heading = document.getElementById(`${id}-title`);
+  if (heading) {
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+  }
+}
+
+// 계산기 ↔ eSIM 비교 ↔ 렌터카 비교 ↔ 모바일 고정 바 (+ 2단계 인하우스 상품)를 하나의 상태로 연동
 export default function TripPlanner({ initialCitySlug, initialDays, hero, children }: Props) {
   const [citySlug, setCitySlug] = useState(initialCitySlug);
   const [days, setDays] = useState(initialDays);
   const [people, setPeople] = useState(2);
   const [noEsimSupport, setNoEsimSupport] = useState(false);
+  const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
   const [regionFilter, setRegionFilter] = useState<RegionFilter>(city.region);
@@ -45,7 +61,11 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   // 계산기 카드가 화면 위로 지나가면 모바일 고정 바 노출
   const stickyVisible = useScrolledPast(calculatorRef);
 
-  const quote = useMemo(() => quoteTrip(city, days, people, noEsimSupport), [city, days, people, noEsimSupport]);
+  // 계산기 eSIM 금액 = 아래 비교 목록 1위 (같은 데이터 조건) → 두 화면 숫자가 항상 일치
+  const quote = useMemo(
+    () => quoteTrip(city, days, people, noEsimSupport, esimFilters.dataNeed),
+    [city, days, people, noEsimSupport, esimFilters.dataNeed],
+  );
 
   const regionProducts = INHOUSE_PRODUCTS.filter((p) => regionFilter === "all" || p.region === regionFilter);
   const visibleProducts = regionProducts
@@ -67,11 +87,15 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
     if (firstCity) setCitySlug(firstCity.slug);
   };
 
+  const goToCompare = (section: "esim" | "rental", placement: string) => {
+    trackEvent("compare_cta", { section, placement, city: city.slug, days, people });
+    scrollToSection(section);
+  };
+
   const goToProducts = (placement: string) => {
     setRegionFilter(city.region);
     trackEvent("inhouse_click", { type: "product_cta", placement, city: city.slug, days, people });
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    document.getElementById("products")?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    scrollToSection("products");
     productsHeadingRef.current?.focus({ preventScroll: true });
   };
 
@@ -89,7 +113,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           {hero.eyebrow && <p className="text-sm font-bold text-white/90">{hero.eyebrow}</p>}
           <h1
             id="hero-title"
-            className="mx-auto mt-3 max-w-4xl break-keep text-4xl font-black leading-[1.15] tracking-tight sm:text-6xl"
+            className="mx-auto mt-3 max-w-4xl text-balance break-keep text-4xl font-black leading-[1.15] tracking-tight sm:text-6xl"
           >
             {hero.title}
           </h1>
@@ -114,6 +138,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               days={days}
               people={people}
               noEsimSupport={noEsimSupport}
+              dataNeed={esimFilters.dataNeed}
               includeOptions={includeOptions}
               quote={quote}
               onCityChange={changeCity}
@@ -121,44 +146,65 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               onPeopleChange={setPeople}
               onToggleEsim={() => setNoEsimSupport((v) => !v)}
               onToggleOption={(key: IncludeOptionKey) => setIncludeOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
+              onCompareEsim={() => goToCompare("esim", "calculator")}
+              onCompareRental={() => goToCompare("rental", "calculator")}
               onProductsCta={() => goToProducts("calculator")}
             />
           </div>
         </div>
       </section>
 
+      <EsimComparison
+        citySlug={city.slug}
+        days={days}
+        people={people}
+        filters={esimFilters}
+        onDaysChange={setDays}
+        onFiltersChange={setEsimFilters}
+      />
+
+      <RentalComparison city={city} days={days} people={people} onDaysChange={setDays} onPeopleChange={setPeople} />
+
       {children}
 
-      <ProductsSection
-        headingRef={productsHeadingRef}
-        regionFilter={regionFilter}
-        onRegionChange={changeRegion}
-        products={visibleProducts}
-        regionHasProducts={regionProducts.length > 0}
-        selectedCitySlug={citySlug}
-        includeOptions={includeOptions}
-        onResetOptions={() => setIncludeOptions(NO_OPTIONS)}
-        onOpenProduct={openProduct}
-      />
+      {INHOUSE_ENABLED && (
+        <ProductsSection
+          headingRef={productsHeadingRef}
+          regionFilter={regionFilter}
+          onRegionChange={changeRegion}
+          products={visibleProducts}
+          regionHasProducts={regionProducts.length > 0}
+          selectedCitySlug={citySlug}
+          includeOptions={includeOptions}
+          onResetOptions={() => setIncludeOptions(NO_OPTIONS)}
+          onOpenProduct={openProduct}
+        />
+      )}
 
       <MobileStickyBar
         visible={stickyVisible}
         caption="1인 예상 최저 고정비"
         amount={`${formatWon(quote.perPerson.lowest)}~`}
         action={
-          <button type="button" onClick={() => goToProducts("mobile_sticky_bar")} className={STICKY_ACTION_CLASS}>
-            상품 보기
+          <button
+            type="button"
+            onClick={() => goToCompare("esim", "mobile_sticky_bar")}
+            className={STICKY_ACTION_CLASS}
+          >
+            eSIM 비교
             <ArrowRight className="size-4" aria-hidden />
           </button>
         }
       />
 
-      <ProductModal
-        product={selectedProduct}
-        people={people}
-        onPeopleChange={setPeople}
-        onClose={() => setSelectedProduct(null)}
-      />
+      {INHOUSE_ENABLED && (
+        <ProductModal
+          product={selectedProduct}
+          people={people}
+          onPeopleChange={setPeople}
+          onClose={() => setSelectedProduct(null)}
+        />
+      )}
     </>
   );
 }

@@ -4,8 +4,9 @@ import { useId, type ReactNode } from "react";
 import { ArrowRight, CarFront, ChevronDown, Divide, Dot, Equal, Minus, TrainFront } from "lucide-react";
 import { AFFILIATE_LINKS, CITIES, LAST_UPDATED, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
-import { INCLUDE_OPTIONS, type IncludeOptionKey, type IncludeOptions } from "@/data/products";
+import { INCLUDE_OPTIONS, INHOUSE_ENABLED, type IncludeOptionKey, type IncludeOptions } from "@/data/products";
 import type { TelecomKey, TripQuote } from "@/lib/calc";
+import { DATA_NEED_LABEL, type DataNeed } from "@/lib/esim";
 import { formatKoreanApprox, formatNightsDays, formatWon } from "@/lib/format";
 import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
@@ -24,6 +25,7 @@ interface Props {
   days: number;
   people: number;
   noEsimSupport: boolean;
+  dataNeed: DataNeed;
   includeOptions: IncludeOptions;
   quote: TripQuote;
   onCityChange: (slug: string) => void;
@@ -31,7 +33,9 @@ interface Props {
   onPeopleChange: (people: number) => void;
   onToggleEsim: () => void;
   onToggleOption: (key: IncludeOptionKey) => void;
-  onProductsCta: () => void;
+  onCompareEsim: () => void;
+  onCompareRental: () => void;
+  onProductsCta: () => void; // 2단계(인하우스) 전용
 }
 
 // Wise 스타일 세로 타임라인 한 줄: 원형 연산자 아이콘이 세로선 중앙을 관통
@@ -55,22 +59,21 @@ function TimelineRow({ icon, label, sub, value }: { icon: ReactNode; label: stri
   );
 }
 
+const INLINE_ACTION_CLASS =
+  "inline-flex items-center gap-1 self-start rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline";
+
 function TransportOption({
   icon,
   title,
   perPerson,
   detail,
-  href,
-  linkLabel,
-  eventParams,
+  action,
 }: {
   icon: ReactNode;
   title: string;
   perPerson: number;
   detail: string;
-  href: string;
-  linkLabel: string;
-  eventParams: Record<string, string | number>;
+  action: ReactNode;
 }) {
   return (
     <div className="flex flex-col rounded-2xl border border-line p-4">
@@ -82,17 +85,7 @@ function TransportOption({
       </p>
       <p className="mt-2 text-xl font-black tabular-nums text-ink">{formatWon(perPerson)}</p>
       <p className="text-xs tabular-nums text-ink-sub">1인 · {detail}</p>
-      <TrackedLink
-        href={href}
-        target="_blank"
-        rel={AFFILIATE_REL}
-        event="affiliate_click"
-        eventParams={eventParams}
-        className="mt-3 inline-flex items-center gap-1 self-start rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
-      >
-        {linkLabel}
-        <ArrowRight className="size-4" aria-hidden />
-      </TrackedLink>
+      <div className="mt-3">{action}</div>
     </div>
   );
 }
@@ -102,6 +95,7 @@ export default function CalculatorCard({
   days,
   people,
   noEsimSupport,
+  dataNeed,
   includeOptions,
   quote,
   onCityChange,
@@ -109,6 +103,8 @@ export default function CalculatorCard({
   onPeopleChange,
   onToggleEsim,
   onToggleOption,
+  onCompareEsim,
+  onCompareRental,
   onProductsCta,
 }: Props) {
   const destinationId = useId();
@@ -175,22 +171,24 @@ export default function CalculatorCard({
           />
         </div>
 
-        <fieldset>
-          <legend className="text-sm font-semibold text-ink-sub">
-            포함 항목 <span className="font-normal">· 아래 여행 상품 추천에 반영돼요</span>
-          </legend>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {INCLUDE_OPTIONS.map((option) => (
-              <TogglePill
-                key={option.key}
-                pressed={includeOptions[option.key]}
-                onToggle={() => onToggleOption(option.key)}
-              >
-                {option.label}
-              </TogglePill>
-            ))}
-          </div>
-        </fieldset>
+        {INHOUSE_ENABLED && (
+          <fieldset>
+            <legend className="text-sm font-semibold text-ink-sub">
+              포함 항목 <span className="font-normal">· 아래 여행 상품 추천에 반영돼요</span>
+            </legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {INCLUDE_OPTIONS.map((option) => (
+                <TogglePill
+                  key={option.key}
+                  pressed={includeOptions[option.key]}
+                  onToggle={() => onToggleOption(option.key)}
+                >
+                  {option.label}
+                </TogglePill>
+              ))}
+            </div>
+          </fieldset>
+        )}
 
         <fieldset>
           <legend className="text-sm font-semibold text-ink-sub">통신 조건</legend>
@@ -204,12 +202,16 @@ export default function CalculatorCard({
 
       {/* ── 통신비: 세로 타임라인 계산선 ── */}
       <div className="mt-8">
-        <p className="text-sm font-bold text-ink">통신비 · 1인 {formatNightsDays(days)}</p>
+        <p className="text-sm font-bold text-ink">
+          통신비 · 1인 {formatNightsDays(days)}{" "}
+          <span className="font-semibold text-ink-sub">({DATA_NEED_LABEL[dataNeed]})</span>
+        </p>
         <ol className="ml-3 mt-4 space-y-5 border-l-2 border-timeline py-1">
           <TimelineRow
             icon={<Dot className="size-4" strokeWidth={4} />}
-            label="통신사 로밍 평균"
-            value={<s className="text-ink-muted">{formatWon(telecom.roaming.perPerson)}</s>}
+            label="통신사 로밍 최저"
+            sub={telecom.roaming.detail ?? "평균 시세 기준"}
+            value={<s className="text-ink-sub">{formatWon(telecom.roaming.perPerson)}</s>}
           />
           <TimelineRow
             icon={<Minus className="size-3.5" strokeWidth={3} />}
@@ -227,6 +229,7 @@ export default function CalculatorCard({
           <TimelineRow
             icon={<Equal className="size-3.5" strokeWidth={3} />}
             label={`1인 통신비 · ${telecom.best.label}`}
+            sub={telecom.best.detail ?? (telecom.best.isEstimate ? "평균 시세 기준" : undefined)}
             value={<span className="font-black text-ink">{formatWon(telecom.best.perPerson)}</span>}
           />
         </ol>
@@ -239,7 +242,9 @@ export default function CalculatorCard({
             eventParams={{ ...eventBase, button_type: telecom.best.key }}
             className="ml-10 mt-3 inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
           >
-            {telecom.best.label} 최저가 확인
+            {telecom.best.key === "esim" && !telecom.best.isEstimate
+              ? "이 요금제 판매처에서 보기"
+              : `${telecom.best.label} 최저가 확인`}
             <ArrowRight className="size-4" aria-hidden />
           </TrackedLink>
         )}
@@ -253,19 +258,32 @@ export default function CalculatorCard({
             icon={<TrainFront className="size-4" />}
             title="대중교통 · 패스"
             perPerson={transport.transitPerPerson}
-            detail={`1일 ${formatWon(city.transitDailyPerPerson)} × ${days}일`}
-            href={AFFILIATE_LINKS.transitPass}
-            linkLabel="교통패스 최저가"
-            eventParams={{ ...eventBase, button_type: "transit_pass" }}
+            detail={`1일 ${formatWon(city.transitDailyPerPerson)} × ${days}일 (평균 시세)`}
+            action={
+              <TrackedLink
+                href={AFFILIATE_LINKS.transitPass}
+                target="_blank"
+                rel={AFFILIATE_REL}
+                event="affiliate_click"
+                eventParams={{ ...eventBase, button_type: "transit_pass" }}
+                className={INLINE_ACTION_CLASS}
+              >
+                교통패스 최저가
+                <ArrowRight className="size-4" aria-hidden />
+              </TrackedLink>
+            }
           />
           <TransportOption
             icon={<CarFront className="size-4" />}
             title={`렌터카 · ${transport.car.label} ${transport.car.seats}인승`}
             perPerson={transport.rentalPerPerson}
-            detail={`1대 ${formatWon(transport.carTotal)} ÷ ${people}명`}
-            href={AFFILIATE_LINKS.rentalCar}
-            linkLabel="렌터카 최저가"
-            eventParams={{ ...eventBase, button_type: "rental_car" }}
+            detail={`1대 ${transport.rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명 (평균 시세)`}
+            action={
+              <button type="button" onClick={onCompareRental} className={INLINE_ACTION_CLASS}>
+                실시간 가격 검색
+                <ArrowRight className="size-4" aria-hidden />
+              </button>
+            }
           />
         </div>
       </div>
@@ -298,16 +316,18 @@ export default function CalculatorCard({
 
       <button
         type="button"
-        onClick={onProductsCta}
+        onClick={INHOUSE_ENABLED ? onProductsCta : onCompareEsim}
         className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover"
       >
-        {city.name} {people}인 최저가 상품 바로 보기
+        {INHOUSE_ENABLED
+          ? `${city.name} ${people}인 최저가 상품 바로 보기`
+          : `${formatNightsDays(days)} eSIM 요금제 가격순 보기`}
         <ArrowRight className="size-5 shrink-0" aria-hidden />
       </button>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-sub">
-        ※ 평균 시세 기반 추정치(기준일 {LAST_UPDATED})이며 최종 결제 금액은 예약 시점 판매처 기준입니다. 제휴 링크를 통해 소정의
-        수수료를 받을 수 있습니다.
+        ※ eSIM·로밍은 판매처 요금표 기준(요금제별 확인일 표시), 포켓 와이파이·교통·렌터카는 평균 시세 추정치(기준일{" "}
+        {LAST_UPDATED})예요. 최종 결제 금액은 판매처 기준이며, 제휴 링크를 통해 소정의 수수료를 받을 수 있어요.
       </p>
     </div>
   );

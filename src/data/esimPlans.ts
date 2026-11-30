@@ -1,0 +1,241 @@
+// ── 일본 eSIM·로밍 요금제 정적 요금표 ──────────────────────────────────────
+// 판매처 공식 페이지(또는 그 페이지가 불러오는 판매처 자체 데이터)에서 확인한 가격만 입력.
+// 제3자 집계 사이트에만 있는 가격은 넣지 않음. 요금제마다 확인일(checkedAt)을 남김.
+// 갱신 주기: 주 1회 권장 (프로모션 가격은 promo: true)
+
+export type NetworkKey = "docomo" | "softbank" | "kddi";
+
+export const NETWORK_LABELS: Record<NetworkKey, string> = {
+  docomo: "도코모",
+  softbank: "소프트뱅크",
+  kddi: "KDDI(au)",
+};
+
+export type DataAllowance =
+  | { kind: "total"; gb: number }
+  | { kind: "daily"; gb: number; afterCap: string | null } // afterCap: 소진 후 속도 (예: "384kbps")
+  | { kind: "unlimited"; note: string | null }; // note: 테더링 한도 등 판매처 명시 조건
+
+export interface TelecomPlan {
+  id: string;
+  provider: string;
+  seriesId: string; // 같은 판매처·같은 데이터 유형 묶음 (일수만 다른 상품끼리 같은 값)
+  name: string;
+  validityDays: number;
+  dailyRate: boolean; // true면 1일 단가 상품 → 여행 일수만큼 곱해서 계산
+  data: DataAllowance;
+  networks: NetworkKey[]; // 확인 못 하면 빈 배열
+  hotspot: boolean | null; // 테더링 허용 여부 (null = 확인 불가)
+  priceKRW: number; // 원화 판매가 (외화 상품은 아래 환율로 환산한 값)
+  originalPrice: { currency: "USD"; amount: number } | null;
+  url: string; // 제휴 링크가 있으면 제휴 링크, 없으면 판매처 상품 페이지
+  isAffiliate: boolean;
+  checkedAt: string; // YYYY-MM-DD
+  promo: boolean; // 기간 한정 할인가 여부
+}
+
+// 외화 요금제 원화 환산 기준: 2026-11-27 USD/KRW 종가 1,334.5원 → 1,335원 (카드 해외결제 수수료 별도)
+export const FX_USD_KRW = { rate: 1335, checkedAt: "2026-11-27" };
+
+const usdToKrw = (usd: number) => Math.round((usd * FX_USD_KRW.rate) / 10) * 10;
+
+// ── 판매처 링크: 제휴 승인 후 url을 제휴 링크로 바꾸고 isAffiliate: true ──────
+// 제휴 프로그램: Airalo(Travelpayouts 12%), Holafly(자체), Nomad(Refersion) / 도시락·로밍도깨비·말톡은 공개 프로그램 없음
+const PROVIDER_LINKS = {
+  airalo: { url: "https://www.airalo.com/japan-esim", isAffiliate: false },
+  holafly: { url: "https://esim.holafly.com/esim-japan/", isAffiliate: false },
+  nomad: { url: "https://www.nomadesim.com/japan-esim", isAffiliate: false },
+  dosirak: { url: "https://dosirakesim.com/Product/List?cId=JPN", isAffiliate: false },
+  rokebi: { url: "https://www.rokebi.com/store", isAffiliate: false },
+  maaltalk: { url: "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265", isAffiliate: false },
+  skt: { url: "https://m.tworld.co.kr/product/roaming/fee-info", isAffiliate: false },
+  kt: { url: "https://m.globalroaming.kt.com/product/data/main", isAffiliate: false },
+  lguZeroPremium: { url: "https://www.lguplus.com/plan/roaming/gnr/LRZ0003095", isAffiliate: false },
+  lguAsiaPass: { url: "https://www.lguplus.com/plan/roaming/gnr/LRZ1007732", isAffiliate: false },
+} satisfies Record<string, { url: string; isAffiliate: boolean }>;
+
+type LinkKey = keyof typeof PROVIDER_LINKS;
+
+interface SeriesSpec {
+  provider: string;
+  link: LinkKey;
+  seriesId: string;
+  label: string;
+  data: DataAllowance;
+  networks: NetworkKey[];
+  hotspot: boolean | null;
+  currency?: "USD";
+  promoDays?: number[]; // 이 일수 상품만 기간 한정 할인가
+  checkedAt?: string;
+}
+
+// 일수별 가격표 → 요금제 목록 (가격은 [일수, 금액] 쌍)
+function series(spec: SeriesSpec, prices: [days: number, amount: number][]): TelecomPlan[] {
+  const link = PROVIDER_LINKS[spec.link];
+  return prices.map(([days, amount]) => ({
+    id: `${spec.seriesId}-${days}d`,
+    provider: spec.provider,
+    seriesId: spec.seriesId,
+    name: `${spec.label} ${days}일`,
+    validityDays: days,
+    dailyRate: false,
+    data: spec.data,
+    networks: spec.networks,
+    hotspot: spec.hotspot,
+    priceKRW: spec.currency === "USD" ? usdToKrw(amount) : amount,
+    originalPrice: spec.currency === "USD" ? { currency: "USD", amount } : null,
+    url: link.url,
+    isAffiliate: link.isAffiliate,
+    checkedAt: spec.checkedAt ?? "2026-11-30",
+    promo: spec.promoDays?.includes(days) ?? false,
+  }));
+}
+
+const UNLIMITED: DataAllowance = { kind: "unlimited", note: null };
+const DAILY_1GB_384: DataAllowance = { kind: "daily", gb: 1, afterCap: "384kbps" };
+const DAILY_3GB: DataAllowance = { kind: "daily", gb: 3, afterCap: null };
+const ALL_DAYS = (p: number[]): [number, number][] => [3, 4, 5, 7, 14].map((d, i) => [d, p[i]] as [number, number]);
+
+export const ESIM_PLANS: TelecomPlan[] = [
+  // ── 글로벌 판매처 ──
+  ...series(
+    { provider: "Airalo", link: "airalo", seriesId: "airalo-unl", label: "Moshi Moshi 무제한", data: UNLIMITED, networks: ["softbank"], hotspot: null, currency: "USD" },
+    [[3, 11.5], [5, 17], [7, 26.5], [10, 34.5], [15, 48]],
+  ),
+  ...series(
+    { provider: "Holafly", link: "holafly", seriesId: "holafly-unl", label: "일본 무제한", data: { kind: "unlimited", note: "핫스팟 하루 1GB" }, networks: ["kddi", "softbank"], hotspot: true, currency: "USD" },
+    [[3, 11.9], [5, 20.5], [7, 27.5], [10, 36.5], [15, 50.5]],
+  ),
+  ...series(
+    { provider: "Nomad", link: "nomad", seriesId: "nomad-unl", label: "일본 무제한", data: UNLIMITED, networks: ["kddi", "softbank"], hotspot: true },
+    [[3, 19092], [5, 31241], [7, 43390], [15, 71160]],
+  ),
+  ...series(
+    { provider: "Nomad", link: "nomad", seriesId: "nomad-1gb", label: "일본 1GB", data: { kind: "total", gb: 1 }, networks: ["kddi", "softbank"], hotspot: true },
+    [[7, 5340]],
+  ),
+  ...series(
+    { provider: "Nomad", link: "nomad", seriesId: "nomad-5gb", label: "일본 5GB", data: { kind: "total", gb: 5 }, networks: ["kddi", "softbank"], hotspot: true },
+    [[30, 13351]],
+  ),
+  ...series(
+    { provider: "Nomad", link: "nomad", seriesId: "nomad-10gb", label: "일본 10GB", data: { kind: "total", gb: 10 }, networks: ["kddi", "softbank"], hotspot: true, promoDays: [30] },
+    [[30, 24699]],
+  ),
+
+  // ── 도시락eSIM (판매처 상품 데이터 기준, 전 요금제 테더링 가능) ──
+  ...series(
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-roam-unl", label: "일본 무제한 (로밍망)", data: UNLIMITED, networks: ["kddi", "softbank"], hotspot: true },
+    ALL_DAYS([8400, 10900, 13700, 18700, 43500]),
+  ),
+  ...series(
+    // 소프트뱅크 로컬 20% 할인 이벤트: 2026-09-08 ~ 2026-12-31
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-sb-local-unl", label: "로컬 5G 무제한 (소프트뱅크)", data: UNLIMITED, networks: ["softbank"], hotspot: true, promoDays: [3, 4, 5, 7, 14] },
+    ALL_DAYS([7920, 10240, 12560, 20800, 45040]),
+  ),
+  ...series(
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-kddi-local-unl", label: "로컬 무제한 (KDDI)", data: { kind: "unlimited", note: "테더링 3GB" }, networks: ["kddi"], hotspot: true },
+    ALL_DAYS([9800, 12600, 15000, 20300, 44500]),
+  ),
+  ...series(
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-roam-1gb", label: "매일 1GB (로밍망)", data: DAILY_1GB_384, networks: ["kddi", "softbank"], hotspot: true },
+    ALL_DAYS([2100, 2700, 3500, 4700, 9600]),
+  ),
+  ...series(
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-roam-3gb", label: "매일 3GB (로밍망)", data: DAILY_3GB, networks: ["kddi", "softbank"], hotspot: true },
+    ALL_DAYS([4600, 6100, 7700, 10600, 25400]),
+  ),
+  ...series(
+    { provider: "도시락eSIM", link: "dosirak", seriesId: "dosirak-sb-local-1gb", label: "로컬 매일 1GB (소프트뱅크)", data: { kind: "daily", gb: 1, afterCap: "128kbps" }, networks: ["softbank"], hotspot: true, promoDays: [3, 4, 5, 7, 14] },
+    ALL_DAYS([2080, 2560, 3200, 5200, 9920]),
+  ),
+
+  // ── 로밍도깨비 (판매처 상품 데이터 기준, 14일 상품은 확인 불확실해 제외) ──
+  ...series(
+    { provider: "로밍도깨비", link: "rokebi", seriesId: "rokebi-1gb", label: "일본 매일 1GB", data: DAILY_1GB_384, networks: ["kddi", "softbank"], hotspot: null },
+    [[3, 3000], [4, 4100], [5, 5600], [7, 8600]],
+  ),
+  ...series(
+    { provider: "로밍도깨비", link: "rokebi", seriesId: "rokebi-3gb", label: "일본 매일 3GB", data: DAILY_3GB, networks: ["kddi", "softbank"], hotspot: null },
+    [[3, 5900], [4, 7600], [5, 9900], [7, 15900]],
+  ),
+  ...series(
+    { provider: "로밍도깨비", link: "rokebi", seriesId: "rokebi-allday-unl", label: "올데이 무제한", data: UNLIMITED, networks: [], hotspot: null },
+    [[3, 8600], [4, 11200], [5, 14000], [7, 19000]],
+  ),
+  ...series(
+    { provider: "로밍도깨비", link: "rokebi", seriesId: "rokebi-sb-local-unl", label: "로컬 올데이 무제한 (소프트뱅크)", data: UNLIMITED, networks: ["softbank"], hotspot: null },
+    [[3, 9900], [4, 13000], [5, 15900], [7, 21800]],
+  ),
+  ...series(
+    { provider: "로밍도깨비", link: "rokebi", seriesId: "rokebi-kddi-local-unl", label: "로컬 올데이 무제한 (KDDI)", data: UNLIMITED, networks: ["kddi"], hotspot: null, promoDays: [3, 4, 5] },
+    [[3, 9800], [4, 12600], [5, 15000], [7, 20300]],
+  ),
+
+  // ── 말톡 (판매처 상품 옵션 가격 기준) ──
+  ...series(
+    { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-sb-unl", label: "소프트뱅크 5G 무제한", data: UNLIMITED, networks: ["softbank"], hotspot: null },
+    [[3, 8900], [4, 11400], [5, 13800], [7, 19200]],
+  ),
+  ...series(
+    { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-kddi-unl", label: "KDDI 5G 무제한", data: UNLIMITED, networks: ["kddi"], hotspot: null },
+    ALL_DAYS([9800, 12600, 15000, 21300, 38200]),
+  ),
+  ...series(
+    { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-sb-1gb", label: "소프트뱅크 5G 매일 1GB", data: { kind: "daily", gb: 1, afterCap: null }, networks: ["softbank"], hotspot: null },
+    ALL_DAYS([2400, 2900, 3600, 5100, 10000]),
+  ),
+  ...series(
+    { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-sb-3gb", label: "소프트뱅크 5G 매일 3GB", data: DAILY_3GB, networks: ["softbank"], hotspot: null },
+    ALL_DAYS([4900, 6700, 8100, 11000, 25800]),
+  ),
+  ...series(
+    { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-docomo-1gb", label: "도코모 매일 1GB", data: { kind: "daily", gb: 1, afterCap: null }, networks: ["docomo"], hotspot: null },
+    [[3, 4000], [5, 6000], [7, 7900]],
+  ),
+];
+
+// ── 통신사 로밍 (비교 기준선, VAT 포함, 각 통신사 공식 페이지) ─────────────────
+function roaming(
+  id: string,
+  provider: string,
+  link: LinkKey,
+  name: string,
+  priceKRW: number,
+  opts: { dailyRate: boolean; validityDays: number; data: DataAllowance; hotspot?: boolean | null },
+): TelecomPlan {
+  return {
+    id,
+    provider,
+    seriesId: id,
+    name,
+    validityDays: opts.validityDays,
+    dailyRate: opts.dailyRate,
+    data: opts.data,
+    networks: [],
+    hotspot: opts.hotspot ?? null,
+    priceKRW,
+    originalPrice: null,
+    url: PROVIDER_LINKS[link].url,
+    isAffiliate: false,
+    checkedAt: "2026-11-30",
+    promo: false,
+  };
+}
+
+export const ROAMING_PLANS: TelecomPlan[] = [
+  roaming("skt-baro-3gb", "SKT", "skt", "baro 3GB", 29000, { dailyRate: false, validityDays: 30, data: { kind: "total", gb: 3 } }),
+  roaming("skt-onepass-500", "SKT", "skt", "OnePass 500 (1일)", 9900, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 0.5, afterCap: null } }),
+  roaming("skt-onepass-vip", "SKT", "skt", "OnePass VIP (1일)", 19000, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 5, afterCap: "400kbps" } }),
+  roaming("kt-allday-basic", "KT", "kt", "하루종일 로밍 베이직 (1일)", 11000, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 1, afterCap: null } }),
+  roaming("kt-allday-plus", "KT", "kt", "하루종일 로밍 플러스 (1일)", 13000, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 2, afterCap: null } }),
+  roaming("kt-allday-premium", "KT", "kt", "하루종일 로밍 프리미엄 (1일)", 15000, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 5, afterCap: "400kbps" } }),
+  roaming("kt-cj-saver", "KT", "kt", "중국/일본 알뜰 로밍 5일", 25000, { dailyRate: false, validityDays: 5, data: { kind: "total", gb: 3 } }),
+  roaming("kt-together-5gb", "KT", "kt", "함께 쓰는 로밍 5GB", 33000, { dailyRate: false, validityDays: 30, data: { kind: "total", gb: 5 } }),
+  roaming("lgu-zero-premium", "LG U+", "lguZeroPremium", "제로 프리미엄 (1일)", 13200, { dailyRate: true, validityDays: 1, data: { kind: "daily", gb: 4, afterCap: "400kbps" }, hotspot: true }),
+  roaming("lgu-asia-7gb", "LG U+", "lguAsiaPass", "아시아로밍패스 7GB", 39000, { dailyRate: false, validityDays: 30, data: { kind: "total", gb: 7 } }),
+];
+
+export const tripPrice = (plan: TelecomPlan, days: number) => (plan.dailyRate ? plan.priceKRW * days : plan.priceKRW);
+
+export const coversTrip = (plan: TelecomPlan, days: number) => plan.dailyRate || plan.validityDays >= days;
