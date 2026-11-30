@@ -30,7 +30,7 @@ export default function RootLayout({
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID;           // 예: G-XXXXXXXXXX
 
   return (
-    <html lang="ko">
+    <html lang="ko" data-scroll-behavior="smooth">
       <head>
         {/* Pretendard Variable (SIL OFL 1.1) 다이나믹 서브셋 */}
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
