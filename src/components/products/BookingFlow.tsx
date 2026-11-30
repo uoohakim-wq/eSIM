@@ -3,7 +3,7 @@
 import { useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ClipboardCheck, Info } from "lucide-react";
 import { SITE_NAME, SITE_URL, TRIP_LIMITS } from "@/data/japanData";
-import { INHOUSE_LINKS } from "@/data/siteContent";
+import { INHOUSE_LINKS, isPlaceholderUrl } from "@/data/siteContent";
 import { CANCELLATION_NOTICE, PRODUCTS_ARE_SAMPLE, type InhouseProduct } from "@/data/products";
 import { addDaysIso, formatDepartureDate, getDepartures, tripTotal, type Departure } from "@/lib/departures";
 import { formatWon } from "@/lib/format";
@@ -16,6 +16,9 @@ import TripPriceSummary from "@/components/products/TripPriceSummary";
 import { MAX_CHILDREN } from "@/components/products/ProductBookingPanel";
 
 const STEPS = ["출발일·인원 선택", "예약 내용 확인", "문의 보내기"];
+const CTA_CLASS =
+  "flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover";
+const channelReady = !isPlaceholderUrl(INHOUSE_LINKS.booking);
 
 function buildInquiry(product: InhouseProduct, d: Departure, adults: number, children: number, request: string) {
   const t = tripTotal(product, d, adults, children);
@@ -213,23 +216,32 @@ export default function BookingFlow({ product }: { product: InhouseProduct }) {
                       {inquiry}
                     </pre>
                   </div>
-                  <TrackedLink
-                    href={INHOUSE_LINKS.booking}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    event="inhouse_click"
-                    eventParams={{ type: "booking", placement: "booking_page", product_id: product.id, date: departure.date, adults, children }}
-                    onClick={copyInquiry}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover"
-                  >
-                    내용 복사하고 문의 보내기
-                    <ArrowRight className="size-5 shrink-0" aria-hidden />
-                  </TrackedLink>
+                  {channelReady ? (
+                    <TrackedLink
+                      href={INHOUSE_LINKS.booking}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      event="inhouse_click"
+                      eventParams={{ type: "booking", placement: "booking_page", product_id: product.id, date: departure.date, adults, children }}
+                      onClick={copyInquiry}
+                      className={CTA_CLASS}
+                    >
+                      내용 복사하고 문의 보내기
+                      <ArrowRight className="size-5 shrink-0" aria-hidden />
+                    </TrackedLink>
+                  ) : (
+                    // 문의 채널 주소가 아직 없으면 복사만 제공 (자리표시자 링크로 보내지 않음)
+                    <button type="button" onClick={copyInquiry} className={CTA_CLASS}>
+                      문의 내용 복사하기
+                    </button>
+                  )}
                   <p role="status" className="text-sm text-ink-sub">
                     {sent === "copied" && (
                       <span className="flex items-start gap-1.5 font-semibold text-brand-deep">
                         <ClipboardCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
-                        문의 내용을 복사했어요. 새로 열린 문의 창에 붙여넣어 보내 주세요.
+                        {channelReady
+                          ? "문의 내용을 복사했어요. 새로 열린 문의 창에 붙여넣어 보내 주세요."
+                          : "문의 내용을 복사했어요. 문의 채널은 준비 중이에요."}
                       </span>
                     )}
                     {sent === "manual" &&

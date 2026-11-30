@@ -32,7 +32,10 @@ export const INHOUSE_LINKS = {
   community: "https://example.com/your-community",
 };
 
-if (isServerProduction && Object.values(INHOUSE_LINKS).some((url) => url.includes("example.com"))) {
+// 자리표시자 링크는 화면에 노출하지 않음 (실제 주소 입력 시 자동 노출)
+export const isPlaceholderUrl = (url: string) => url.includes("example.com");
+
+if (isServerProduction && Object.values(INHOUSE_LINKS).some(isPlaceholderUrl)) {
   console.warn("[siteContent] INHOUSE_LINKS에 example.com 자리표시자 링크가 남아 있습니다.");
 }
 
@@ -59,112 +62,78 @@ export const REGION_FILTERS: { key: RegionFilter; label: string }[] = [
   { key: "europe", label: "유럽" },
 ];
 
-// ── 커뮤니티 ─────────────────────────────────────────────────────────
-export type CommunityTab = "review" | "tip" | "qna";
 
-export const COMMUNITY_TABS: { key: CommunityTab; label: string }[] = [
-  { key: "review", label: "실제 경비 후기" },
-  { key: "tip", label: "최저가 꿀팁" },
-  { key: "qna", label: "여행 Q&A" },
-];
-
-export interface CommunityPost {
-  id: string;
-  tab: CommunityTab;
-  title: string;
-  body: string[];
-  tags: string[];
-  author: string;
-  date: string;
-  views?: number;
-  likes?: number;
-  isExample: boolean; // true면 '예시 게시글' 배지 노출 (실제 후기로 교체 전까지)
+// ── 여행 팁 & 자주 묻는 질문 ─────────────────────────────────────────────
+// 운영팀이 직접 확인한 내용만 (후기·조회수·좋아요 등 사용자 활동 수치는 실제 데이터가 생기기 전까지 넣지 않음)
+export interface CityTip {
+  citySlug: string;
+  cityName: string;
+  telecom: string;
+  transport: string;
 }
 
-const reviewExamples: CommunityPost[] = [
-  {
-    id: "review-tokyo",
-    tab: "review",
-    title: "도쿄 3박 4일 2인, 계산기 기준으로 통신·교통비 준비한 후기",
-    body: ["로밍 대신 eSIM을 골라 2인 통신비를 줄이고, 교통은 스카이라이너+메트로 패스로 해결한 경비 정리 예시입니다."],
-    tags: ["#일본도쿄", "#eSIM", "#교통패스"],
-    author: "예시 작성자",
-    date: "2026-11-20",
-    views: 1240,
-    likes: 86,
-    isExample: true,
-  },
-  {
-    id: "review-okinawa",
-    tab: "review",
-    title: "오키나와 3박 4일 4인 가족, 렌터카 vs 대중교통 비교 후기",
-    body: ["4인 가족이면 소형차 1대가 대중교통보다 1인 비용이 낮았던 경우의 경비 정리 예시입니다."],
-    tags: ["#일본오키나와", "#렌터카", "#가족여행"],
-    author: "예시 작성자",
-    date: "2026-11-18",
-    views: 980,
-    likes: 64,
-    isExample: true,
-  },
-  {
-    id: "review-sapporo",
-    tab: "review",
-    title: "삿포로 4박 5일 3인, 포켓 와이파이로 통신비 아낀 후기",
-    body: ["3인 이상이면 포켓 와이파이 1대를 나눠 쓰는 쪽이 eSIM보다 저렴해지는 경우의 경비 정리 예시입니다."],
-    tags: ["#일본삿포로", "#포켓와이파이", "#3인여행"],
-    author: "예시 작성자",
-    date: "2026-11-15",
-    views: 720,
-    likes: 41,
-    isExample: true,
-  },
-];
-
-// 최저가 꿀팁: 계산기 기준 데이터(도시별 실전 팁)에서 생성 — 실제 운영 콘텐츠
-const tipPosts: CommunityPost[] = CITIES.map((city) => ({
-  id: `tip-${city.slug}`,
-  tab: "tip",
-  title: `${city.name} 통신·교통 최저가 꿀팁`,
-  body: [city.esimTip, city.transitTip],
-  tags: [`#${city.countryName}${city.name}`, "#통신팁", "#교통팁"],
-  author: "운영팀",
-  date: LAST_UPDATED,
-  isExample: false,
+export const CITY_TIPS: CityTip[] = CITIES.map((city) => ({
+  citySlug: city.slug,
+  cityName: city.name,
+  telecom: city.esimTip,
+  transport: city.transitTip,
 }));
 
-const qnaPosts: CommunityPost[] = [
+export const TIPS_UPDATED = LAST_UPDATED;
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
   {
-    id: "qna-basis",
-    tab: "qna",
-    title: "계산기 가격은 어떤 기준인가요?",
-    body: [
-      "eSIM과 통신사 로밍은 판매처 공식 요금표에서 직접 확인한 가격이에요(요금제마다 확인일 표시). 포켓 와이파이·대중교통·렌터카는 평균 시세 추정치이고, 렌터카 실제 가격은 비교 사이트의 실시간 검색으로 연결해요. 최종 결제 금액은 판매처 기준이에요.",
-    ],
-    tags: ["#계산기준", "#시세갱신"],
-    author: "운영팀",
-    date: LAST_UPDATED,
-    isExample: false,
+    id: "price-basis",
+    question: "가격은 어떤 기준인가요?",
+    answer:
+      "eSIM과 통신사 로밍은 판매처 공식 요금표에서 직접 확인한 가격이고, 요금제마다 확인한 날짜를 함께 표시해요. 포켓 와이파이와 대중교통(공항 왕복 + 시내 패스)도 판매처·운영사 공식 요금으로 계산해요. 렌터카는 대형 렌터카 4사 공식 정가에 면책보상을 더한 참고값이고, 실제 가격은 비교 사이트의 실시간 검색으로 연결해요. 최종 결제 금액은 판매처 결제 화면 기준이에요.",
   },
   {
-    id: "qna-esim",
-    tab: "qna",
-    title: "eSIM이 안 되는 휴대폰이 있으면 어떻게 하나요?",
-    body: ["계산기에서 'eSIM 미지원 휴대폰 포함'을 켜면 eSIM을 빼고 포켓 와이파이와 통신사 로밍만 비교해요."],
-    tags: ["#eSIM", "#구형폰"],
-    author: "운영팀",
-    date: LAST_UPDATED,
-    isExample: false,
+    id: "ranking",
+    question: "순위는 광고나 제휴로 정해지나요?",
+    answer:
+      "아니요. 같은 일정·데이터 조건에서 1인 가격이 낮은 순서로만 정렬해요. 제휴 링크가 아닌 판매처도 함께 비교하고, 제휴 링크가 아닌 경우 목록에 따로 표시해요.",
   },
   {
-    id: "qna-rental",
-    tab: "qna",
-    title: "렌터카 차종은 어떻게 정해지나요?",
-    body: ["인원에 맞춰 1~2명은 경차(4인승), 3~4명은 소형차(5인승), 5~6명은 미니밴(7인승) 1대 기준으로 계산하고, 1인 금액으로 나눠 보여드려요."],
-    tags: ["#렌터카", "#차종"],
-    author: "운영팀",
-    date: LAST_UPDATED,
-    isExample: false,
+    id: "esim-check",
+    question: "내 휴대폰이 eSIM을 지원하는지 어떻게 확인하나요?",
+    answer:
+      "아이폰은 설정 → 일반 → 정보에 'EID' 항목이 보이면 지원해요. 갤럭시는 설정 → 연결 → SIM 관리자에 'eSIM 추가'가 보이면 지원해요. 같은 기종이라도 출시 국가나 구입 경로에 따라 다를 수 있으니 판매처의 호환 기종 목록도 함께 확인하세요.",
+  },
+  {
+    id: "esim-install",
+    question: "eSIM은 언제 설치하나요?",
+    answer:
+      "대부분의 판매처는 출국 전에 QR 코드로 미리 설치하고, 일본에 도착한 뒤 해당 회선의 데이터 로밍을 켜도록 안내해요. 사용 기간이 설치 시점부터 시작되는지 현지 첫 연결부터 시작되는지는 판매처마다 다르니 구매 전에 확인하세요.",
+  },
+  {
+    id: "no-esim",
+    question: "eSIM이 안 되는 휴대폰이 있으면 어떻게 하나요?",
+    answer:
+      "계산기에서 'eSIM 미지원 휴대폰 포함'을 켜면 eSIM을 빼고 포켓 와이파이와 통신사 로밍만 비교해요.",
+  },
+  {
+    id: "wifi-vs-esim",
+    question: "포켓 와이파이와 eSIM 중 무엇이 더 싼가요?",
+    answer:
+      "eSIM은 1인당 1개씩 필요하고, 포켓 와이파이는 기기 1대를 여럿이 나눠 써요. 그래서 인원이 많을수록 포켓 와이파이가 유리해질 수 있어요. 계산기가 인원과 일정에 맞춰 1인 금액으로 자동 비교해요.",
+  },
+  {
+    id: "rental-class",
+    question: "렌터카 차종과 대여 일수는 어떻게 정해지나요?",
+    answer:
+      "1~2명은 경차(4인승), 3~4명은 소형차(5인승), 5~6명은 미니밴(7인승) 1대 기준이에요. 대여 일수는 도착일에 빌려 출국일에 반납하는 기준(여행 일수 − 1일)으로 계산하고, 1인 금액으로 나눠 보여드려요.",
+  },
+  {
+    id: "rental-docs",
+    question: "일본에서 렌터카를 빌리려면 무엇이 필요한가요?",
+    answer:
+      "한국 운전면허증만으로는 운전할 수 없어요. 출국 전에 국제운전면허증을 발급받고, 한국 운전면허증과 여권을 함께 챙기세요. 6세 미만 어린이는 카시트가 의무라 예약할 때 함께 신청하세요.",
   },
 ];
-
-export const COMMUNITY_POSTS: CommunityPost[] = [...reviewExamples, ...tipPosts, ...qnaPosts];

@@ -20,6 +20,7 @@ import { formatNightsDays, formatNumber, formatWon, roundTo10 } from "@/lib/form
 import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
+import RollingNumber from "@/components/ui/RollingNumber";
 
 const INITIAL_VISIBLE = 8;
 const NETWORK_KEYS = Object.keys(NETWORK_LABELS) as NetworkKey[];
@@ -76,7 +77,8 @@ function PlanRow({
 
   return (
     <li
-      className={`rounded-3xl border bg-white p-5 sm:p-6 ${isLowest ? "border-brand ring-1 ring-brand" : "border-line"}`}
+      className={`animate-rise-in rounded-3xl border bg-white p-5 sm:p-6 ${isLowest ? "border-brand ring-1 ring-brand" : "border-line"}`}
+      style={{ animationDelay: `${Math.min(rank, 7) * 0.05}s` }}
     >
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-64">
@@ -107,10 +109,17 @@ function PlanRow({
             <p className="text-xs font-semibold text-ink-sub">
               {formatNightsDays(days)} · 1인{offers.length > 1 && ` · ${CHANNEL_LABELS[offer.channel]} 최저`}
             </p>
-            <p className="text-2xl font-black tracking-tight tabular-nums text-ink">{formatWon(price)}</p>
+            <p className="text-2xl font-black tracking-tight text-ink">
+              <RollingNumber value={price} />
+            </p>
             <p className="text-xs tabular-nums text-ink-sub">
               하루 약 {formatWon(roundTo10(price / days))}
-              {people > 1 && ` · ${people}명 ${formatWon(price * people)}`}
+              {people > 1 && (
+                <>
+                  {" "}
+                  · {people}명 <RollingNumber value={price * people} />
+                </>
+              )}
             </p>
           </div>
           <TrackedLink
@@ -171,6 +180,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
   const best = matches[0];
   const eventBase = { city: citySlug, days, people, placement: "esim_list" };
   const update = (patch: Partial<PlanFilters>) => onFiltersChange({ ...filters, ...patch });
+  const runKey = `${days}-${filters.dataNeed}-${filters.network}-${filters.hotspotOnly}`;
 
   return (
     <section id="esim" aria-labelledby="esim-title" className="bg-surface-alt">
@@ -239,9 +249,15 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         {best && roaming && roaming.price > best.price && (
           <p className="mt-6 rounded-3xl bg-brand-tint px-5 py-4 text-sm font-semibold leading-relaxed text-brand-tint-ink">
             {formatNightsDays(days)} · {DATA_NEED_LABEL[filters.dataNeed]} 기준 최저 eSIM은{" "}
-            <strong className="font-black tabular-nums">{formatWon(best.price)}</strong>으로, 통신사 로밍 최저(
-            {roaming.plan.provider} {roaming.plan.name}) {formatWon(roaming.price)}보다{" "}
-            <strong className="font-black tabular-nums">{formatWon(roaming.price - best.price)}</strong> 저렴해요.
+            <strong className="font-black">
+              <RollingNumber value={best.price} />
+            </strong>
+            으로, 통신사 로밍 최저({roaming.plan.provider} {roaming.plan.name}) <RollingNumber value={roaming.price} />
+            보다{" "}
+            <strong className="font-black">
+              <RollingNumber value={roaming.price - best.price} />
+            </strong>{" "}
+            저렴해요.
             {roaming.basis !== filters.dataNeed && (
               <span className="mt-1 block text-xs font-semibold">
                 ※ 통신사 로밍에는 {DATA_NEED_LABEL[filters.dataNeed]} 상품이 없어 {DATA_NEED_LABEL[roaming.basis]} 요금제와
@@ -254,9 +270,21 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         {/* ── 목록 ── */}
         {matches.length > 0 ? (
           <>
-            <p className="mt-6 text-sm text-ink-sub" aria-live="polite">
-              조건에 맞는 요금제 {matches.length}개
-            </p>
+            {/* 조건이 바뀔 때마다 진행 바 + 상태 문구 재생 (key 교체) */}
+            <div key={runKey} className="relative mt-6 overflow-hidden rounded-full bg-white px-4 py-2">
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden">
+                <div className="h-full w-full animate-scan bg-linear-to-r from-transparent via-brand to-transparent" />
+              </div>
+              <p className="grid text-sm text-ink-sub">
+                <span aria-hidden className="animate-status-out [grid-area:1/1]">
+                  요금제 {ESIM_PLAN_COUNT}개에서 조건에 맞는 요금제 찾는 중…
+                </span>
+                <span className="animate-status-in [grid-area:1/1]" aria-live="polite">
+                  요금제 {ESIM_PLAN_COUNT}개 중 조건에 맞는 <strong className="font-bold text-ink">{matches.length}개</strong>{" "}
+                  · 1인 가격순
+                </span>
+              </p>
+            </div>
             <ol className="mt-3 space-y-3">
               {visible.map((m, i) => (
                 <PlanRow key={m.plan.id} match={m} rank={i} days={days} people={people} eventBase={eventBase} />

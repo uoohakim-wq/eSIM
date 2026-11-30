@@ -9,7 +9,7 @@ export const NAV_SECTIONS = [
   { id: "calculator", label: "최저가 계산기" },
   { id: "esim", label: "eSIM 비교" },
   { id: "rental", label: "렌터카 비교" },
-  { id: "community", label: "커뮤니티" },
+  { id: "tips", label: "여행 팁" },
 ] as const;
 
 export type SectionId = (typeof NAV_SECTIONS)[number]["id"];

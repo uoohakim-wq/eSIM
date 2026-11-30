@@ -110,7 +110,7 @@ export default function ProductModal({ product, people, onPeopleChange, onClose 
                 increaseLabel="인원 늘리기"
               />
               <div className="sm:text-right">
-                <p className="text-sm tabular-nums text-ink-muted line-through">시중가 총 {formatWon(marketTotal)}</p>
+                <p className="text-sm tabular-nums text-ink-sub line-through">시중가 총 {formatWon(marketTotal)}</p>
                 <p className="text-sm font-semibold text-ink-sub">
                   1인 {formatWon(product.pricePerPerson)} × {people}명
                 </p>

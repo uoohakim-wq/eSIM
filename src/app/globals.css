@@ -4,8 +4,10 @@
 @theme {
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 
-  --color-brand: #47a615; /* Primary: CTA·활성 탭·포커스 */
-  --color-brand-hover: #3a8a10;
+  /* Primary: CTA·활성 탭·포커스. 흰 글씨 대비 4.76:1 (WCAG AA) — 원래 지정색 #47a615는 흰 글씨 대비 3.12:1이라 미달 */
+  --color-brand: #36830f;
+  --color-brand-hover: #2e700d; /* 흰 글씨 대비 6.11:1 */
+  --color-brand-bright: #47a615; /* 원래 브랜드 지정색: 진한 초록 배경 위 장식(밑줄 등) 전용, 글자 배경 금지 */
   --color-brand-deep: #235908; /* 넓은 초록 배경 섹션 전용 (흰 글씨) */
   --color-brand-tint: #edf7e6; /* 연한 강조 배경 */
   --color-brand-tint-ink: #1f4f07; /* tint 위 텍스트 */
@@ -17,6 +19,62 @@
   --color-line: #d4ddd0;
   --color-line-soft: #e2e8df;
   --color-timeline: #dce3d9;
+
+  /* ── 비교 모션: 조건이 바뀔 때마다(요소 key 변경) 다시 재생 ── */
+  --animate-scan: scan 0.8s ease-in-out both; /* 상단 진행 바 1회 스윕 */
+  --animate-chip-hit: chip-hit 0.35s ease-out both; /* 비교 대상 판매처 체크 */
+  --animate-status-out: status-out 0.2s ease-out 0.75s both; /* "비교 중" 문구 사라짐 */
+  --animate-status-in: status-in 0.3s ease-out 0.8s both; /* "비교 완료" 문구 등장 */
+  --animate-rise-in: rise-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; /* 결과 행 순차 등장 */
+
+  @keyframes scan {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes chip-hit {
+    0% {
+      background-color: var(--color-surface-alt);
+      color: var(--color-ink-sub);
+    }
+    60% {
+      transform: scale(1.06);
+    }
+    100% {
+      background-color: var(--color-brand-tint);
+      color: var(--color-brand-tint-ink);
+      transform: none;
+    }
+  }
+  @keyframes status-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
 @layer base {
@@ -38,6 +96,17 @@
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
+    }
+
+    /* 모션 줄이기: 모든 애니메이션·전환을 즉시 최종 상태로 (지연 포함) */
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
     }
   }
 

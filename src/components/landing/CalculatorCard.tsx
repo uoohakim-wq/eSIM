@@ -2,15 +2,17 @@
 
 import { useId, type ReactNode } from "react";
 import { ArrowRight, CarFront, ChevronDown, Divide, Dot, Equal, Minus, TrainFront } from "lucide-react";
-import { AFFILIATE_LINKS, CITIES, LAST_UPDATED, TRIP_LIMITS, type CityData } from "@/data/japanData";
+import { CITIES, LAST_UPDATED, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
 import { INCLUDE_OPTIONS, INHOUSE_ENABLED, type IncludeOptionKey, type IncludeOptions } from "@/data/products";
 import type { TelecomKey, TripQuote } from "@/lib/calc";
 import { DATA_NEED_LABEL, type DataNeed } from "@/lib/esim";
-import { formatKoreanApprox, formatNightsDays, formatWon } from "@/lib/format";
+import { formatKoreanApprox, formatNightsDays, formatNumber, formatWon } from "@/lib/format";
 import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
+import RollingNumber from "@/components/ui/RollingNumber";
+import CompareEvidence from "@/components/compare/CompareEvidence";
 
 const AFFILIATE_REL = "noopener noreferrer nofollow sponsored";
 
@@ -51,7 +53,7 @@ function TimelineRow({ icon, label, sub, value }: { icon: ReactNode; label: stri
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
         <span className="text-sm text-ink-sub">
           {label}
-          {sub && <span className="block text-xs text-ink-muted">{sub}</span>}
+          {sub && <span className="block text-xs text-ink-sub">{sub}</span>}
         </span>
         <span className="text-base tabular-nums">{value}</span>
       </div>
@@ -67,25 +69,35 @@ function TransportOption({
   title,
   perPerson,
   detail,
+  note,
   action,
+  cheaper,
 }: {
   icon: ReactNode;
   title: string;
   perPerson: number;
   detail: string;
+  note?: string | null;
   action: ReactNode;
+  cheaper: boolean; // 두 이동 수단 중 1인 비용이 더 낮은 쪽
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-line p-4">
-      <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+    <div className={`flex flex-col rounded-2xl border p-4 transition-colors ${cheaper ? "border-brand ring-1 ring-brand" : "border-line"}`}>
+      <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
         <span aria-hidden className="text-ink-sub">
           {icon}
         </span>
         {title}
+        {cheaper && (
+          <span className="rounded-full bg-brand-deep px-2 py-0.5 text-[11px] font-bold text-white">더 저렴</span>
+        )}
       </p>
-      <p className="mt-2 text-xl font-black tabular-nums text-ink">{formatWon(perPerson)}</p>
-      <p className="text-xs tabular-nums text-ink-sub">1인 · {detail}</p>
-      <div className="mt-3">{action}</div>
+      <p className="mt-2 text-xl font-black text-ink">
+        <RollingNumber value={perPerson} />
+      </p>
+      <p className="break-keep text-xs tabular-nums text-ink-sub">1인 · {detail}</p>
+      {note && <p className="mt-1 break-keep text-[11px] leading-snug text-ink-sub">※ {note}</p>}
+      <div className="mt-auto pt-3">{action}</div>
     </div>
   );
 }
@@ -206,38 +218,58 @@ export default function CalculatorCard({
           통신비 · 1인 {formatNightsDays(days)}{" "}
           <span className="font-semibold text-ink-sub">({DATA_NEED_LABEL[dataNeed]})</span>
         </p>
-        <ol className="ml-3 mt-4 space-y-5 border-l-2 border-timeline py-1">
+
+        {/* 비교 근거: 여러 안을 한 줄로 세워 최저가를 바로 확인 */}
+        <div className="mt-3">
+          <CompareEvidence
+            runKey={`${city.slug}-${days}-${people}-${noEsimSupport}-${dataNeed}`}
+            ranked={telecom.ranked}
+            comparedPlans={telecom.comparedPlans}
+            noEsim={noEsimSupport}
+            onSeeAll={onCompareEsim}
+          />
+        </div>
+
+        <ol className="ml-3 mt-6 space-y-5 border-l-2 border-timeline py-1">
           <TimelineRow
             icon={<Dot className="size-4" strokeWidth={4} />}
             label="통신사 로밍 최저"
             sub={telecom.roaming.detail ?? "평균 시세 기준"}
-            value={<s className="text-ink-sub">{formatWon(telecom.roaming.perPerson)}</s>}
+            value={
+              <s className="text-ink-sub">
+                <RollingNumber value={telecom.roaming.perPerson} />
+              </s>
+            }
           />
           <TimelineRow
             icon={<Minus className="size-3.5" strokeWidth={3} />}
             label={SWITCH_LABEL[telecom.best.key]}
-            value={<span className="font-bold text-brand">−{formatWon(telecom.savedPerPerson)}</span>}
+            value={
+              <span className="font-bold text-brand">
+                −<RollingNumber value={telecom.savedPerPerson} />
+              </span>
+            }
           />
           {telecom.best.key === "wifi" && (
             <TimelineRow
               icon={<Divide className="size-3.5" strokeWidth={3} />}
               label={`포켓 와이파이 1대 ÷ ${people}명`}
               sub={`1대 ${formatWon(telecom.wifi.total)}`}
-              value={<span className="text-ink">{formatWon(telecom.wifi.perPerson)}</span>}
+              value={<RollingNumber value={telecom.wifi.perPerson} className="text-ink" />}
             />
           )}
           <TimelineRow
             icon={<Equal className="size-3.5" strokeWidth={3} />}
             label={`1인 통신비 · ${telecom.best.label}`}
             sub={telecom.best.detail ?? (telecom.best.isEstimate ? "평균 시세 기준" : undefined)}
-            value={<span className="font-black text-ink">{formatWon(telecom.best.perPerson)}</span>}
+            value={<RollingNumber value={telecom.best.perPerson} className="font-black text-ink" />}
           />
         </ol>
         {telecom.best.link && (
           <TrackedLink
             href={telecom.best.link}
             target="_blank"
-            rel={AFFILIATE_REL}
+            rel={telecom.best.isAffiliate ? AFFILIATE_REL : "noopener noreferrer nofollow"}
             event="affiliate_click"
             eventParams={{ ...eventBase, button_type: telecom.best.key }}
             className="ml-10 mt-3 inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
@@ -258,17 +290,20 @@ export default function CalculatorCard({
             icon={<TrainFront className="size-4" />}
             title="대중교통 · 패스"
             perPerson={transport.transitPerPerson}
-            detail={`1일 ${formatWon(city.transitDailyPerPerson)} × ${days}일 (평균 시세)`}
+            cheaper={transport.transitPerPerson <= transport.rentalPerPerson}
+            detail={`공항 왕복 ${formatNumber(transport.transit.airportRoundTripJpy)}엔 + ${city.transit.pass.name} ${transport.transit.passDays}일 ${formatNumber(transport.transit.passJpy)}엔 (공식 요금)`}
+            note={city.transit.note}
             action={
+              // 운영사 공식 안내 페이지 (제휴 링크 아님)
               <TrackedLink
-                href={AFFILIATE_LINKS.transitPass}
+                href={city.transit.pass.url}
                 target="_blank"
-                rel={AFFILIATE_REL}
+                rel="noopener noreferrer nofollow"
                 event="affiliate_click"
-                eventParams={{ ...eventBase, button_type: "transit_pass" }}
+                eventParams={{ ...eventBase, button_type: "transit_pass", is_affiliate: false }}
                 className={INLINE_ACTION_CLASS}
               >
-                교통패스 최저가
+                {city.transit.pass.name} 공식 안내
                 <ArrowRight className="size-4" aria-hidden />
               </TrackedLink>
             }
@@ -277,7 +312,8 @@ export default function CalculatorCard({
             icon={<CarFront className="size-4" />}
             title={`렌터카 · ${transport.car.label} ${transport.car.seats}인승`}
             perPerson={transport.rentalPerPerson}
-            detail={`1대 ${transport.rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명 (평균 시세)`}
+            cheaper={transport.rentalPerPerson < transport.transitPerPerson}
+            detail={`1대 ${transport.rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명 (공식 정가+면책보상 기준)`}
             action={
               <button type="button" onClick={onCompareRental} className={INLINE_ACTION_CLASS}>
                 실시간 가격 검색
@@ -297,19 +333,22 @@ export default function CalculatorCard({
             { label: "렌터카 이용 시", value: perPerson.withRental },
           ].map((row) => (
             <div key={row.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-              <dt className="text-sm font-semibold text-ink">{row.label}</dt>
+              <dt className="flex items-center gap-2 text-sm font-semibold text-ink">
+                {row.label}
+                {row.value === perPerson.lowest && (
+                  <span className="rounded-full bg-brand-deep px-2 py-0.5 text-[11px] font-bold text-white">최저</span>
+                )}
+              </dt>
               <dd className="text-right">
-                <span className="block text-3xl font-black tracking-tight tabular-nums text-ink">
-                  {formatWon(row.value)}
-                </span>
-                <span className="text-sm tabular-nums text-ink-sub">{formatKoreanApprox(row.value)}</span>
+                <RollingNumber value={row.value} className="text-3xl font-black tracking-tight text-ink" />
+                <span className="block text-sm tabular-nums text-ink-sub">{formatKoreanApprox(row.value)}</span>
               </dd>
             </div>
           ))}
         </dl>
         {telecom.savedTotal > 0 && (
-          <p className="mt-4 rounded-full bg-brand-tint px-4 py-2 text-center text-sm font-bold tabular-nums text-brand-tint-ink">
-            통신사 로밍보다 총 {formatWon(telecom.savedTotal)} 아낄 수 있어요
+          <p className="mt-4 rounded-full bg-brand-tint px-4 py-2 text-center text-sm font-bold text-brand-tint-ink">
+            통신사 로밍보다 총 <RollingNumber value={telecom.savedTotal} /> 아낄 수 있어요
           </p>
         )}
       </div>
@@ -326,8 +365,8 @@ export default function CalculatorCard({
       </button>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-sub">
-        ※ eSIM·로밍은 판매처 요금표 기준(요금제별 확인일 표시), 포켓 와이파이·교통·렌터카는 평균 시세 추정치(기준일{" "}
-        {LAST_UPDATED})예요. 최종 결제 금액은 판매처 기준이며, 제휴 링크를 통해 소정의 수수료를 받을 수 있어요.
+        ※ eSIM·로밍·포켓 와이파이·대중교통은 판매처·운영사 공식 요금 기준이고, 렌터카는 대형 4사 공식 정가+면책보상 참고값이에요
+        (기준일 {LAST_UPDATED}, 엔화는 하나은행 매매기준율 환산). 최종 결제 금액은 판매처 기준이며, 제휴 링크를 통해 소정의 수수료를 받을 수 있어요.
       </p>
     </div>
   );

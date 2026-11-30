@@ -58,7 +58,7 @@ function ProductCard({
         </ul>
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pt-5">
           <div>
-            <p className="text-sm tabular-nums text-ink-muted line-through">시중가 1인 {formatWon(product.marketPricePerPerson)}</p>
+            <p className="text-sm tabular-nums text-ink-sub line-through">시중가 1인 {formatWon(product.marketPricePerPerson)}</p>
             <p className="text-xl font-black tabular-nums text-ink">1인 {formatWon(product.pricePerPerson)}~</p>
           </div>
           {/* 카드 클릭(빠른 보기 모달)과 별개로 상세 페이지로 가는 실제 링크 — 오버레이 위로 올림 */}

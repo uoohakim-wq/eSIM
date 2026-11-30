@@ -4,7 +4,7 @@ import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
 import PriceMethodSection from "@/components/landing/PriceMethodSection";
-import CommunitySection from "@/components/landing/CommunitySection";
+import TipsFaqSection from "@/components/landing/TipsFaqSection";
 import ScheduleLinks from "@/components/landing/ScheduleLinks";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
 };
 
-const LOCAL_SECTIONS = ["calculator", "esim", "rental", "community"] as const;
+const LOCAL_SECTIONS = ["calculator", "esim", "rental", "tips"] as const;
 
 export default function HomePage() {
   return (
@@ -31,7 +31,7 @@ export default function HomePage() {
             title: (
               <>
                 일본 eSIM·렌터카,{" "}
-                <span className="underline decoration-brand decoration-[0.12em] underline-offset-[0.18em]">
+                <span className="underline decoration-brand-bright decoration-[0.12em] underline-offset-[0.18em]">
                   판매처별 최저가
                 </span>
                 를 한눈에
@@ -43,7 +43,7 @@ export default function HomePage() {
         >
           <PriceMethodSection />
         </TripPlanner>
-        <CommunitySection />
+        <TipsFaqSection />
         <ScheduleLinks />
       </main>
       <SiteFooter localSections={LOCAL_SECTIONS} />

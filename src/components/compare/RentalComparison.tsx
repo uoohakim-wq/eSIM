@@ -2,11 +2,13 @@
 
 import { useId, useState } from "react";
 import { ArrowRight, Baby, CarFront, IdCard, KeyRound, ShieldCheck } from "lucide-react";
-import { RENTAL_CAR_CLASSES, TRIP_LIMITS, getRentalCarClass, type CityData } from "@/data/japanData";
+import { FX_JPY_KRW, RENTAL_CAR_CLASSES, RENTAL_RATES, TRIP_LIMITS, getRentalCarClass, type CityData } from "@/data/japanData";
 import { RENTAL_AIRPORTS, getRentalLinks, rentalDaysForTrip, skyscannerEnabled } from "@/lib/rental";
-import { formatNightsDays, formatWon, roundTo10 } from "@/lib/format";
+import { formatNightsDays, roundTo10 } from "@/lib/format";
+import { rentalDailyKrw } from "@/lib/transit";
 import Stepper from "@/components/ui/Stepper";
 import TrackedLink from "@/components/ui/TrackedLink";
+import RollingNumber from "@/components/ui/RollingNumber";
 
 interface Props {
   city: CityData;
@@ -162,18 +164,19 @@ export default function RentalComparison({ city, days, people, onDaysChange, onP
           </p>
         </div>
 
-        {/* ── 평균 시세 참고 ── */}
+        {/* ── 공식 정가 참고 ── */}
         <h3 className="mt-10 text-lg font-bold text-ink">
-          {city.name} 평균 시세 참고 · {formatNightsDays(days)}
+          {city.name} 렌터카 정가 참고 · {formatNightsDays(days)}
         </h3>
         <ul className="mt-3 grid gap-3 sm:grid-cols-3">
-          {RENTAL_CAR_CLASSES.map((c) => {
-            const total = city.rentalCarDaily[c.key] * rentalDays;
+          {RENTAL_CAR_CLASSES.map((c, i) => {
+            const total = rentalDailyKrw(city, c.key) * rentalDays;
             const recommended = c.key === car.key;
             return (
               <li
                 key={c.key}
-                className={`rounded-2xl border p-4 ${recommended ? "border-brand ring-1 ring-brand" : "border-line"}`}
+                className={`animate-rise-in rounded-2xl border p-4 ${recommended ? "border-brand ring-1 ring-brand" : "border-line"}`}
+                style={{ animationDelay: `${i * 0.06}s` }}
               >
                 <p className="flex flex-wrap items-center gap-2 text-sm font-bold text-ink">
                   {c.label} {c.seats}인승
@@ -183,17 +186,21 @@ export default function RentalComparison({ city, days, people, onDaysChange, onP
                     </span>
                   )}
                 </p>
-                <p className="mt-2 text-xl font-black tabular-nums text-ink">{formatWon(total)}</p>
+                <p className="mt-2 text-xl font-black text-ink">
+                  <RollingNumber value={total} />
+                </p>
                 <p className="text-xs tabular-nums text-ink-sub">
-                  1대 {rentalDays}일 · {people}명이면 1인 {formatWon(roundTo10(total / people))}
+                  1대 {rentalDays}일 · {people}명이면 1인 <RollingNumber value={roundTo10(total / people)} />
                 </p>
               </li>
             );
           })}
         </ul>
         <p className="mt-3 text-xs leading-relaxed text-ink-sub">
-          ※ 차량·기본 보험·유류를 포함한 평균 시세 추정치(도착일 대여 → 출국일 반납 기준)예요. 성수기(여름휴가·연말연시·일본 연휴)에는 크게 오를
-          수 있어요. 정확한 가격은 위 실시간 검색에서 확인하세요.
+          ※ {RENTAL_RATES.basis} 기준(도착일 대여 → 출국일 반납, 엔화는 {FX_JPY_KRW.source} 100엔 {FX_JPY_KRW.per100}원,{" "}
+          {RENTAL_RATES.checkedAt} 확인)이에요.{city.rentalFactor.note && ` ${city.rentalFactor.note}.`} 온라인 예약가는 이보다
+          낮은 경우가 많고, 성수기는 1.1~1.2배, 홋카이도·오키나와 여름은 1.3~1.4배까지 올라요. 실제 가격은 위 실시간 검색에서
+          확인하세요.
         </p>
 
         {/* ── 필수 체크 ── */}

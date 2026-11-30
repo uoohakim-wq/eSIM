@@ -47,6 +47,13 @@ export default function RootLayout({
             crossOrigin="anonymous"
           />
         )}
+        {/* Travelpayouts 사이트 연결·확인 스크립트 (대시보드 제공 코드, 비동기 로드) */}
+        <script
+          data-cmp-ab="2"
+          dangerouslySetInnerHTML={{
+            __html: `(function(){var s=document.createElement("script");s.async=1;s.setAttribute("data-cmp-ab","2");s.src="https://emrld.ltd/NjA4OTky.js?t=608992";document.head.appendChild(s);})();`,
+          }}
+        />
       </head>
       <body className="bg-white text-ink antialiased">
         {children}
