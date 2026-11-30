@@ -54,7 +54,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
-  const [regionFilter, setRegionFilter] = useState<RegionFilter>(city.region);
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>(city.region === "japan" ? "japan" : "all");
   const [selectedProduct, setSelectedProduct] = useState<InhouseProduct | null>(null);
 
   const calculatorRef = useRef<HTMLDivElement>(null);
@@ -77,16 +77,12 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
     const next = CITIES.find((c) => c.slug === slug);
     if (!next) return;
     setCitySlug(next.slug);
-    setRegionFilter(next.region);
+    setRegionFilter(next.region === "japan" ? "japan" : "all");
   };
 
   // 상품 탭 → 계산기 여행지 연동 (선택 가능한 도시가 있는 지역일 때만)
-  const changeRegion = (filter: RegionFilter) => {
-    setRegionFilter(filter);
-    if (filter === "all" || city.region === filter) return;
-    const firstCity = CITIES.find((c) => c.region === filter);
-    if (firstCity) setCitySlug(firstCity.slug);
-  };
+  // 상품 지역 탭 (계산기 도시는 모두 일본이라 도시 연동 없음)
+  const changeRegion = (filter: RegionFilter) => setRegionFilter(filter);
 
   const goToCompare = (section: "esim" | "rental", placement: string) => {
     trackEvent("compare_cta", { section, placement, city: city.slug, days, people });
@@ -94,7 +90,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   };
 
   const goToProducts = (placement: string) => {
-    setRegionFilter(city.region);
+    setRegionFilter(city.region === "japan" ? "japan" : "all");
     trackEvent("inhouse_click", { type: "product_cta", placement, city: city.slug, days, people });
     scrollToSection("products");
     productsHeadingRef.current?.focus({ preventScroll: true });

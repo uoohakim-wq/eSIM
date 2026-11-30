@@ -2,8 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { ChevronDown, SearchX } from "lucide-react";
-import { CITIES } from "@/data/japanData";
-import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
+import { REGION_FILTERS, type RegionFilter } from "@/data/siteContent";
 import { INCLUDE_OPTIONS, INHOUSE_PRODUCTS, type IncludeOptions } from "@/data/products";
 import { priceRange } from "@/lib/departures";
 import TogglePill from "@/components/ui/TogglePill";
@@ -23,16 +22,16 @@ const NO_OPTIONS: IncludeOptions = { flight: false, hotel4: false, pickup: false
 // 여행 상품 목록: 도시 탭 + 포함 조건 + 정렬 (상품 데이터 순서 = 추천순)
 export default function ProductCatalog() {
   const sortId = useId();
-  const [city, setCity] = useState<string>("all");
+  const [region, setRegion] = useState<RegionFilter>("all");
   const [options, setOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const [sort, setSort] = useState<SortKey>("recommended");
 
-  const cityTabs = [{ slug: "all", label: "전체" }, ...CITIES.map((c) => ({ slug: c.slug, label: c.name }))];
+
   const hasOptions = INCLUDE_OPTIONS.some((o) => options[o.key]);
 
   const products = useMemo(() => {
     const filtered = INHOUSE_PRODUCTS.filter(
-      (p) => (city === "all" || p.citySlug === city) && INCLUDE_OPTIONS.every((o) => !options[o.key] || p.includes[o.key]),
+      (p) => (region === "all" || p.region === region) && INCLUDE_OPTIONS.every((o) => !options[o.key] || p.includes[o.key]),
     );
     const minPrice = (id: string) => priceRange(INHOUSE_PRODUCTS.find((p) => p.id === id)!).min;
     switch (sort) {
@@ -45,7 +44,7 @@ export default function ProductCatalog() {
       default:
         return filtered;
     }
-  }, [city, options, sort]);
+  }, [region, options, sort]);
 
   return (
     <>
@@ -53,15 +52,12 @@ export default function ProductCatalog() {
         <fieldset>
           <legend className="text-sm font-semibold text-ink-sub">여행지</legend>
           <div className="mt-2 flex flex-wrap gap-2">
-            {cityTabs.map((tab) => (
-              <TogglePill key={tab.slug} pressed={city === tab.slug} onToggle={() => setCity(tab.slug)}>
+            {REGION_FILTERS.map((tab) => (
+              <TogglePill key={tab.key} pressed={region === tab.key} onToggle={() => setRegion(tab.key)}>
                 {tab.label}
               </TogglePill>
             ))}
           </div>
-          <p className="mt-2 text-xs text-ink-sub">
-            {UPCOMING_DESTINATIONS.map((d) => d.label).join(" · ")} 상품은 준비 중이에요.
-          </p>
         </fieldset>
 
         <fieldset>
@@ -122,11 +118,11 @@ export default function ProductCatalog() {
           <SearchX className="size-10 text-ink-sub" aria-hidden />
           <p className="mt-4 text-lg font-bold text-ink">조건에 맞는 상품이 없어요</p>
           <p className="mt-1 text-sm text-ink-sub">여행지나 포함 조건을 바꿔 보세요.</p>
-          {(hasOptions || city !== "all") && (
+          {(hasOptions || region !== "all") && (
             <button
               type="button"
               onClick={() => {
-                setCity("all");
+                setRegion("all");
                 setOptions(NO_OPTIONS);
               }}
               className="mt-5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-hover"

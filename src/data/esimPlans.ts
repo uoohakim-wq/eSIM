@@ -1,4 +1,5 @@
 // ── 일본 eSIM·로밍 요금제 정적 요금표 ──────────────────────────────────────
+import autoPrices from "@/data/auto/esim-prices.json";
 // 판매처 공식 페이지(또는 그 페이지가 불러오는 판매처 자체 데이터)에서 확인한 가격만 입력.
 // 제3자 집계 사이트에만 있는 가격은 넣지 않음. 요금제마다 확인일(checkedAt)을 남김.
 // 갱신 주기: 주 1회 권장 (프로모션 가격은 promo: true)
@@ -151,7 +152,8 @@ const DAILY_1GB_384: DataAllowance = { kind: "daily", gb: 1, afterCap: "384kbps"
 const DAILY_3GB: DataAllowance = { kind: "daily", gb: 3, afterCap: null };
 const ALL_DAYS = (p: number[]): [number, number][] => [3, 4, 5, 7, 14].map((d, i) => [d, p[i]] as [number, number]);
 
-export const ESIM_PLANS: TelecomPlan[] = [
+// 수동 확인 요금표 (자동 수집이 없는 판매처 + 자동 수집 실패 시 대체용)
+const MANUAL_ESIM_PLANS: TelecomPlan[] = [
   // ── 글로벌 판매처 ──
   ...series(
     { provider: "Airalo", link: "airalo", seriesId: "airalo-unl", label: "Moshi Moshi 무제한", data: UNLIMITED, networks: ["softbank"], hotspot: null, currency: "USD" },
@@ -249,6 +251,65 @@ export const ESIM_PLANS: TelecomPlan[] = [
     [[3, 4000], [5, 6000], [7, 7900]],
   ),
 ];
+
+// ── 자동 수집 요금표 (scripts/refresh-prices.mjs, GitHub Actions 3시간마다) ──────────
+// 판매처별로 수집 데이터가 있으면 수동 요금표 대신 사용
+interface AutoPlan {
+  provider: string;
+  seriesKey: string;
+  label: string;
+  days: number;
+  data: DataAllowance;
+  networks: NetworkKey[];
+  hotspot: boolean | null;
+  priceKRW: number;
+  listKRW: number;
+  url: string;
+}
+interface AutoSource {
+  status: string;
+  fetchedAt: string | null;
+  plans: AutoPlan[];
+}
+
+const autoSources = Object.values((autoPrices as { sources: Record<string, AutoSource> }).sources).filter(
+  (s) => s.plans.length > 0,
+);
+
+const AUTO_ESIM_PLANS: TelecomPlan[] = autoSources.flatMap((source) =>
+  source.plans.map((p) => ({
+    id: `${p.seriesKey}-${p.days}d`,
+    provider: p.provider,
+    seriesId: p.seriesKey,
+    name: `${p.label} ${p.days}일`,
+    validityDays: p.days,
+    dailyRate: false,
+    data: p.data,
+    networks: p.networks,
+    hotspot: p.hotspot,
+    offers: [
+      {
+        channel: "direct" as const,
+        priceKRW: p.priceKRW,
+        originalPrice: null,
+        url: p.url,
+        isAffiliate: false,
+        checkedAt: `${source.fetchedAt} 자동 확인`,
+        promo: p.priceKRW < p.listKRW,
+      },
+    ],
+  })),
+);
+
+const AUTO_PROVIDERS = new Set(AUTO_ESIM_PLANS.map((p) => p.provider));
+
+export const ESIM_PLANS: TelecomPlan[] = [
+  ...MANUAL_ESIM_PLANS.filter((p) => !AUTO_PROVIDERS.has(p.provider)),
+  ...AUTO_ESIM_PLANS,
+];
+
+// 가장 최근 자동 수집 시각 (KST)
+export const AUTO_PRICES_UPDATED_AT = autoSources.map((s) => s.fetchedAt).filter(Boolean).sort().at(-1) ?? null;
 
 // ── 통신사 로밍 (비교 기준선, VAT 포함, 각 통신사 공식 페이지) ─────────────────
 function roaming(

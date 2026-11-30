@@ -19,6 +19,7 @@ import ItineraryTimeline from "@/components/products/ItineraryTimeline";
 import ProductBookingPanel from "@/components/products/ProductBookingPanel";
 import ProductLinkCard from "@/components/products/ProductLinkCard";
 import ProductPageNotice from "@/components/products/ProductPageNotice";
+import ProductGallery from "@/components/products/ProductGallery";
 
 // 상세 페이지에는 메인 섹션이 없으므로 GNB는 모두 메인(/#id)으로 이동
 const LOCAL_SECTIONS = [] as const;
@@ -54,14 +55,15 @@ export default async function ProductPage({ params }: { params: Params }) {
   const product = getProductById(productId);
   if (!product) notFound();
 
+  // 계산기 도시(일본)와 연결된 상품만 통신·교통비 계산기 안내
   const city = CITIES.find((c) => c.slug === product.citySlug);
-  const calcHref = city && DAYS_OPTIONS.includes(product.days) ? `/${city.slug}/${product.days}days` : "/#calculator";
-  const calcLabel = city ? `${city.name} ${formatNightsDays(product.days)} 통신·교통비 계산하기` : "통신·교통비 계산하기";
+  const calcHref = city && DAYS_OPTIONS.includes(product.days) ? `/${city.slug}/${product.days}days` : city ? "/#calculator" : null;
+  const calcLabel = city ? `${city.name} ${formatNightsDays(product.days)} 통신·교통비 계산하기` : "";
 
   const others = INHOUSE_PRODUCTS.filter((p) => p.id !== product.id);
   const related = [
-    ...others.filter((p) => p.citySlug === product.citySlug),
-    ...others.filter((p) => p.citySlug !== product.citySlug && p.region === product.region),
+    ...others.filter((p) => p.region === product.region),
+    ...others.filter((p) => p.region !== product.region),
   ].slice(0, 3);
 
   const facts = [
@@ -86,7 +88,9 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           {/* 모바일: 상품 요약 → 가격 카드 → 상세 순서 / 데스크톱: 우측 가격 카드 고정 */}
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr]">
-            <header className="rounded-3xl bg-white p-6 sm:p-8">
+            <header className="overflow-hidden rounded-3xl bg-white">
+              <ProductGallery images={product.images} title={product.title} />
+              <div className="p-6 sm:p-8">
               <p className="flex items-center gap-1 text-sm font-bold text-brand-deep">
                 <MapPin className="size-4" aria-hidden />
                 {product.cityLabel}
@@ -116,6 +120,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               <div className="mt-4">
                 <IncludeFlags includes={product.includes} />
               </div>
+              </div>
             </header>
 
             <aside aria-label="가격·예약 문의" className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
@@ -125,6 +130,15 @@ export default async function ProductPage({ params }: { params: Params }) {
             </aside>
 
             <div className="space-y-6 lg:col-start-1 lg:row-start-2">
+              {product.description && (
+                <section aria-labelledby="intro-title" className="rounded-3xl bg-white p-6 sm:p-8">
+                  <h2 id="intro-title" className="text-xl font-black tracking-tight text-ink">
+                    상품 소개
+                  </h2>
+                  <p className="mt-3 whitespace-pre-line break-keep leading-relaxed text-ink-sub">{product.description}</p>
+                </section>
+              )}
+
               <section aria-labelledby="highlights-title" className="rounded-3xl bg-white p-6 sm:p-8">
                 <h2 id="highlights-title" className="text-xl font-black tracking-tight text-ink">
                   여행 하이라이트
@@ -230,7 +244,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                 </div>
               </section>
 
-              {/* 불포함 통신·교통비 → 계산기 상세 페이지로 연결 (내부 링크) */}
+              {/* 불포함 통신·교통비 → 계산기 상세 페이지로 연결 (일본 도시 상품만) */}
+              {calcHref && (
               <section aria-labelledby="calc-link-title" className="rounded-3xl bg-brand-tint p-6 sm:p-8">
                 <h2 id="calc-link-title" className="break-keep text-xl font-black tracking-tight text-brand-tint-ink">
                   통신비·현지 교통비는 따로 준비하세요
@@ -246,6 +261,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   <ArrowRight className="size-4 shrink-0" aria-hidden />
                 </Link>
               </section>
+              )}
             </div>
           </div>
 

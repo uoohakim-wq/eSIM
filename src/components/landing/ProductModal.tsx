@@ -30,7 +30,7 @@ export default function ProductModal({ product, people, onPeopleChange, onClose 
   }, [product]);
 
   const total = product ? product.pricePerPerson * people : 0;
-  const marketTotal = product ? product.marketPricePerPerson * people : 0;
+  const marketTotal = product?.marketPricePerPerson != null ? product.marketPricePerPerson * people : null;
 
   return (
     <dialog
@@ -110,16 +110,21 @@ export default function ProductModal({ product, people, onPeopleChange, onClose 
                 increaseLabel="인원 늘리기"
               />
               <div className="sm:text-right">
-                <p className="text-sm tabular-nums text-ink-sub line-through">시중가 총 {formatWon(marketTotal)}</p>
+                {marketTotal !== null && (
+                  <p className="text-sm tabular-nums text-ink-sub line-through">시중가 총 {formatWon(marketTotal)}</p>
+                )}
                 <p className="text-sm font-semibold text-ink-sub">
                   1인 {formatWon(product.pricePerPerson)} × {people}명
                 </p>
                 <p className="text-3xl font-black tracking-tight tabular-nums">총 {formatWon(total)}</p>
               </div>
             </div>
-            <p className="mt-4 rounded-full bg-brand-tint px-4 py-2 text-center text-sm font-bold tabular-nums text-brand-tint-ink">
-              시중가보다 총 {formatWon(marketTotal - total)} 아낄 수 있어요
-            </p>
+            {marketTotal !== null && marketTotal > total && (
+              <p className="mt-4 rounded-full bg-brand-tint px-4 py-2 text-center text-sm font-bold tabular-nums text-brand-tint-ink">
+                시중가보다 총 {formatWon(marketTotal - total)} 아낄 수 있어요
+              </p>
+            )}
+            <p className="mt-3 text-xs text-ink-sub">기본가(비수기) 기준이에요. 출발일에 따라 달라져요.</p>
           </div>
 
           {PRODUCTS_ARE_SAMPLE && (

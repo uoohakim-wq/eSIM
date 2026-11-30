@@ -1,4 +1,3 @@
-import type { RegionKey } from "@/data/japanData";
 
 // ── 상품 포함 조건 (계산기 토글 → 상품 필터) ───────────────────────────────
 export type IncludeOptionKey = "flight" | "hotel4" | "pickup";
@@ -49,13 +48,26 @@ export interface ItineraryDay {
   stay: string; // 숙박 (귀국일은 "-")
 }
 
+// 상품 지역 (계산기 도시와 별개: 일본 외 지역 상품도 포함)
+export type ProductRegion = "japan" | "southeast-asia" | "europe" | "americas" | "domestic";
+
+export const PRODUCT_REGIONS: { key: ProductRegion; label: string }[] = [
+  { key: "japan", label: "일본" },
+  { key: "southeast-asia", label: "동남아" },
+  { key: "europe", label: "유럽" },
+  { key: "americas", label: "미주·하와이" },
+  { key: "domestic", label: "국내" },
+];
+
 export interface InhouseProduct {
   id: string; // 상세 페이지 주소: /products/{id}
-  region: RegionKey;
-  citySlug: string;
+  region: ProductRegion;
+  citySlug: string | null; // 계산기 도시와 연결되는 상품만 (예: tokyo)
   cityLabel: string;
   title: string;
   summary: string;
+  description: string;
+  images: string[]; // 첫 장 = 대표 이미지 (원본 travel-site, Unsplash)
   nights: number;
   days: number;
   departure: string; // 출발 조건 (특정 날짜·잔여석은 정적 데이터로 관리하지 않음 → 문의 시 확정)
@@ -65,438 +77,719 @@ export interface InhouseProduct {
   itinerary: ItineraryDay[];
   included: string[]; // 상세 포함 사항
   excluded: string[]; // 상세 불포함 사항
-  marketPricePerPerson: number; // 타사·개별 예약 평균가 (성인 1인, 기본가와 같은 조건)
+  marketPricePerPerson: number | null; // 타사 비교가 (근거 있을 때만, 없으면 null → 화면에 시중가 비교 미노출)
   pricePerPerson: number; // 인하우스 기본가 = 최저가 (성인 1인)
   childPricePerPerson: number | null; // 아동(만 2~11세) 기본가 1인, null = 문의
   depositPerPerson: number; // 예약 확정 시 1인 예약금 (안내용, 사이트에서 결제하지 않음)
   pricing: PricingRule;
 }
 
-const AIR_DEPARTURE = "매일 출발 · 항공 좌석 확인 후 확정";
-const HOTEL_DEPARTURE = "원하는 날짜 체크인 · 객실 확인 후 확정";
-
+// travel-site 저장소의 더미 상품 7개를 옮겨 온 샘플 (평점·후기 수는 근거 없는 값이라 제외)
+// 출발일별 가격 차이는 성수기 추가 요금으로 반영
 export const INHOUSE_PRODUCTS: InhouseProduct[] = [
   {
-    id: "tokyo-3n4d-air-hotel",
-    region: "japan",
-    citySlug: "tokyo",
-    cityLabel: "일본 도쿄",
-    title: "도쿄 시내 4성급 호텔 + 왕복 항공 3박 4일",
-    summary: "역세권 4성급 호텔과 왕복 항공만 담은 노쇼핑 자유여행",
-    nights: 3,
-    days: 4,
-    departure: AIR_DEPARTURE,
-    tags: ["항공+호텔", "노쇼핑", "직계약 특가"],
-    includes: { flight: true, hotel4: true, pickup: false },
-    highlights: ["신주쿠·긴자 역세권 4성급 호텔", "인천↔나리타/하네다 왕복 항공", "자유일정 (노쇼핑·노옵션)"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 도쿄 도착 · 호텔 체크인",
-        description: "나리타·하네다 공항 도착 후 스카이라이너 또는 리무진버스로 신주쿠·긴자 이동, 호텔 체크인.",
-        meals: "기내식 · 자유식",
-        stay: "신주쿠·긴자 4성급 호텔",
-      },
-      {
-        day: 2,
-        title: "도쿄 자유일정",
-        description: "시부야·하라주쿠·오모테산도 추천 동선 안내 제공. 쇼핑·옵션 일정 없음.",
-        meals: "자유식",
-        stay: "신주쿠·긴자 4성급 호텔",
-      },
-      {
-        day: 3,
-        title: "도쿄 자유일정",
-        description: "아사쿠사·우에노 또는 오다이바 추천. 도쿄 메트로 패스를 활용하면 이동비를 줄일 수 있어요.",
-        meals: "자유식",
-        stay: "신주쿠·긴자 4성급 호텔",
-      },
-      {
-        day: 4,
-        title: "체크아웃 → 인천 도착",
-        description: "호텔 체크아웃 후 공항 이동, 인천국제공항 도착.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "paris-london-6n8d",
+    "region": "europe",
+    "citySlug": null,
+    "cityLabel": "프랑스 파리 · 영국 런던",
+    "title": "파리 + 런던 핵심 일주",
+    "summary": "에펠탑 야경부터 버킹엄 궁전까지, 유럽 감성 완벽 코스",
+    "description": "파리와 런던, 유럽을 대표하는 두 도시를 한 번에 경험할 수 있는 핵심 일주 코스입니다.",
+    "images": [
+      "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1200&q=80",
+      "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&q=80",
+      "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=600&q=80",
+      "https://images.unsplash.com/photo-1543832923-44667a44c804?w=600&q=80"
     ],
-    included: ["인천↔나리타/하네다 왕복 항공권 (유류할증료·세금 포함)", "4성급 호텔 3박 (2인 1실 기준)", "추천 동선 안내 자료"],
-    excluded: ["공항↔호텔 교통비", "현지 식사", "통신비 (eSIM·포켓 와이파이)", "여행자 보험", "1인 1실 추가 요금"],
-    marketPricePerPerson: 820000,
-    pricePerPerson: 640000,
-    childPricePerPerson: 560000,
-    depositPerPerson: 100000,
-    pricing: { weekendSurcharge: 40000, peakSurcharge: 90000 },
+    "nights": 6,
+    "days": 8,
+    "departure": "단체 출발 (최대 20명) · 출발일 문의 시 확정",
+    "tags": [
+      "단체 여행"
+    ],
+    "includes": {
+      "flight": true,
+      "hotel4": true,
+      "pickup": false
+    },
+    "highlights": [
+      "에펠탑 야간 조명 관람 및 세느강 유람선 탑승",
+      "루브르 박물관 가이드 동반 관람",
+      "베르사유 궁전 & 정원 입장",
+      "유로스타로 파리-런던 이동",
+      "대영박물관 & 테이트 모던 관람",
+      "버킹엄 궁전 근위병 교대식 관람"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 출발 → 파리 도착",
+        "description": "인천국제공항 출발, 파리 샤를 드골 도착.",
+        "meals": "기내식",
+        "stay": "파리 4성급"
+      },
+      {
+        "day": 2,
+        "title": "파리 핵심 관광",
+        "description": "루브르, 에펠탑 야경, 세느강 유람선.",
+        "meals": "조식",
+        "stay": "파리 4성급"
+      },
+      {
+        "day": 3,
+        "title": "베르사유 & 몽마르트",
+        "description": "베르사유 궁전, 몽마르트 언덕.",
+        "meals": "조식",
+        "stay": "파리 4성급"
+      },
+      {
+        "day": 4,
+        "title": "파리 자유 → 런던 이동",
+        "description": "자유 시간 후 유로스타로 런던 이동.",
+        "meals": "조식",
+        "stay": "런던 4성급"
+      },
+      {
+        "day": 5,
+        "title": "런던 핵심 관광",
+        "description": "버킹엄 궁전, 웨스트민스터, 대영박물관.",
+        "meals": "조식",
+        "stay": "런던 4성급"
+      },
+      {
+        "day": 6,
+        "title": "타워 & 테이트",
+        "description": "타워브리지, 테이트 모던.",
+        "meals": "조식",
+        "stay": "런던 4성급"
+      },
+      {
+        "day": 7,
+        "title": "런던 자유 → 귀국",
+        "description": "자유 쇼핑 후 히드로 출발.",
+        "meals": "조식",
+        "stay": "기내 숙박"
+      },
+      {
+        "day": 8,
+        "title": "인천 도착",
+        "description": "인천국제공항 도착.",
+        "meals": "기내식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권",
+      "4성급 호텔 6박 (조식)",
+      "유로스타 1등석",
+      "전담 가이드",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "개인 경비",
+      "중식·석식",
+      "선택 관광",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 2690000,
+    "childPricePerPerson": 2150000,
+    "depositPerPerson": 500000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 300000
+    }
   },
   {
-    id: "tokyo-4n5d-hotel",
-    region: "japan",
-    citySlug: "tokyo",
-    cityLabel: "일본 도쿄",
-    title: "도쿄 4성급 호텔 단독 4박 5일",
-    summary: "항공권을 따로 준비한 분을 위한 4성급 호텔 단독 상품",
-    nights: 4,
-    days: 5,
-    departure: HOTEL_DEPARTURE,
-    tags: ["호텔 단독", "직계약 특가"],
-    includes: { flight: false, hotel4: true, pickup: false },
-    highlights: ["항공권을 이미 구매한 분께 추천", "시부야·우에노 지역 선택 가능", "조식 포함 옵션"],
-    itinerary: [
-      {
-        day: 1,
-        title: "호텔 체크인 (15시 이후)",
-        description: "개별 도착 후 선택한 지역(시부야 또는 우에노) 호텔 체크인.",
-        meals: "자유식",
-        stay: "시부야 또는 우에노 4성급 호텔",
-      },
-      {
-        day: 2,
-        title: "도쿄 자유일정",
-        description: "호텔 위치 기준 추천 동선 안내 제공.",
-        meals: "자유식 (조식 옵션 선택 가능)",
-        stay: "시부야 또는 우에노 4성급 호텔",
-      },
-      {
-        day: 3,
-        title: "도쿄 자유일정",
-        description: "근교(가마쿠라·요코하마) 당일 이동도 가능한 위치예요.",
-        meals: "자유식 (조식 옵션 선택 가능)",
-        stay: "시부야 또는 우에노 4성급 호텔",
-      },
-      {
-        day: 4,
-        title: "도쿄 자유일정",
-        description: "마지막 날 쇼핑 동선을 미리 정해두면 체크아웃 날이 여유로워요.",
-        meals: "자유식 (조식 옵션 선택 가능)",
-        stay: "시부야 또는 우에노 4성급 호텔",
-      },
-      {
-        day: 5,
-        title: "호텔 체크아웃 (11시)",
-        description: "체크아웃 후 짐 보관 서비스 이용 가능 여부는 호텔별로 안내드려요.",
-        meals: "자유식",
-        stay: "-",
-      },
+    "id": "bali-free-4n6d",
+    "region": "southeast-asia",
+    "citySlug": null,
+    "cityLabel": "인도네시아 발리",
+    "title": "발리 자유 여행 패키지",
+    "summary": "신들의 섬 발리에서 즐기는 완벽한 힐링 여행",
+    "description": "신들의 섬 발리에서 나만의 자유 여행을 즐겨보세요.",
+    "images": [
+      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=1200&q=80",
+      "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600&q=80",
+      "https://images.unsplash.com/photo-1573790387438-4da905039392?w=600&q=80",
+      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=600&q=80"
     ],
-    included: ["4성급 호텔 4박 (2인 1실 기준)", "숙박 지역 선택 (시부야 또는 우에노)"],
-    excluded: ["항공권", "조식 (옵션 추가 가능)", "공항↔호텔 교통비", "통신비 (eSIM·포켓 와이파이)", "여행자 보험"],
-    marketPricePerPerson: 560000,
-    pricePerPerson: 450000,
-    childPricePerPerson: null,
-    depositPerPerson: 50000,
-    pricing: { weekendSurcharge: 30000, peakSurcharge: 60000 },
+    "nights": 4,
+    "days": 6,
+    "departure": "개별 출발 · 항공 좌석 확인 후 확정",
+    "tags": [
+      "개별 여행"
+    ],
+    "includes": {
+      "flight": true,
+      "hotel4": true,
+      "pickup": true
+    },
+    "highlights": [
+      "우붓 계단식 논밭",
+      "탄아롯 사원 석양",
+      "케착 댄스 공연",
+      "발리 스파 2회"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 출발 → 발리 도착",
+        "description": "응우라이 공항 도착, 리조트 체크인.",
+        "meals": "기내식",
+        "stay": "스미냑 5성급"
+      },
+      {
+        "day": 2,
+        "title": "우붓 투어",
+        "description": "원숭이 숲, 떼갈랄랑, 케착 댄스.",
+        "meals": "조식",
+        "stay": "스미냑 5성급"
+      },
+      {
+        "day": 3,
+        "title": "탄아롯 & 스미냑",
+        "description": "탄아롯 사원, 스미냑 해변.",
+        "meals": "조식",
+        "stay": "스미냑 5성급"
+      },
+      {
+        "day": 4,
+        "title": "자유 & 스파",
+        "description": "자유 시간 후 발리 전통 스파.",
+        "meals": "조식",
+        "stay": "스미냑 5성급"
+      },
+      {
+        "day": 5,
+        "title": "자유 시간 → 귀국",
+        "description": "자유 쇼핑 후 공항 이동.",
+        "meals": "조식",
+        "stay": "기내 숙박"
+      },
+      {
+        "day": 6,
+        "title": "인천 도착",
+        "description": "인천국제공항 도착.",
+        "meals": "기내식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권",
+      "5성급 리조트 4박 (조식)",
+      "전용 차량 3일",
+      "스파 2회",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "중식·석식",
+      "선택 관광",
+      "비자 (약 35USD)",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 1390000,
+    "childPricePerPerson": 1100000,
+    "depositPerPerson": 300000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 100000
+    }
   },
   {
-    id: "osaka-3n4d-air-hotel-pickup",
-    region: "japan",
-    citySlug: "osaka",
-    cityLabel: "일본 오사카",
-    title: "오사카·교토 항공 + 호텔 + 간사이 공항 픽업 3박 4일",
-    summary: "공항 전용 차량 왕복과 교토 1일 동선까지 챙긴 간사이 자유여행",
-    nights: 3,
-    days: 4,
-    departure: AIR_DEPARTURE,
-    tags: ["항공+호텔", "공항 픽업", "노쇼핑"],
-    includes: { flight: true, hotel4: true, pickup: true },
-    highlights: ["난바 역세권 4성급 호텔", "간사이 공항 ↔ 호텔 전용 차량 픽업", "교토 1일 자유이동 동선 안내"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 간사이 도착 · 전용 차량 픽업",
-        description: "간사이 공항에서 전용 차량으로 난바 호텔까지 이동 후 체크인.",
-        meals: "기내식 · 자유식",
-        stay: "난바 4성급 호텔",
-      },
-      {
-        day: 2,
-        title: "오사카 자유일정",
-        description: "오사카성·도톤보리·신세카이 추천 동선 안내 제공.",
-        meals: "자유식",
-        stay: "난바 4성급 호텔",
-      },
-      {
-        day: 3,
-        title: "교토 1일 자유이동",
-        description: "기요미즈데라·기온·후시미이나리 동선 안내 제공. 교토 왕복 교통비는 별도예요.",
-        meals: "자유식",
-        stay: "난바 4성급 호텔",
-      },
-      {
-        day: 4,
-        title: "전용 차량 공항 이동 → 인천 도착",
-        description: "호텔 체크아웃 후 전용 차량으로 간사이 공항 이동.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "tokyo-city-3n4d",
+    "region": "japan",
+    "citySlug": "tokyo",
+    "cityLabel": "일본 도쿄",
+    "title": "도쿄 도시 완전 정복",
+    "summary": "전통과 현대가 공존하는 도쿄의 모든 것",
+    "description": "아사쿠사의 전통부터 시부야의 현대까지, 도쿄의 다채로운 매력.",
+    "images": [
+      "https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=1200&q=80",
+      "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=600&q=80",
+      "https://images.unsplash.com/photo-1536098561742-ca998e48cbcc?w=600&q=80",
+      "https://images.unsplash.com/photo-1513407030348-c983a97b98d8?w=600&q=80"
     ],
-    included: [
-      "인천↔간사이 왕복 항공권 (유류할증료·세금 포함)",
-      "4성급 호텔 3박 (2인 1실 기준)",
-      "간사이 공항↔호텔 전용 차량 왕복",
-      "교토 1일 동선 안내 자료",
+    "nights": 3,
+    "days": 4,
+    "departure": "단체 출발 (최대 15명) · 출발일 문의 시 확정",
+    "tags": [
+      "단체 여행"
     ],
-    excluded: ["교토 왕복 교통비", "현지 식사", "통신비 (eSIM·포켓 와이파이)", "여행자 보험", "1인 1실 추가 요금"],
-    marketPricePerPerson: 760000,
-    pricePerPerson: 590000,
-    childPricePerPerson: 520000,
-    depositPerPerson: 100000,
-    pricing: { weekendSurcharge: 40000, peakSurcharge: 80000 },
+    "includes": {
+      "flight": true,
+      "hotel4": false,
+      "pickup": false
+    },
+    "highlights": [
+      "아사쿠사 센소지",
+      "시부야 스크램블",
+      "신주쿠 전망대",
+      "쓰키지 아침 초밥"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 출발 → 도쿄",
+        "description": "나리타 도착, 신주쿠 자유 탐방.",
+        "meals": "기내식",
+        "stay": "신주쿠 3성급"
+      },
+      {
+        "day": 2,
+        "title": "아사쿠사 & 우에노",
+        "description": "센소지, 우에노 공원, 아키하바라.",
+        "meals": "조식",
+        "stay": "신주쿠 3성급"
+      },
+      {
+        "day": 3,
+        "title": "시부야 & 하라주쿠",
+        "description": "스크램블, 타케시타 거리, 도쿄도청 야경.",
+        "meals": "조식",
+        "stay": "신주쿠 3성급"
+      },
+      {
+        "day": 4,
+        "title": "긴자 쇼핑 → 귀국",
+        "description": "자유 쇼핑 후 나리타 귀국.",
+        "meals": "조식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권",
+      "3성급 호텔 3박 (조식)",
+      "공항 리무진",
+      "IC 카드 충전금 3,000엔",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "중식·석식",
+      "선택 관광",
+      "JR 패스",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 890000,
+    "childPricePerPerson": 710000,
+    "depositPerPerson": 200000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 60000
+    }
   },
   {
-    id: "fukuoka-2n3d-air-hotel",
-    region: "japan",
-    citySlug: "fukuoka",
-    cityLabel: "일본 후쿠오카",
-    title: "후쿠오카 하카타 항공 + 호텔 2박 3일",
-    summary: "공항에서 하카타역까지 지하철로 바로 가는 짧은 주말 일정",
-    nights: 2,
-    days: 3,
-    departure: AIR_DEPARTURE,
-    tags: ["항공+호텔", "주말 특가"],
-    includes: { flight: true, hotel4: false, pickup: false },
-    highlights: ["하카타역 도보권 비즈니스 호텔", "인천↔후쿠오카 왕복 항공", "짧은 주말 일정 최적화"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 후쿠오카 도착 · 호텔 체크인",
-        description: "후쿠오카 공항에서 지하철로 하카타역 이동 후 호텔 체크인.",
-        meals: "기내식 · 자유식",
-        stay: "하카타역 도보권 비즈니스 호텔",
-      },
-      {
-        day: 2,
-        title: "후쿠오카 자유일정",
-        description: "다자이후·텐진·나카스 포장마차 추천 동선 안내 제공.",
-        meals: "자유식",
-        stay: "하카타역 도보권 비즈니스 호텔",
-      },
-      {
-        day: 3,
-        title: "체크아웃 → 인천 도착",
-        description: "호텔 체크아웃 후 지하철로 공항 이동.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "maldives-honeymoon-5n7d",
+    "region": "southeast-asia",
+    "citySlug": null,
+    "cityLabel": "몰디브",
+    "title": "몰디브 허니문 스페셜",
+    "summary": "인도양의 보석, 오버워터 빌라에서의 완벽한 허니문",
+    "description": "세상에서 가장 아름다운 신혼여행지, 몰디브.",
+    "images": [
+      "https://images.unsplash.com/photo-1540541338287-41700207dee6?w=1200&q=80",
+      "https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=600&q=80",
+      "https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=600&q=80",
+      "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=600&q=80"
     ],
-    included: ["인천↔후쿠오카 왕복 항공권 (유류할증료·세금 포함)", "비즈니스 호텔 2박 (2인 1실 기준)"],
-    excluded: ["공항↔호텔 교통비", "현지 식사", "통신비 (eSIM·포켓 와이파이)", "여행자 보험", "1인 1실 추가 요금"],
-    marketPricePerPerson: 520000,
-    pricePerPerson: 410000,
-    childPricePerPerson: 360000,
-    depositPerPerson: 100000,
-    pricing: { weekendSurcharge: 30000, peakSurcharge: 70000 },
+    "nights": 5,
+    "days": 7,
+    "departure": "개별 출발 · 항공 좌석 확인 후 확정",
+    "tags": [
+      "개별 여행"
+    ],
+    "includes": {
+      "flight": true,
+      "hotel4": true,
+      "pickup": true
+    },
+    "highlights": [
+      "오버워터 빌라",
+      "프라이빗 캔들라이트 디너",
+      "커플 스파",
+      "돌고래 크루즈"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 → 말레 → 리조트",
+        "description": "스피드보트로 리조트 이동.",
+        "meals": "기내식/석식",
+        "stay": "오버워터 빌라"
+      },
+      {
+        "day": 2,
+        "title": "리조트 자유 & 캔들라이트 디너",
+        "description": "스노클링 후 비치 디너.",
+        "meals": "조식/석식",
+        "stay": "오버워터 빌라"
+      },
+      {
+        "day": 3,
+        "title": "돌고래 크루즈 & 스파",
+        "description": "돌고래 투어, 커플 스파.",
+        "meals": "조식/석식",
+        "stay": "오버워터 빌라"
+      },
+      {
+        "day": 4,
+        "title": "액티비티 & 선셋 크루즈",
+        "description": "카약, 패들보딩, 선셋 크루즈.",
+        "meals": "조식/석식",
+        "stay": "오버워터 빌라"
+      },
+      {
+        "day": 5,
+        "title": "자유 시간",
+        "description": "수영장, 해변 자유 시간.",
+        "meals": "조식/석식",
+        "stay": "오버워터 빌라"
+      },
+      {
+        "day": 6,
+        "title": "리조트 출발 → 말레",
+        "description": "체크아웃 후 귀국편 탑승.",
+        "meals": "조식",
+        "stay": "기내 숙박"
+      },
+      {
+        "day": 7,
+        "title": "인천 도착",
+        "description": "인천국제공항 도착.",
+        "meals": "기내식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권 + 스피드보트",
+      "오버워터 빌라 5박 (조+석식)",
+      "커플 스파",
+      "돌고래 투어",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "중식",
+      "추가 액티비티",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 3890000,
+    "childPricePerPerson": 3100000,
+    "depositPerPerson": 800000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 200000
+    }
   },
   {
-    id: "fukuoka-3n4d-yufuin",
-    region: "japan",
-    citySlug: "fukuoka",
-    cityLabel: "일본 후쿠오카",
-    title: "후쿠오카 + 유후인 료칸 항공 포함 3박 4일",
-    summary: "하카타 호텔 2박과 유후인 온천 료칸 1박을 묶은 일정",
-    nights: 3,
-    days: 4,
-    departure: AIR_DEPARTURE,
-    tags: ["항공+숙소", "료칸 1박", "노쇼핑"],
-    includes: { flight: true, hotel4: true, pickup: true },
-    highlights: ["유후인 온천 료칸 1박 + 하카타 호텔 2박", "후쿠오카 공항 픽업", "유후인 왕복 버스 포함"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 후쿠오카 도착 · 공항 픽업",
-        description: "후쿠오카 공항에서 전용 차량으로 하카타 호텔 이동 후 체크인.",
-        meals: "기내식 · 자유식",
-        stay: "하카타 4성급 호텔",
-      },
-      {
-        day: 2,
-        title: "유후인 이동 · 료칸 체크인",
-        description: "하카타 버스터미널에서 유후인행 버스 탑승. 긴린코 호수·유노츠보 거리 산책 후 료칸 체크인.",
-        meals: "자유식 · 료칸 석식",
-        stay: "유후인 온천 료칸",
-      },
-      {
-        day: 3,
-        title: "유후인 → 하카타 복귀",
-        description: "료칸 조식 후 버스로 하카타 복귀, 오후 자유일정.",
-        meals: "료칸 조식 · 자유식",
-        stay: "하카타 4성급 호텔",
-      },
-      {
-        day: 4,
-        title: "체크아웃 → 인천 도착",
-        description: "호텔 체크아웃 후 공항 이동, 인천국제공항 도착.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "swiss-alps-7n9d",
+    "region": "europe",
+    "citySlug": null,
+    "cityLabel": "스위스 알프스",
+    "title": "스위스 알프스 트레킹",
+    "summary": "융프라우요흐부터 마테호른까지, 알프스의 절경 속으로",
+    "description": "유럽의 지붕, 스위스 알프스에서 잊지 못할 트레킹 여행.",
+    "images": [
+      "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=1200&q=80",
+      "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&q=80",
+      "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
+      "https://images.unsplash.com/photo-1508193638397-1c4234db14d8?w=600&q=80"
     ],
-    included: [
-      "인천↔후쿠오카 왕복 항공권 (유류할증료·세금 포함)",
-      "하카타 4성급 호텔 2박 + 유후인 료칸 1박 (2인 1실 기준)",
-      "료칸 석식·조식 각 1회",
-      "후쿠오카 공항→호텔 픽업",
-      "하카타↔유후인 왕복 버스",
+    "nights": 7,
+    "days": 9,
+    "departure": "단체 출발 (최대 12명) · 출발일 문의 시 확정",
+    "tags": [
+      "단체 여행"
     ],
-    excluded: ["호텔→공항 교통비", "료칸 외 현지 식사", "통신비 (eSIM·포켓 와이파이)", "여행자 보험", "입욕세 (현지 지불)"],
-    marketPricePerPerson: 980000,
-    pricePerPerson: 790000,
-    childPricePerPerson: 690000,
-    depositPerPerson: 150000,
-    pricing: { weekendSurcharge: 50000, peakSurcharge: 100000 },
+    "includes": {
+      "flight": true,
+      "hotel4": true,
+      "pickup": false
+    },
+    "highlights": [
+      "융프라우요흐 열차",
+      "마테호른 트레킹",
+      "그린델발트 클리프 워크",
+      "루체른 카펠교"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 → 취리히",
+        "description": "취리히 도착, 구시가지 산책.",
+        "meals": "기내식",
+        "stay": "취리히 4성급"
+      },
+      {
+        "day": 2,
+        "title": "루체른",
+        "description": "카펠교, 호수 크루즈.",
+        "meals": "조식",
+        "stay": "인터라켄 4성급"
+      },
+      {
+        "day": 3,
+        "title": "융프라우요흐",
+        "description": "COG 열차로 유럽 최고 기차역.",
+        "meals": "조식",
+        "stay": "인터라켄 4성급"
+      },
+      {
+        "day": 4,
+        "title": "그린델발트 하이킹",
+        "description": "퍼스트 클리프 워크, 바흐알프제.",
+        "meals": "조식",
+        "stay": "인터라켄 4성급"
+      },
+      {
+        "day": 5,
+        "title": "체르마트 이동",
+        "description": "마테호른 박물관, 마을 탐방.",
+        "meals": "조식",
+        "stay": "체르마트 4성급"
+      },
+      {
+        "day": 6,
+        "title": "마테호른 트레킹",
+        "description": "고르너그라트 열차, 리펠제 트레킹.",
+        "meals": "조식",
+        "stay": "체르마트 4성급"
+      },
+      {
+        "day": 7,
+        "title": "제네바 이동",
+        "description": "레만 호수, 구시가지 관람.",
+        "meals": "조식",
+        "stay": "제네바 4성급"
+      },
+      {
+        "day": 8,
+        "title": "귀국 출발",
+        "description": "초콜릿 공장 후 제네바 공항 출발.",
+        "meals": "조식",
+        "stay": "기내 숙박"
+      },
+      {
+        "day": 9,
+        "title": "인천 도착",
+        "description": "인천국제공항 도착.",
+        "meals": "기내식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권",
+      "4성급 호텔 7박 (조식)",
+      "스위스 트래블 패스",
+      "융프라우 티켓",
+      "전담 가이드",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "중식·석식",
+      "선택 관광",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 4590000,
+    "childPricePerPerson": 3670000,
+    "depositPerPerson": 1000000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 300000
+    }
   },
   {
-    id: "okinawa-3n4d-air-hotel-car",
-    region: "japan",
-    citySlug: "okinawa",
-    cityLabel: "일본 오키나와",
-    title: "오키나와 리조트 + 항공 + 렌터카 3박 4일",
-    summary: "해변 리조트와 면책 보험 포함 렌터카로 북부까지 도는 드라이브 여행",
-    nights: 3,
-    days: 4,
-    departure: AIR_DEPARTURE,
-    tags: ["항공+호텔", "렌터카 포함", "직계약 특가"],
-    includes: { flight: true, hotel4: true, pickup: false },
-    highlights: ["온나손 해변 4성급 리조트", "나하 공항 렌터카 3일 (면책 보험 포함)", "츄라우미 수족관 동선 안내"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 나하 도착 · 렌터카 인수",
-        description: "나하 공항 렌터카 영업소에서 차량 인수 후 온나손 리조트로 이동.",
-        meals: "기내식 · 자유식",
-        stay: "온나손 4성급 리조트",
-      },
-      {
-        day: 2,
-        title: "북부 드라이브",
-        description: "츄라우미 수족관·비세 후쿠기 가로수길·고우리 대교 드라이브 동선 안내 제공.",
-        meals: "자유식",
-        stay: "온나손 4성급 리조트",
-      },
-      {
-        day: 3,
-        title: "중부 자유일정",
-        description: "리조트 해변 휴식 또는 아메리칸 빌리지·만좌모 추천.",
-        meals: "자유식",
-        stay: "온나손 4성급 리조트",
-      },
-      {
-        day: 4,
-        title: "렌터카 반납 → 인천 도착",
-        description: "주유 후 나하 공항 영업소에 차량 반납, 출국.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "hawaii-oahu-maui-6n8d",
+    "region": "americas",
+    "citySlug": null,
+    "cityLabel": "미국 하와이",
+    "title": "하와이 오아후 + 마우이",
+    "summary": "태평양의 낙원, 두 섬을 한 번에 즐기는 프리미엄 여행",
+    "description": "하와이 최고의 두 섬, 오아후와 마우이를 한 번에 경험하는 프리미엄 패키지.",
+    "images": [
+      "https://images.unsplash.com/photo-1598135753163-6167c1a1ad65?w=1200&q=80",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&q=80",
+      "https://images.unsplash.com/photo-1542259009477-d625272157b7?w=600&q=80",
+      "https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=600&q=80"
     ],
-    included: [
-      "인천↔나하 왕복 항공권 (유류할증료·세금 포함)",
-      "온나손 4성급 리조트 3박 (2인 1실 기준)",
-      "렌터카 3일 (면책 보험 포함)",
-      "북부 드라이브 동선 안내 자료",
+    "nights": 6,
+    "days": 8,
+    "departure": "개별 출발 · 항공 좌석 확인 후 확정",
+    "tags": [
+      "개별 여행"
     ],
-    excluded: ["주유비·주차비·고속도로 통행료", "현지 식사", "통신비 (eSIM·포켓 와이파이)", "국제운전면허증 발급비", "여행자 보험"],
-    marketPricePerPerson: 890000,
-    pricePerPerson: 720000,
-    childPricePerPerson: 610000,
-    depositPerPerson: 100000,
-    pricing: { weekendSurcharge: 40000, peakSurcharge: 90000 },
+    "includes": {
+      "flight": true,
+      "hotel4": true,
+      "pickup": false
+    },
+    "highlights": [
+      "와이키키 서핑 레슨",
+      "할레아칼라 일출",
+      "로드 투 하나",
+      "다이아몬드 헤드 트레킹"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 → 호놀룰루",
+        "description": "와이키키 체크인, 해변 자유.",
+        "meals": "기내식",
+        "stay": "와이키키 4성급"
+      },
+      {
+        "day": 2,
+        "title": "다이아몬드 헤드 & 진주만",
+        "description": "트레킹, 역사 투어.",
+        "meals": "자유",
+        "stay": "와이키키 4성급"
+      },
+      {
+        "day": 3,
+        "title": "서핑 레슨 & 노스쇼어",
+        "description": "서핑 후 할레이와 탐방.",
+        "meals": "자유",
+        "stay": "와이키키 4성급"
+      },
+      {
+        "day": 4,
+        "title": "마우이 이동",
+        "description": "렌터카 픽업, 라하이나 탐방.",
+        "meals": "자유",
+        "stay": "카아나팔리 4성급"
+      },
+      {
+        "day": 5,
+        "title": "할레아칼라 일출",
+        "description": "화산 일출 후 와이너리.",
+        "meals": "자유",
+        "stay": "카아나팔리 4성급"
+      },
+      {
+        "day": 6,
+        "title": "로드 투 하나",
+        "description": "블랙 샌드 비치, 열대우림, 폭포.",
+        "meals": "자유",
+        "stay": "카아나팔리 4성급"
+      },
+      {
+        "day": 7,
+        "title": "자유 & 귀국",
+        "description": "렌터카 반납 후 귀국편.",
+        "meals": "자유",
+        "stay": "기내 숙박"
+      },
+      {
+        "day": 8,
+        "title": "인천 도착",
+        "description": "인천국제공항 도착.",
+        "meals": "기내식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권 + 섬간 항공",
+      "4성급 호텔 6박",
+      "렌터카 (마우이 3일)",
+      "서핑 레슨",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "식사 (전 일정 자유)",
+      "선택 투어",
+      "주유비",
+      "팁"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 3290000,
+    "childPricePerPerson": 2630000,
+    "depositPerPerson": 700000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 200000
+    }
   },
   {
-    id: "sapporo-3n4d-winter",
-    region: "japan",
-    citySlug: "sapporo",
-    cityLabel: "일본 삿포로",
-    title: "삿포로 겨울 항공 + 호텔 + 공항 픽업 3박 4일",
-    summary: "눈길 이동 부담을 줄인 공항 픽업 포함 겨울 시즌 상품",
-    nights: 3,
-    days: 4,
-    departure: "12~2월 매일 출발 · 항공 좌석 확인 후 확정",
-    tags: ["항공+호텔", "공항 픽업", "겨울 시즌"],
-    includes: { flight: true, hotel4: true, pickup: true },
-    highlights: ["스스키노 4성급 호텔", "신치토세 공항 ↔ 호텔 픽업", "비에이·후라노 투어 연계 안내"],
-    itinerary: [
-      {
-        day: 1,
-        title: "인천 출발 → 신치토세 도착 · 공항 픽업",
-        description: "신치토세 공항에서 전용 차량으로 스스키노 호텔 이동 후 체크인.",
-        meals: "기내식 · 자유식",
-        stay: "스스키노 4성급 호텔",
-      },
-      {
-        day: 2,
-        title: "오타루 자유일정",
-        description: "JR로 오타루 이동, 운하·오르골당 산책 동선 안내 제공.",
-        meals: "자유식",
-        stay: "스스키노 4성급 호텔",
-      },
-      {
-        day: 3,
-        title: "비에이·후라노 투어 (선택)",
-        description: "현지 버스 투어 연계 안내. 미신청 시 삿포로 시내 자유일정.",
-        meals: "자유식",
-        stay: "스스키노 4성급 호텔",
-      },
-      {
-        day: 4,
-        title: "공항 픽업 → 인천 도착",
-        description: "호텔 체크아웃 후 전용 차량으로 신치토세 공항 이동.",
-        meals: "자유식 · 기내식",
-        stay: "-",
-      },
+    "id": "jeju-healing-3n4d",
+    "region": "domestic",
+    "citySlug": null,
+    "cityLabel": "국내 제주",
+    "title": "제주 힐링 감귤 투어",
+    "summary": "한라산과 올레길, 제주의 자연을 만끽하는 힐링 여행",
+    "description": "제주의 청정 자연과 감귤 농장, 한라산 트레킹을 한 번에 즐길 수 있는 힐링 패키지입니다.",
+    "images": [
+      "https://images.unsplash.com/photo-1570789210967-2cac24afeb00?w=1200&q=80"
     ],
-    included: [
-      "인천↔신치토세 왕복 항공권 (유류할증료·세금 포함)",
-      "스스키노 4성급 호텔 3박 (2인 1실 기준)",
-      "신치토세 공항↔호텔 전용 차량 왕복",
+    "nights": 3,
+    "days": 4,
+    "departure": "단체 출발 (최대 20명) · 출발일 문의 시 확정",
+    "tags": [
+      "단체 여행"
     ],
-    excluded: ["비에이·후라노 투어비 (선택)", "오타루 왕복 교통비", "현지 식사", "통신비 (eSIM·포켓 와이파이)", "여행자 보험"],
-    marketPricePerPerson: 950000,
-    pricePerPerson: 760000,
-    childPricePerPerson: 650000,
-    depositPerPerson: 100000,
-    pricing: { weekendSurcharge: 40000, peakSurcharge: 120000 },
-  },
-  {
-    id: "osaka-2n3d-hotel",
-    region: "japan",
-    citySlug: "osaka",
-    cityLabel: "일본 오사카",
-    title: "오사카 우메다 호텔 단독 2박 3일",
-    summary: "우메다역 도보권 비즈니스 호텔만 필요한 분을 위한 단독 상품",
-    nights: 2,
-    days: 3,
-    departure: HOTEL_DEPARTURE,
-    tags: ["호텔 단독", "주말 특가"],
-    includes: { flight: false, hotel4: false, pickup: false },
-    highlights: ["우메다역 도보 5분 비즈니스 호텔", "항공권 별도 구매 고객용", "체크인 15시 · 체크아웃 11시"],
-    itinerary: [
-      {
-        day: 1,
-        title: "호텔 체크인 (15시 이후)",
-        description: "개별 도착 후 우메다 호텔 체크인.",
-        meals: "자유식",
-        stay: "우메다 비즈니스 호텔",
-      },
-      {
-        day: 2,
-        title: "오사카 자유일정",
-        description: "우메다 스카이빌딩·나카자키초·난바 추천 동선 안내 제공.",
-        meals: "자유식",
-        stay: "우메다 비즈니스 호텔",
-      },
-      {
-        day: 3,
-        title: "호텔 체크아웃 (11시)",
-        description: "체크아웃 후 짐 보관 가능 여부는 예약 시 안내드려요.",
-        meals: "자유식",
-        stay: "-",
-      },
+    "includes": {
+      "flight": true,
+      "hotel4": false,
+      "pickup": true
+    },
+    "highlights": [
+      "한라산 영실 코스 트레킹",
+      "감귤 농장 체험 및 수확",
+      "성산일출봉 일출 감상",
+      "제주 흑돼지 바베큐 디너"
     ],
-    included: ["비즈니스 호텔 2박 (2인 1실 기준)"],
-    excluded: ["항공권", "조식", "공항↔호텔 교통비", "통신비 (eSIM·포켓 와이파이)", "여행자 보험"],
-    marketPricePerPerson: 280000,
-    pricePerPerson: 230000,
-    childPricePerPerson: null,
-    depositPerPerson: 50000,
-    pricing: { weekendSurcharge: 20000, peakSurcharge: 40000 },
-  },
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "인천 출발 → 제주 도착",
+        "description": "제주공항 도착 후 동문시장 탐방",
+        "meals": "기내식",
+        "stay": "제주 3성급"
+      },
+      {
+        "day": 2,
+        "title": "한라산 & 감귤 농장",
+        "description": "영실 코스 트레킹, 감귤 농장 체험",
+        "meals": "조식",
+        "stay": "제주 3성급"
+      },
+      {
+        "day": 3,
+        "title": "성산 & 우도",
+        "description": "성산일출봉, 우도 자전거 투어",
+        "meals": "조식",
+        "stay": "제주 3성급"
+      },
+      {
+        "day": 4,
+        "title": "제주 시내 → 귀국",
+        "description": "흑돼지 거리 방문 후 공항 이동",
+        "meals": "조식",
+        "stay": "-"
+      }
+    ],
+    "included": [
+      "왕복 항공권",
+      "3성급 호텔 3박 (조식)",
+      "전용 차량",
+      "여행자 보험"
+    ],
+    "excluded": [
+      "중식·석식",
+      "선택 관광",
+      "개인 경비"
+    ],
+    "marketPricePerPerson": null,
+    "pricePerPerson": 490000,
+    "childPricePerPerson": 390000,
+    "depositPerPerson": 100000,
+    "pricing": {
+      "weekendSurcharge": 0,
+      "peakSurcharge": 50000
+    }
+  }
 ];
 
 export const getProductById = (id: string) => INHOUSE_PRODUCTS.find((p) => p.id === id);

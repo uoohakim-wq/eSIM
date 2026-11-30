@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, SearchX, Smartphone } from "lucide-react";
 import { TRIP_LIMITS } from "@/data/japanData";
-import { CHANNEL_LABELS, FX_USD_KRW, NETWORK_LABELS, type NetworkKey, type PlanOffer } from "@/data/esimPlans";
+import { AUTO_PRICES_UPDATED_AT, CHANNEL_LABELS, FX_USD_KRW, NETWORK_LABELS, type NetworkKey, type PlanOffer } from "@/data/esimPlans";
 import {
   DATA_NEED_LABEL,
   DATA_NEED_OPTIONS,
@@ -197,7 +197,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         </h2>
         <p className="mt-3 break-keep text-ink-sub">
           {ESIM_PROVIDER_COUNT > 0
-            ? `판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개를 여행 일정과 데이터 조건으로 걸러 1인 가격순으로 보여드려요. 같은 요금제를 여러 곳에서 팔면 가장 싼 판매 채널 가격으로 비교하고, 순위는 가격으로만 정해요.`
+            ? `판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개를 여행 일정과 데이터 조건으로 걸러 1인 가격순으로 보여드려요. 같은 요금제를 여러 곳에서 팔면 가장 싼 판매 채널 가격으로 비교하고, 순위는 가격으로만 정해요.${AUTO_PRICES_UPDATED_AT ? ` 국내 판매처 가격 자동 갱신: ${AUTO_PRICES_UPDATED_AT}` : ""}`
             : "판매처별 요금표를 준비하고 있어요."}
         </p>
 

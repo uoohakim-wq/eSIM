@@ -55,9 +55,11 @@ export default function ProductBookingPanel({ product }: { product: InhouseProdu
           <p className="mt-1 text-3xl font-black tracking-tight tabular-nums">
             {departure ? formatWon(departure.adultPrice) : `${formatWon(range.min)}~`}
           </p>
-          <p className="mt-1 text-sm tabular-nums text-white/90">
-            시중가 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span> (평일·비수기 기준)
-          </p>
+          {product.marketPricePerPerson !== null && (
+            <p className="mt-1 text-sm tabular-nums text-white/90">
+              시중가 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span> (평일·비수기 기준)
+            </p>
+          )}
         </div>
 
         <div className="space-y-5 p-6">

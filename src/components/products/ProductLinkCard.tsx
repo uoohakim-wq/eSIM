@@ -26,9 +26,11 @@ export default function ProductLinkCard({ product }: { product: InhouseProduct }
           ))}
         </ul>
         <div className="mt-auto pt-5">
-          <p className="text-sm tabular-nums text-ink-sub">
-            시중가 1인 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span>
-          </p>
+          {product.marketPricePerPerson !== null && (
+            <p className="text-sm tabular-nums text-ink-sub">
+              시중가 1인 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span>
+            </p>
+          )}
           <p className="text-xl font-black tabular-nums text-ink">1인 {formatWon(range.min)}~</p>
           {range.max > range.min && (
             <p className="text-xs tabular-nums text-ink-sub">출발일에 따라 최대 {formatWon(range.max)}</p>

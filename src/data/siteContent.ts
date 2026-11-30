@@ -1,5 +1,6 @@
 import { CITIES, LAST_UPDATED, isServerProduction, type RegionKey } from "@/data/japanData";
 import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
+import { PRODUCT_REGIONS, type ProductRegion } from "@/data/products";
 
 // ── 사업자 정보: 인하우스 상품 판매 전 반드시 실제 값으로 교체 ───────────────
 // 여행상품 직접 판매 시 전자상거래법상 표시 항목:
@@ -43,7 +44,7 @@ if (isServerProduction && Object.values(INHOUSE_LINKS).some(isPlaceholderUrl)) {
 export const HERO_BADGES = [
   `eSIM 판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개`,
   "가격순 정렬 · 제휴 여부 무관",
-  "요금제별 가격 확인일 표시",
+  "국내 판매처 가격 3시간마다 자동 갱신",
 ];
 
 export const UPCOMING_DESTINATIONS: { label: string; flag: string; region: RegionKey }[] = [
@@ -52,15 +53,10 @@ export const UPCOMING_DESTINATIONS: { label: string; flag: string; region: Regio
   { label: "프랑스 파리", flag: "🇫🇷", region: "europe" },
 ];
 
-export type RegionFilter = "all" | RegionKey;
+// 상품 지역 필터 (전체 + 상품 지역)
+export type RegionFilter = "all" | ProductRegion;
 
-export const REGION_FILTERS: { key: RegionFilter; label: string }[] = [
-  { key: "all", label: "전체" },
-  { key: "japan", label: "일본" },
-  { key: "vietnam", label: "베트남" },
-  { key: "thailand", label: "태국" },
-  { key: "europe", label: "유럽" },
-];
+export const REGION_FILTERS: { key: RegionFilter; label: string }[] = [{ key: "all", label: "전체" }, ...PRODUCT_REGIONS];
 
 
 // ── 여행 팁 & 자주 묻는 질문 ─────────────────────────────────────────────
@@ -92,7 +88,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "price-basis",
     question: "가격은 어떤 기준인가요?",
     answer:
-      "eSIM과 통신사 로밍은 판매처 공식 요금표에서 직접 확인한 가격이고, 요금제마다 확인한 날짜를 함께 표시해요. 포켓 와이파이와 대중교통(공항 왕복 + 시내 패스)도 판매처·운영사 공식 요금으로 계산해요. 렌터카는 대형 렌터카 4사 공식 정가에 면책보상을 더한 참고값이고, 실제 가격은 비교 사이트의 실시간 검색으로 연결해요. 최종 결제 금액은 판매처 결제 화면 기준이에요.",
+      "국내 eSIM 판매처(도시락eSIM·말톡·로밍도깨비)는 3시간마다 판매처 공개 상품 정보를 다시 확인해 가격을 갱신하고, 나머지 판매처와 통신사 로밍은 공식 요금표에서 확인한 가격이에요. 요금제마다 확인 시각을 표시해요. 포켓 와이파이와 대중교통(공항 왕복 + 시내 패스)도 판매처·운영사 공식 요금으로 계산해요. 렌터카는 대형 렌터카 4사 공식 정가에 면책보상을 더한 참고값이고, 실제 가격은 비교 사이트의 실시간 검색으로 연결해요. 최종 결제 금액은 판매처 결제 화면 기준이에요.",
   },
   {
     id: "ranking",
