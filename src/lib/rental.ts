@@ -80,6 +80,10 @@ function skyscannerUrl(iata: string, pickupDate: string, tripDays: number, media
   return `https://skyscanner.net/g/referrals/v1/cars/day-view/?${params.toString()}`;
 }
 
+// DiscoverCars 한국어 페이지(/ko) + 원화 표시. ?currency= 파라미터로 통화 지정 가능 확인(2026-11-30)
+// 한국 IP는 원래 KRW 자동 선택이지만 해외·VPN 접속도 원화로 보이도록 명시
+const discoverCarsUrl = (path: string) => `https://www.discovercars.com/ko${path}?currency=KRW`;
+
 export const skyscannerEnabled = () => RENTAL_AFFILIATE.skyscannerMediaPartnerId !== "";
 
 export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupDate: string, tripDays: number): RentalLink[] {
@@ -102,7 +106,7 @@ export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupD
     partner: "discovercars",
     name: "DiscoverCars",
     note: "닛폰렌터카 등 현지 업체 가격 비교",
-    href: discoverCarsAffiliate ?? `https://www.discovercars.com${airport.discoverCarsPath}`,
+    href: discoverCarsAffiliate ?? discoverCarsUrl(airport.discoverCarsPath),
     isAffiliate: Boolean(discoverCarsAffiliate),
     datePrefilled: false,
   });

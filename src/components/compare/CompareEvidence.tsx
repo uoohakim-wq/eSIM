@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { RankedTelecom } from "@/lib/calc";
 import { formatWon } from "@/lib/format";
 import RollingNumber from "@/components/ui/RollingNumber";
+import TrackedLink from "@/components/ui/TrackedLink";
 
 const TOP_N = 3;
 
@@ -12,10 +13,11 @@ interface Props {
   providers: string[]; // 비교한 판매처·수단 (칩 표시)
   seeAllLabel: string;
   onSeeAll: () => void;
+  eventBase: Record<string, string | number>; // 구매 클릭 추적용 (도시·일정·인원)
 }
 
 // "여러 안을 비교했더니 이게 제일 싸다"를 바로 납득할 수 있게: 비교 대상 + 1인 가격순 TOP 3 + 차액
-export default function CompareEvidence({ runKey, ranked, comparedPlans, providers, seeAllLabel, onSeeAll }: Props) {
+export default function CompareEvidence({ runKey, ranked, comparedPlans, providers, seeAllLabel, onSeeAll, eventBase }: Props) {
   const sources = providers;
   const top = ranked.slice(0, TOP_N);
   const best = top[0];
@@ -78,6 +80,25 @@ export default function CompareEvidence({ runKey, ranked, comparedPlans, provide
                 {i === 0 ? "최저가" : `+${formatWon(r.perPerson - best.perPerson)}`}
               </span>
             </span>
+            {/* 판매처 상품 페이지로 바로 이동 (로밍은 비교 기준이라 버튼 없음 → 자리만 맞춤) */}
+            {r.link ? (
+              <TrackedLink
+                href={r.link}
+                target="_blank"
+                rel={r.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}
+                event="affiliate_click"
+                eventParams={{ ...eventBase, placement: "calculator_top3", button_type: r.kind, provider: r.title, plan_id: r.id, rank: i + 1, is_affiliate: r.isAffiliate }}
+                aria-label={`${r.title} ${r.detail} 구매하러 가기 (새 창)`}
+                className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+                  i === 0 ? "bg-brand text-white hover:bg-brand-hover" : "border border-brand text-brand-deep hover:bg-brand-tint"
+                }`}
+              >
+                구매
+                <ArrowRight className="size-3.5" aria-hidden />
+              </TrackedLink>
+            ) : (
+              <span className="w-[3.75rem] shrink-0 text-center text-[11px] font-semibold text-ink-sub">비교 기준</span>
+            )}
           </li>
         ))}
       </ol>

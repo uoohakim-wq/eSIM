@@ -43,6 +43,8 @@ export interface RankedTelecom {
   detail: string; // 요금제·계산 방식
   perPerson: number;
   isEstimate: boolean;
+  link: string | null; // 판매처 상품 페이지 (로밍은 비교 기준이라 없음)
+  isAffiliate: boolean;
 }
 
 export type TelecomType = "esim" | "wifi";
@@ -134,6 +136,8 @@ export function quoteTrip(
       detail: m.plan.name + (m.offers.length > 1 ? ` · ${CHANNEL_LABELS[m.offer.channel]}` : ""),
       perPerson: m.price,
       isEstimate: false,
+      link: m.offer.url,
+      isAffiliate: m.offer.isAffiliate,
     }));
     typePlanCount = ESIM_PLAN_COUNT;
     providers = ESIM_PROVIDERS;
@@ -159,6 +163,8 @@ export function quoteTrip(
       detail: `${m.plan.name} · ${PICKUP_LABELS[m.plan.pickup]}` + (people > 1 ? ` · 1대를 ${people}명이 나눠 쓰기` : ""),
       perPerson: m.perPerson,
       isEstimate: false,
+      link: m.plan.url,
+      isAffiliate: m.plan.isAffiliate,
     }));
     typePlanCount = WIFI_PLANS.length;
     providers = WIFI_PROVIDERS;
@@ -189,6 +195,8 @@ export function quoteTrip(
       detail: roaming.detail ?? "평균 시세",
       perPerson: roaming.perPerson,
       isEstimate: roaming.isEstimate,
+      link: null,
+      isAffiliate: false,
     },
   ].sort((a, b) => a.perPerson - b.perPerson);
 

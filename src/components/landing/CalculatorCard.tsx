@@ -13,7 +13,6 @@ import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
 import CompareEvidence from "@/components/compare/CompareEvidence";
 
-const AFFILIATE_REL = "noopener noreferrer nofollow sponsored";
 
 const SWITCH_LABEL: Record<TelecomKey, string> = {
   esim: "일본 eSIM으로 바꾸면",
@@ -210,6 +209,7 @@ export default function CalculatorCard({
             providers={telecom.providers}
             seeAllLabel={telecomType === "esim" ? "eSIM 전체 비교 보기" : "포켓 와이파이 전체 비교 보기"}
             onSeeAll={onCompareEsim}
+            eventBase={{ city: city.slug, days, people }}
           />
         </div>
 
@@ -248,21 +248,6 @@ export default function CalculatorCard({
             value={<RollingNumber value={telecom.best.perPerson} className="font-black text-ink" />}
           />
         </ol>
-        {telecom.best.link && (
-          <TrackedLink
-            href={telecom.best.link}
-            target="_blank"
-            rel={telecom.best.isAffiliate ? AFFILIATE_REL : "noopener noreferrer nofollow"}
-            event="affiliate_click"
-            eventParams={{ ...eventBase, button_type: telecom.best.key }}
-            className="ml-10 mt-3 inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
-          >
-            {telecom.best.key === "esim" && !telecom.best.isEstimate
-              ? "이 요금제 판매처에서 보기"
-              : `${telecom.best.label} 최저가 확인`}
-            <ArrowRight className="size-4" aria-hidden />
-          </TrackedLink>
-        )}
       </div>
 
       {/* ── 현지 이동비: 대중교통 vs 렌터카 나란히 ── */}
@@ -346,7 +331,7 @@ export default function CalculatorCard({
       </button>
 
       <p className="mt-4 text-center text-xs leading-relaxed text-ink-sub">
-        ※ eSIM·로밍·포켓 와이파이·대중교통은 판매처·운영사 공식 요금 기준이고, 렌터카는 대형 4사 공식 정가+면책보상 참고값이에요
+        ※ eSIM·로밍·포켓 와이파이·대중교통은 판매처·운영사 공식 요금 기준이고, 렌터카는 대형 렌터카 공식 정가+면책보상 참고값이에요
         (기준일 {LAST_UPDATED}, 엔화는 하나은행 매매기준율 환산). 최종 결제 금액은 판매처 기준이며, 제휴 링크를 통해 소정의 수수료를 받을 수 있어요.
       </p>
     </div>

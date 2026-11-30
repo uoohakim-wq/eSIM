@@ -2,11 +2,11 @@
 
 import { useMemo } from "react";
 import { ArrowRight, SearchX, Wifi } from "lucide-react";
-import { TRIP_LIMITS, FX_JPY_KRW } from "@/data/japanData";
+import { TRIP_LIMITS } from "@/data/japanData";
 import { PICKUP_LABELS, WIFI_PLANS, WIFI_PROVIDERS } from "@/data/wifiPlans";
-import { cheapestRoaming, DATA_NEED_LABEL, DATA_NEED_OPTIONS, describeData, type DataNeed } from "@/lib/esim";
+import { DATA_NEED_OPTIONS, describeData, type DataNeed } from "@/lib/esim";
 import { matchWifiPlans, type WifiMatch } from "@/lib/wifi";
-import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
+import { formatNightsDays, formatNumber } from "@/lib/format";
 import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
@@ -25,67 +25,55 @@ interface Props {
   onTelecomTypeChange: (type: TelecomType) => void;
 }
 
-function WifiRow({ match, rank, days, people, eventBase }: { match: WifiMatch; rank: number; days: number; people: number; eventBase: Record<string, string | number> }) {
+function WifiRow({ match, rank, people, eventBase }: { match: WifiMatch; rank: number; people: number; eventBase: Record<string, string | number> }) {
   const { plan, total, perPerson } = match;
   const isLowest = rank === 0;
-  const chips = [
+  const meta = [
     describeData(plan.data),
     PICKUP_LABELS[plan.pickup],
-    plan.discount ? `${plan.discount.fromDay}일째부터 하루 ${formatWon(plan.discount.dailyKrw)}` : `하루 ${formatWon(plan.dailyKrw)}`,
-  ];
+    plan.originalPrice ? `하루 ${formatNumber(plan.originalPrice.amountPerDay)}엔 환산` : null,
+    plan.checkedAt ? `${plan.checkedAt} 확인` : null,
+  ].filter(Boolean);
 
   return (
-    <li
-      className={`animate-rise-in rounded-3xl border bg-white p-5 sm:p-6 ${isLowest ? "border-brand ring-1 ring-brand" : "border-line"}`}
-      style={{ animationDelay: `${Math.min(rank, 7) * 0.05}s` }}
-    >
-      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0 flex-1 basis-64">
-          <p className="flex flex-wrap items-center gap-2">
-            {isLowest && <span className="rounded-full bg-brand-deep px-2.5 py-0.5 text-xs font-bold text-white">최저가</span>}
-            <span className="text-sm font-bold text-brand-deep">{plan.provider}</span>
-          </p>
-          <h3 className="mt-1 break-keep text-lg font-bold leading-snug text-ink">{plan.name}</h3>
-          <ul className="mt-3 flex flex-wrap gap-1.5">
-            {chips.map((chip) => (
-              <li key={chip} className="rounded-full bg-surface-alt px-2.5 py-1 text-xs font-semibold text-ink-sub">
-                {chip}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="flex w-full flex-wrap items-end justify-between gap-3 sm:w-auto sm:shrink-0 sm:flex-col sm:items-end sm:gap-0 sm:text-right">
-          <div>
-            <p className="text-xs font-semibold text-ink-sub">
-              {formatNightsDays(days)} · {people > 1 ? `${people}명이 1대 공유 · 1인` : "1대"}
-            </p>
-            <p className="text-2xl font-black tracking-tight text-ink">
-              <RollingNumber value={perPerson} />
-            </p>
-            <p className="text-xs tabular-nums text-ink-sub">
-              1대 <RollingNumber value={total} />
-            </p>
-          </div>
-          <TrackedLink
-            href={plan.url}
-            target="_blank"
-            rel={plan.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}
-            event="affiliate_click"
-            eventParams={{ ...eventBase, button_type: "pocket_wifi", provider: plan.provider, plan_id: plan.id, rank: rank + 1, is_affiliate: plan.isAffiliate }}
-            className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover sm:ml-0 sm:mt-3"
-          >
-            판매처에서 보기
-            <ArrowRight className="size-4" aria-hidden />
-          </TrackedLink>
-        </div>
+    <li className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${isLowest ? "bg-brand-tint" : ""}`}>
+      <span
+        className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+          isLowest ? "bg-brand-deep text-white" : "bg-surface-alt text-ink-sub"
+        }`}
+      >
+        {rank + 1}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="break-keep text-sm font-bold text-ink">
+          {plan.provider} <span className="font-semibold text-ink-sub">· {plan.name}</span>
+        </p>
+        <p className="mt-0.5 break-keep text-xs text-ink-sub">{meta.join(" · ")}</p>
       </div>
-      <p className="mt-4 border-t border-line-soft pt-3 text-xs text-ink-sub">
-        가격 확인 {plan.checkedAt}
-        {plan.originalPrice &&
-          ` · 하루 ${formatNumber(plan.originalPrice.amountPerDay)}엔 기준 환산 (100엔 ${FX_JPY_KRW.per100}원)`}
-        {plan.note && ` · ${plan.note}`}
-        {!plan.isAffiliate && " · 제휴 링크 아님"}
-      </p>
+      <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+        <span>
+          <RollingNumber value={perPerson} className="text-base font-black text-ink" />
+          {people > 1 && (
+            <span className="block text-[11px] tabular-nums text-ink-sub">
+              1대 <RollingNumber value={total} />
+            </span>
+          )}
+        </span>
+        <TrackedLink
+          href={plan.url}
+          target="_blank"
+          rel={plan.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}
+          event="affiliate_click"
+          eventParams={{ ...eventBase, button_type: "pocket_wifi", provider: plan.provider, plan_id: plan.id, rank: rank + 1, is_affiliate: plan.isAffiliate }}
+          aria-label={`${plan.provider} ${plan.name} 구매 (새 창)`}
+          className={`inline-flex items-center gap-0.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
+            isLowest ? "bg-brand text-white hover:bg-brand-hover" : "border border-brand text-brand-deep hover:bg-brand-tint"
+          }`}
+        >
+          구매
+          <ArrowRight className="size-3.5" aria-hidden />
+        </TrackedLink>
+      </div>
     </li>
   );
 }
@@ -93,8 +81,6 @@ function WifiRow({ match, rank, days, people, eventBase }: { match: WifiMatch; r
 // 포켓 와이파이 비교: 1대 대여료 가격순, 1인 금액(대여료 ÷ 인원)을 함께 표시
 export default function WifiComparison({ citySlug, days, people, dataNeed, onDaysChange, onPeopleChange, onDataNeedChange, onTelecomTypeChange }: Props) {
   const matches = useMemo(() => matchWifiPlans(days, people, dataNeed), [days, people, dataNeed]);
-  const roaming = useMemo(() => cheapestRoaming(days, dataNeed), [days, dataNeed]);
-  const best = matches[0];
   const eventBase = { city: citySlug, days, people, placement: "wifi_list" };
   const runKey = `${days}-${people}-${dataNeed}`;
 
@@ -131,21 +117,6 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, onDay
           </fieldset>
         </div>
 
-        {best && roaming && roaming.price > best.perPerson && (
-          <p className="mt-6 rounded-3xl bg-brand-tint px-5 py-4 text-sm font-semibold leading-relaxed text-brand-tint-ink">
-            {formatNightsDays(days)} · {DATA_NEED_LABEL[dataNeed]} 기준 최저 포켓 와이파이는 {people}명이 나눠 쓰면 1인{" "}
-            <strong className="font-black">
-              <RollingNumber value={best.perPerson} />
-            </strong>
-            으로, 통신사 로밍 최저({roaming.plan.provider} {roaming.plan.name}) <RollingNumber value={roaming.price} />
-            보다{" "}
-            <strong className="font-black">
-              <RollingNumber value={roaming.price - best.perPerson} />
-            </strong>{" "}
-            저렴해요.
-          </p>
-        )}
-
         {matches.length > 0 ? (
           <>
             <div key={runKey} className="relative mt-6 overflow-hidden rounded-full bg-white px-4 py-2">
@@ -161,9 +132,12 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, onDay
                 </span>
               </p>
             </div>
-            <ol className="mt-3 space-y-3">
+            <p className="mt-3 px-1 text-xs text-ink-sub">
+              {formatNightsDays(days)} · {people > 1 ? `1대를 ${people}명이 나눠 쓸 때 1인 가격` : "1대 가격"}
+            </p>
+            <ol className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
               {matches.map((m, i) => (
-                <WifiRow key={m.plan.id} match={m} rank={i} days={days} people={people} eventBase={eventBase} />
+                <WifiRow key={m.plan.id} match={m} rank={i} people={people} eventBase={eventBase} />
               ))}
             </ol>
           </>

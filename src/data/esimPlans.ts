@@ -297,7 +297,7 @@ const AUTO_ESIM_PLANS: TelecomPlan[] = autoSources.flatMap((source) =>
         originalPrice: null,
         url: p.url,
         isAffiliate: false,
-        checkedAt: `${source.fetchedAt} 자동 확인`,
+        checkedAt: source.fetchedAt ?? "",
         promo: p.priceKRW < p.listKRW,
       },
     ],

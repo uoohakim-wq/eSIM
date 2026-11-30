@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Database, HandCoins, Mail } from "lucide-react";
+import { ArrowRight, Database, Mail } from "lucide-react";
 import { CITIES, FX_JPY_KRW, SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import { BUSINESS_INFO } from "@/data/siteContent";
 import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
@@ -10,16 +10,15 @@ import PriceMethodSection from "@/components/landing/PriceMethodSection";
 
 export const metadata: Metadata = {
   title: "회사 소개",
-  description: `${SITE_NAME}는 일본 여행의 통신비·이동비를 판매처별로 비교해 1인 최저가를 보여주는 가격 비교 서비스예요. 가격 출처와 갱신 주기, 수익 구조를 공개합니다.`,
+  description: `${SITE_NAME}는 일본 여행의 통신비·이동비를 판매처별로 비교해 1인 최저가를 보여주는 가격 비교 서비스예요.`,
   alternates: { canonical: "/about" },
 };
 
-// 가격 출처·갱신 주기: 실제 구현과 일치하는 내용만
+// 가격 기준 (수집 방식·주기 등 내부 로직은 노출하지 않음)
 const DATA_SOURCES = [
-  { label: "국내 eSIM (도시락eSIM·말톡·로밍도깨비)", value: "판매처 공개 상품 정보를 3시간마다 자동 확인" },
-  { label: "해외 eSIM·포켓 와이파이·통신사 로밍", value: "판매처·통신사 공식 요금표 확인 (요금제마다 확인일 표시)" },
+  { label: "eSIM·포켓 와이파이·로밍", value: "판매처·통신사 공식 정보 기준 (요금제마다 확인일 표시)" },
   { label: "대중교통", value: "철도·지하철 운영사 공식 요금 (공항 왕복 + 시내 패스)" },
-  { label: "렌터카", value: "대형 렌터카 4사 공식 정가 + 면책보상 참고값, 실제 가격은 비교 사이트 실시간 검색" },
+  { label: "렌터카", value: "대형 렌터카 공식 정가 + 면책보상 참고값" },
   { label: "엔화 환산", value: `${FX_JPY_KRW.source} (100엔 ${FX_JPY_KRW.per100}원, ${FX_JPY_KRW.checkedAt})` },
 ];
 
@@ -53,7 +52,7 @@ export default function AboutPage() {
           <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <h2 id="sources-title" className="flex items-center gap-2 text-2xl font-black tracking-tight text-ink sm:text-3xl">
               <Database className="size-6 text-brand-deep" aria-hidden />
-              가격은 어디서 가져오나요
+              가격 기준
             </h2>
             <dl className="mt-6 divide-y divide-line-soft rounded-3xl border border-line">
               {DATA_SOURCES.map((s) => (
@@ -68,20 +67,10 @@ export default function AboutPage() {
 
         <PriceMethodSection />
 
-        <section aria-labelledby="revenue-title" className="bg-white">
-          <div className="mx-auto grid max-w-4xl gap-6 px-4 py-16 sm:px-6 md:grid-cols-2">
+        <section aria-labelledby="contact-title" className="bg-white">
+          <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
             <div>
-              <h2 id="revenue-title" className="flex items-center gap-2 text-2xl font-black tracking-tight text-ink">
-                <HandCoins className="size-6 text-brand-deep" aria-hidden />
-                어떻게 운영되나요
-              </h2>
-              <p className="mt-4 break-keep leading-relaxed text-ink-sub">
-                일부 판매처 링크는 제휴 링크라, 그 링크를 통해 구매하면 판매처로부터 소정의 수수료를 받아요. 사이트 광고 수익도
-                있어요. 수수료 여부는 순위에 영향을 주지 않고, 제휴 링크가 아닌 판매처도 같은 기준으로 비교해요.
-              </p>
-            </div>
-            <div>
-              <h2 className="flex items-center gap-2 text-2xl font-black tracking-tight text-ink">
+              <h2 id="contact-title" className="flex items-center gap-2 text-2xl font-black tracking-tight text-ink">
                 <Mail className="size-6 text-brand-deep" aria-hidden />
                 문의
               </h2>
