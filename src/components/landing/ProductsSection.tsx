@@ -2,10 +2,11 @@
 
 import type { Ref } from "react";
 import Link from "next/link";
-import { ArrowRight, BedDouble, Car, MapPin, Plane, SearchX } from "lucide-react";
+import { ArrowRight, SearchX } from "lucide-react";
 import { REGION_FILTERS, type RegionFilter } from "@/data/siteContent";
 import { INCLUDE_OPTIONS, PRODUCTS_ARE_SAMPLE, type IncludeOptions, type InhouseProduct } from "@/data/products";
-import { formatManWon, formatWon } from "@/lib/format";
+import { formatWon } from "@/lib/format";
+import ProductThumb from "@/components/products/ProductThumb";
 
 interface Props {
   headingRef: Ref<HTMLHeadingElement>;
@@ -28,35 +29,9 @@ function ProductCard({
   isSelectedCity: boolean;
   onOpen: () => void;
 }) {
-  const saving = product.marketPricePerPerson - product.pricePerPerson;
-
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-xl shadow-black/5 transition hover:-translate-y-0.5 hover:border-brand focus-within:border-brand">
-      {/* 썸네일: 외부 이미지 의존 없이 타이포그래피형으로 구성 (이미지 실패·비율 문제 없음) */}
-      <div className="relative flex aspect-[16/10] flex-col justify-between bg-brand-tint p-5">
-        <div className="flex items-start justify-between gap-2">
-          <span className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-white">
-            타사 대비 {formatManWon(saving)} 절약
-          </span>
-          {PRODUCTS_ARE_SAMPLE && (
-            <span className="rounded-full bg-white px-3 py-1 text-xs font-bold text-ink-sub">샘플</span>
-          )}
-        </div>
-        <div className="text-brand-tint-ink">
-          <p className="flex items-center gap-1 text-sm font-bold">
-            <MapPin className="size-4" aria-hidden />
-            {product.cityLabel}
-          </p>
-          <p className="mt-1 text-3xl font-black tracking-tight">
-            {product.nights}박 {product.days}일
-          </p>
-          <p className="mt-2 flex gap-2" aria-hidden>
-            {product.includes.flight && <Plane className="size-5" />}
-            {product.includes.hotel4 && <BedDouble className="size-5" />}
-            {product.includes.pickup && <Car className="size-5" />}
-          </p>
-        </div>
-      </div>
+      <ProductThumb product={product} />
 
       <div className="flex flex-1 flex-col p-5">
         {isSelectedCity && (
@@ -128,6 +103,13 @@ export default function ProductsSection({
               직계약 인하우스 여행 상품
             </h2>
             <p className="mt-3 text-ink-sub">계산기에서 고른 여행지·인원 기준으로 바로 비교해 보세요.</p>
+            <Link
+              href="/products"
+              className="mt-3 inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
+            >
+              전체 상품 보기
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
           </div>
           <div role="group" aria-label="여행지 필터" className="flex flex-wrap gap-2">
             {REGION_FILTERS.map((filter) => {

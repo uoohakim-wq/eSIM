@@ -1,124 +1,152 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { ArrowRight } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { TRIP_LIMITS } from "@/data/japanData";
-import { INHOUSE_LINKS } from "@/data/siteContent";
 import { CANCELLATION_NOTICE, PRODUCTS_ARE_SAMPLE, type InhouseProduct } from "@/data/products";
+import { formatDepartureDate, getDepartures, priceRange, tripTotal } from "@/lib/departures";
 import { formatWon } from "@/lib/format";
+import { parseIntInRange, useQueryParam, useTodayIso } from "@/lib/useClientValue";
 import { useScrolledPast } from "@/lib/useScrolledPast";
 import Stepper from "@/components/ui/Stepper";
-import TrackedLink from "@/components/ui/TrackedLink";
 import MobileStickyBar, { STICKY_ACTION_CLASS } from "@/components/landing/MobileStickyBar";
+import TripPriceSummary from "@/components/products/TripPriceSummary";
 
-const DEFAULT_PEOPLE = 2;
-const noopSubscribe = () => () => {};
+export const MAX_CHILDREN = 4;
+const DEFAULT_ADULTS = 2;
 
-// 빠른 보기 모달에서 넘어온 ?people= 값 (범위 밖·누락이면 null)
-function readPeopleParam(): number | null {
-  const n = Number(new URLSearchParams(window.location.search).get("people"));
-  return Number.isInteger(n) && n >= TRIP_LIMITS.minPeople && n <= TRIP_LIMITS.maxPeople ? n : null;
+export function bookingHref(productId: string, date: string | null, adults: number, children: number) {
+  const params = new URLSearchParams({ adults: String(adults), children: String(children) });
+  if (date) params.set("date", date);
+  return `/products/${productId}/booking?${params.toString()}`;
 }
 
-// 상세 페이지 가격 카드 + 모바일 하단 고정 예약 문의 바
+// 상세 페이지 가격 카드: 출발일·성인·아동 선택 → 정확한 총액 → 예약 신청 페이지로
 export default function ProductBookingPanel({ product }: { product: InhouseProduct }) {
-  // 정적 페이지라 서버 렌더 시점엔 쿼리를 알 수 없음 → 하이드레이션 후 URL 값 반영 (불일치 경고 없음)
-  const urlPeople = useSyncExternalStore(noopSubscribe, readPeopleParam, () => null);
-  const [chosenPeople, setChosenPeople] = useState<number | null>(null);
-  const people = chosenPeople ?? urlPeople ?? DEFAULT_PEOPLE;
+  const dateId = useId();
+  const departures = useMemo(() => getDepartures(product), [product]);
+  const range = useMemo(() => priceRange(product), [product]);
+  const todayIso = useTodayIso();
+
+  // 빠른 보기 창에서 넘어온 ?people= 값은 성인 인원으로 사용
+  const urlAdults = parseIntInRange(useQueryParam("people"), TRIP_LIMITS.minPeople, TRIP_LIMITS.maxPeople);
+  const [adultsChoice, setAdults] = useState<number | null>(null);
+  const [children, setChildren] = useState(0);
+  const [date, setDate] = useState<string | null>(null);
+  const adults = adultsChoice ?? urlAdults ?? DEFAULT_ADULTS;
+
+  const departure = departures.find((d) => d.date === date) ?? null;
+  const total = departure ? tripTotal(product, departure, adults, children).total : null;
 
   const cardRef = useRef<HTMLDivElement>(null);
   const stickyVisible = useScrolledPast(cardRef);
 
-  const total = product.pricePerPerson * people;
-  const marketTotal = product.marketPricePerPerson * people;
-  const bookingLinkProps = {
-    href: INHOUSE_LINKS.booking,
-    target: "_blank",
-    rel: "noopener noreferrer",
-    event: "inhouse_click",
-  } as const;
+  const months = [...new Set(departures.map((d) => d.date.slice(0, 7)))];
+  const href = bookingHref(product.id, date, adults, children);
 
   return (
     <>
       <div ref={cardRef} className="overflow-hidden rounded-3xl border border-line bg-white shadow-xl shadow-black/5">
         <div className="bg-brand-deep p-6 text-white">
-          <p className="text-sm font-semibold text-white/90">성인 1인 직계약가</p>
-          <p className="mt-1 text-sm tabular-nums text-white/90">
-            시중가 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span>
+          <p className="text-sm font-semibold text-white/90">
+            {departure ? `${formatDepartureDate(departure.date)} 출발 · 성인 1인` : "성인 1인 · 출발일별 요금"}
           </p>
-          <p className="text-3xl font-black tracking-tight tabular-nums">{formatWon(product.pricePerPerson)}</p>
+          <p className="mt-1 text-3xl font-black tracking-tight tabular-nums">
+            {departure ? formatWon(departure.adultPrice) : `${formatWon(range.min)}~`}
+          </p>
+          <p className="mt-1 text-sm tabular-nums text-white/90">
+            시중가 <span className="line-through">{formatWon(product.marketPricePerPerson)}</span> (평일·비수기 기준)
+          </p>
         </div>
 
         <div className="space-y-5 p-6">
-          <dl className="space-y-2 text-sm">
-            <div className="flex flex-wrap justify-between gap-x-3">
-              <dt className="text-ink-sub">아동 (만 2~11세) 1인</dt>
-              <dd className="font-semibold tabular-nums text-ink">
-                {product.childPricePerPerson === null ? "문의 시 안내" : formatWon(product.childPricePerPerson)}
-              </dd>
+          <div>
+            <label htmlFor={dateId} className="text-sm font-semibold text-ink-sub">
+              출발일
+            </label>
+            <div className="relative mt-2">
+              <select
+                id={dateId}
+                value={date ?? ""}
+                onChange={(e) => setDate(e.target.value || null)}
+                className="w-full appearance-none rounded-2xl border border-line bg-white py-3 pl-4 pr-11 text-base font-bold text-ink focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              >
+                <option value="">출발일 선택</option>
+                {months.map((m) => (
+                  <optgroup key={m} label={`${m.slice(0, 4)}년 ${Number(m.slice(5))}월`}>
+                    {departures
+                      .filter((d) => d.date.startsWith(m))
+                      .map((d) => {
+                        const isPast = todayIso !== null && d.date < todayIso;
+                        return (
+                          <option key={d.date} value={d.date} disabled={isPast}>
+                            {formatDepartureDate(d.date)} · {formatWon(d.adultPrice)}
+                            {isPast ? " (지난 날짜)" : ""}
+                          </option>
+                        );
+                      })}
+                  </optgroup>
+                ))}
+              </select>
+              <ChevronDown
+                aria-hidden
+                className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-ink-sub"
+              />
             </div>
-            <div className="flex flex-wrap justify-between gap-x-3">
-              <dt className="text-ink-sub">1인 예약금</dt>
-              <dd className="font-semibold tabular-nums text-ink">{formatWon(product.depositPerPerson)}</dd>
-            </div>
-          </dl>
-
-          <Stepper
-            label="인원 (성인 기준)"
-            value={people}
-            valueText={`${people}명`}
-            min={TRIP_LIMITS.minPeople}
-            max={TRIP_LIMITS.maxPeople}
-            onChange={setChosenPeople}
-            decreaseLabel="인원 줄이기"
-            increaseLabel="인원 늘리기"
-          />
-
-          <div className="rounded-2xl bg-surface-alt p-4">
-            <p className="text-sm font-semibold tabular-nums text-ink-sub">
-              1인 {formatWon(product.pricePerPerson)} × {people}명
-            </p>
-            <p className="text-sm tabular-nums text-ink-muted">
-              시중가 총 <span className="line-through">{formatWon(marketTotal)}</span>
-            </p>
-            <p className="mt-1 text-2xl font-black tracking-tight tabular-nums text-ink">총 {formatWon(total)}</p>
-            <p className="mt-3 rounded-full bg-brand-tint px-4 py-2 text-center text-sm font-bold tabular-nums text-brand-tint-ink">
-              시중가보다 총 {formatWon(marketTotal - total)} 아낄 수 있어요
-            </p>
           </div>
 
-          <TrackedLink
-            {...bookingLinkProps}
-            eventParams={{ type: "booking", placement: "product_page", product_id: product.id, people }}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <Stepper
+              label="성인"
+              value={adults}
+              valueText={`${adults}명`}
+              min={TRIP_LIMITS.minPeople}
+              max={TRIP_LIMITS.maxPeople}
+              onChange={setAdults}
+              decreaseLabel="성인 줄이기"
+              increaseLabel="성인 늘리기"
+            />
+            <Stepper
+              label="아동 (만 2~11세)"
+              value={children}
+              valueText={`${children}명`}
+              min={0}
+              max={MAX_CHILDREN}
+              onChange={setChildren}
+              decreaseLabel="아동 줄이기"
+              increaseLabel="아동 늘리기"
+            />
+          </div>
+
+          <TripPriceSummary product={product} departure={departure} adults={adults} kids={children} />
+
+          <Link
+            href={href}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-brand px-6 py-4 text-lg font-bold text-white transition hover:bg-brand-hover"
           >
-            {people}인 예약 문의하기
+            {departure ? "예약 신청하기" : "달력에서 출발일 고르기"}
             <ArrowRight className="size-5 shrink-0" aria-hidden />
-          </TrackedLink>
+          </Link>
 
           <p className="text-xs leading-relaxed text-ink-sub">
-            예약금은 일정 확정 후 안내드리며, 이 사이트에서는 결제가 진행되지 않아요. {CANCELLATION_NOTICE}
+            예약금은 일정·좌석 확정 후 안내드리며, 이 사이트에서는 결제가 진행되지 않아요. {CANCELLATION_NOTICE}
           </p>
           {PRODUCTS_ARE_SAMPLE && (
-            <p className="text-xs text-ink-sub">※ 샘플 상품입니다. 가격·포함 사항은 예시예요.</p>
+            <p className="text-xs text-ink-sub">※ 샘플 상품입니다. 출발일·가격·포함 사항은 예시예요.</p>
           )}
         </div>
       </div>
 
       <MobileStickyBar
         visible={stickyVisible}
-        caption={`성인 ${people}명 총액`}
-        amount={formatWon(total)}
+        caption={departure ? `${formatDepartureDate(departure.date)} · ${adults + children}명` : "성인 1인"}
+        amount={total !== null ? formatWon(total) : `${formatWon(range.min)}~`}
         action={
-          <TrackedLink
-            {...bookingLinkProps}
-            eventParams={{ type: "booking", placement: "product_sticky_bar", product_id: product.id, people }}
-            className={STICKY_ACTION_CLASS}
-          >
-            예약 문의
+          <Link href={href} className={STICKY_ACTION_CLASS}>
+            {departure ? "예약 신청" : "출발일 고르기"}
             <ArrowRight className="size-4" aria-hidden />
-          </TrackedLink>
+          </Link>
         }
       />
     </>

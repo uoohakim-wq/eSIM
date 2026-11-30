@@ -12,15 +12,31 @@ export const INCLUDE_OPTIONS: { key: IncludeOptionKey; label: string }[] = [
 
 // ── 인하우스 상품 (2단계) ───────────────────────────────────────────────
 // 1단계 핵심은 eSIM·렌터카 가격 비교. 트래픽이 안정된 뒤 true로 켜면
-// 상품 섹션·빠른 보기·포함 조건 필터·맞춤 견적 버튼이 함께 노출됨.
-// 상세 페이지는 정적 내보내기 제약(페이지 0개 경로 불가)으로 비공개 폴더에 보관 중 →
-// 켤 때 src/app/_products 폴더 이름을 src/app/products 로 바꿀 것
+// 메인 상품 섹션·빠른 보기·포함 조건 필터·맞춤 견적 버튼·메뉴가 함께 노출됨.
+// false인 동안 /products 이하 페이지는 "미리보기"로만 존재 (메뉴·사이트맵 미노출, 검색 noindex)
 export const INHOUSE_ENABLED = false;
+
+// ── 출발일·요금 규칙 (샘플) ───────────────────────────────────────────
+// 1인 요금 = 기본가(비수기·평일 출발·2인 1실) + 해당하는 추가 요금
+// 정적 데이터라 잔여석은 관리하지 않음 → 좌석·객실은 예약 문의 시 확정
+export const DEPARTURE_WINDOW = { from: "2026-12-01", to: "2027-02-28" }; // 월 1회 갱신 시 함께 이동
+
+export const PEAK_PERIODS = [{ from: "2026-12-19", to: "2027-01-03", label: "연말연시 성수기" }];
+
+export const WEEKEND_DEPARTURE_DAYS = [5, 6]; // 금·토 출발 (0=일요일)
+
+export interface PricingRule {
+  weekendSurcharge: number; // 금·토 출발 1인 추가 요금
+  peakSurcharge: number; // 성수기 출발 1인 추가 요금
+}
 
 // 샘플 데이터: 실제 판매 상품으로 교체 전까지
 //  · 화면에 '샘플' 배지·안내 문구 노출
 //  · 상세 페이지는 검색 노출 제외(noindex) + 사이트맵 제외
 export const PRODUCTS_ARE_SAMPLE = true;
+
+// 상품 페이지를 검색·사이트맵에 노출해도 되는지 (공개 + 실제 상품일 때만)
+export const PRODUCT_PAGES_INDEXABLE = INHOUSE_ENABLED && !PRODUCTS_ARE_SAMPLE;
 
 // 취소·환불 안내 — 상품별 규정이 확정되면 상품 데이터로 옮길 것
 export const CANCELLATION_NOTICE = "취소·환불 규정은 예약 확정 전 상품별로 안내하며, 국외여행 표준약관을 따릅니다.";
@@ -49,10 +65,11 @@ export interface InhouseProduct {
   itinerary: ItineraryDay[];
   included: string[]; // 상세 포함 사항
   excluded: string[]; // 상세 불포함 사항
-  marketPricePerPerson: number; // 타사·개별 예약 평균가 (성인 1인)
-  pricePerPerson: number; // 인하우스 최저가 (성인 1인)
-  childPricePerPerson: number | null; // 아동(만 2~11세) 1인, null = 문의
+  marketPricePerPerson: number; // 타사·개별 예약 평균가 (성인 1인, 기본가와 같은 조건)
+  pricePerPerson: number; // 인하우스 기본가 = 최저가 (성인 1인)
+  childPricePerPerson: number | null; // 아동(만 2~11세) 기본가 1인, null = 문의
   depositPerPerson: number; // 예약 확정 시 1인 예약금 (안내용, 사이트에서 결제하지 않음)
+  pricing: PricingRule;
 }
 
 const AIR_DEPARTURE = "매일 출발 · 항공 좌석 확인 후 확정";
@@ -108,6 +125,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 640000,
     childPricePerPerson: 560000,
     depositPerPerson: 100000,
+    pricing: { weekendSurcharge: 40000, peakSurcharge: 90000 },
   },
   {
     id: "tokyo-4n5d-hotel",
@@ -165,6 +183,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 450000,
     childPricePerPerson: null,
     depositPerPerson: 50000,
+    pricing: { weekendSurcharge: 30000, peakSurcharge: 60000 },
   },
   {
     id: "osaka-3n4d-air-hotel-pickup",
@@ -220,6 +239,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 590000,
     childPricePerPerson: 520000,
     depositPerPerson: 100000,
+    pricing: { weekendSurcharge: 40000, peakSurcharge: 80000 },
   },
   {
     id: "fukuoka-2n3d-air-hotel",
@@ -263,6 +283,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 410000,
     childPricePerPerson: 360000,
     depositPerPerson: 100000,
+    pricing: { weekendSurcharge: 30000, peakSurcharge: 70000 },
   },
   {
     id: "fukuoka-3n4d-yufuin",
@@ -319,6 +340,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 790000,
     childPricePerPerson: 690000,
     depositPerPerson: 150000,
+    pricing: { weekendSurcharge: 50000, peakSurcharge: 100000 },
   },
   {
     id: "okinawa-3n4d-air-hotel-car",
@@ -374,6 +396,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 720000,
     childPricePerPerson: 610000,
     depositPerPerson: 100000,
+    pricing: { weekendSurcharge: 40000, peakSurcharge: 90000 },
   },
   {
     id: "sapporo-3n4d-winter",
@@ -428,6 +451,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 760000,
     childPricePerPerson: 650000,
     depositPerPerson: 100000,
+    pricing: { weekendSurcharge: 40000, peakSurcharge: 120000 },
   },
   {
     id: "osaka-2n3d-hotel",
@@ -471,6 +495,7 @@ export const INHOUSE_PRODUCTS: InhouseProduct[] = [
     pricePerPerson: 230000,
     childPricePerPerson: null,
     depositPerPerson: 50000,
+    pricing: { weekendSurcharge: 20000, peakSurcharge: 40000 },
   },
 ];
 
