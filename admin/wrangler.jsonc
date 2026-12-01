@@ -1,0 +1,38 @@
+// 새로트래블 어드민 Worker (공개 사이트 Worker "esim"과 별개)
+// 배포: npm run admin:deploy  (화면 빌드 → wrangler deploy)
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "esim-admin",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  // Access를 거치지 않는 접근 주소(*.workers.dev, 버전 미리보기 주소)를 막음 → 사용자 지정 도메인으로만 접근
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "admin.serotravel.co.kr", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // 화면 파일 요청도 Worker(로그인 검증)를 먼저 거침
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "serotravel-admin",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "serotravel-media" }],
+  "vars": {
+    // Zero Trust 팀 도메인과 Access 애플리케이션 AUD 태그 (설정 후 입력)
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": "",
+    "ADMIN_EMAILS": "",
+    "GITHUB_REPO": "uoohakim-wq/eSIM",
+    "GITHUB_BRANCH": "main",
+    "MEDIA_BASE_URL": ""
+  }
+  // GITHUB_TOKEN은 비밀값: npx wrangler secret put GITHUB_TOKEN --config admin/wrangler.jsonc
+}

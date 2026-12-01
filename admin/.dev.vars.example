@@ -1,0 +1,3 @@
+# 로컬 개발용 (admin/.dev.vars로 복사). 이 파일의 값은 localhost에서만 쓰임 — 커밋 금지
+DEV_AUTH_EMAIL=dev@localhost
+MEDIA_BASE_URL=http://localhost:8811/__media

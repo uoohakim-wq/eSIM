@@ -1,37 +1,31 @@
+import contentSettings from "@/data/content/settings.json";
 import { CITIES, LAST_UPDATED, isServerProduction, type RegionKey } from "@/data/japanData";
 import { PRODUCT_REGIONS, type ProductRegion } from "@/data/products";
 
 // ── 사업자 정보: 인하우스 상품 판매 전 반드시 실제 값으로 교체 ───────────────
 // 여행상품 직접 판매 시 전자상거래법상 표시 항목:
 // 상호·대표자·주소·전화·이메일·사업자등록번호·통신판매업 신고번호·호스팅 제공자 (+ 관광사업(여행업) 등록번호)
-export const BUSINESS_INFO = {
-  companyName: "(입력 필요)",
-  ceo: "(입력 필요)",
-  address: "서울시 중구 세종대로 20길 15 건설회관",
-  phone: "02-722-7167",
-  email: "(입력 필요)",
-  csHours: "운영시간 (입력 필요)",
-  bizNumber: "(입력 필요)",
-  mailOrderNumber: "(입력 필요)",
-  tourismNumber: "(입력 필요)",
-  hostingProvider: "Cloudflare",
-};
+export const BUSINESS_INFO: {
+  companyName: string;
+  ceo: string;
+  address: string;
+  phone: string;
+  email: string;
+  csHours: string;
+  bizNumber: string;
+  mailOrderNumber: string;
+  tourismNumber: string;
+  hostingProvider: string;
+} = contentSettings.business;
 
 // 아직 실제 값을 넣지 않은 항목인지 (화면에는 채워진 항목만 노출)
 export const isFilled = (value: string) => value !== "" && !value.includes("입력 필요");
 
-// 문의 채널 (헤더·푸터·회사 소개의 '문의하기'가 연결되는 곳)
-export const CONTACT_CHANNELS = [
-  { key: "kakao", label: "카카오톡 오픈채팅", href: "https://open.kakao.com/o/sXpN0Acg" },
-  { key: "naver_talk", label: "네이버 톡톡", href: "https://talk.naver.com/w5ytyh" },
-] as const;
+// 문의 채널 (헤더·푸터·회사 소개의 '문의하기'가 연결되는 곳) — 어드민 사이트 설정에서 관리
+export const CONTACT_CHANNELS: { key: string; label: string; href: string }[] = contentSettings.contactChannels;
 
 // 공식 SNS·채널 — 주소를 넣은 항목만 푸터에 노출 (빈 문자열이면 숨김)
-export const SOCIAL_LINKS: { label: string; href: string }[] = [
-  { label: "네이버 블로그", href: "https://blog.naver.com/serotravel" },
-  { label: "인스타그램", href: "" },
-  { label: "유튜브", href: "" },
-];
+export const SOCIAL_LINKS: { label: string; href: string }[] = contentSettings.socialLinks;
 
 // ── 인하우스 전환 링크 (예: 카카오톡 채널·구글폼·네이버 카페) ─────────────────
 export const INHOUSE_LINKS = {

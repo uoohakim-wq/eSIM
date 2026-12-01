@@ -42,3 +42,7 @@ next-env.d.ts
 
 # cloudflare wrangler local state
 .wrangler/
+
+# 어드민
+admin/dist/
+admin/.dev.vars

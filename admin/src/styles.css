@@ -1,0 +1,4 @@
+/* 공개 사이트 디자인 토큰을 그대로 사용 (미리보기가 실제 사이트와 같게 보이도록) */
+@import "../../src/app/globals.css";
+@source "../../src";
+@source "./";

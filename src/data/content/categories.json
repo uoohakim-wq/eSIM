@@ -1,0 +1,32 @@
+[
+  {
+    "id": "japan",
+    "name": "일본",
+    "visible": true,
+    "sortOrder": 0
+  },
+  {
+    "id": "southeast-asia",
+    "name": "동남아",
+    "visible": true,
+    "sortOrder": 1
+  },
+  {
+    "id": "europe",
+    "name": "유럽",
+    "visible": true,
+    "sortOrder": 2
+  },
+  {
+    "id": "americas",
+    "name": "미주·하와이",
+    "visible": true,
+    "sortOrder": 3
+  },
+  {
+    "id": "domestic",
+    "name": "국내",
+    "visible": true,
+    "sortOrder": 4
+  }
+]

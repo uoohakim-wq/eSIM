@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "admin:dev": "vite --config admin/vite.config.ts",
+    "admin:api": "npx wrangler dev --config admin/wrangler.jsonc --local --ip 127.0.0.1 --port 8811 --local-upstream 127.0.0.1:8811 --upstream-protocol http",
+    "admin:build": "vite build --config admin/vite.config.ts",
+    "admin:check": "tsc -p admin/tsconfig.json",
+    "admin:deploy": "npm run admin:build && npx wrangler deploy --config admin/wrangler.jsonc"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",
@@ -15,13 +20,20 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
     "@tailwindcss/turbopack": "4.3.3",
+    "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^5.2.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^7.3.8",
+    "zod": "^3.25.76"
   }
 }

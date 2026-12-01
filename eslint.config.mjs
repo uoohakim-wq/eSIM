@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // wrangler dev 로컬 임시 파일
     ".wrangler/**",
+    // 어드민은 별도 설정(admin/tsconfig.json)으로 검사
+    "admin/**",
   ]),
 ]);
 
