@@ -20,7 +20,7 @@ export type NavPageKey = (typeof NAV_PAGES)[number]["key"];
 export const visibleNavPages = () => NAV_PAGES.filter((p) => p.key !== "products" || INHOUSE_ENABLED);
 
 interface Props {
-  current: NavPageKey;
+  current?: NavPageKey; // 상단 메뉴에 없는 페이지(개인정보처리방침 등)는 생략
 }
 
 export default function SiteHeader({ current }: Props) {

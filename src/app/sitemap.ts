@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   routes.push({ url: `${SITE_URL}/about`, lastModified, changeFrequency: "monthly", priority: 0.5 });
+  routes.push({ url: `${SITE_URL}/privacy`, lastModified, changeFrequency: "yearly", priority: 0.3 });
 
   for (const city of CITIES) {
     for (const days of DAYS_OPTIONS) {

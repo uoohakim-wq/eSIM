@@ -26,7 +26,8 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const ADSENSE_ID = process.env.NEXT_PUBLIC_ADSENSE_ID; // 예: ca-pub-1234567890123456
+  // 애드센스 게시자 ID는 페이지 소스에 공개되는 값이라 기본값으로 둠 (환경변수로 덮어쓰기 가능)
+  const ADSENSE_ID = process.env.NEXT_PUBLIC_ADSENSE_ID || "ca-pub-3025747717864404";
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID;           // 예: G-XXXXXXXXXX
 
   return (
