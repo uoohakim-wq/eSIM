@@ -33,10 +33,16 @@ export const STATUS_LABELS: Record<(typeof PRODUCT_STATUSES)[number], string> = 
   hidden: "숨김",
 };
 
+export const scheduleItemSchema = z.object({
+  time: z.string().trim().max(20),
+  text: text(200),
+});
+
 export const itineraryDaySchema = z.object({
   day: z.number().int().min(1),
   title: text(80),
   description: z.string().max(1000),
+  schedule: z.array(scheduleItemSchema).max(30).optional(),
   meals: z.string().max(80),
   stay: z.string().max(80),
 });
@@ -116,6 +122,7 @@ export const communitySchema = z.object({ boards: z.array(boardSchema).max(50) }
 
 export type Product = z.infer<typeof productSchema>;
 export type ItineraryDay = z.infer<typeof itineraryDaySchema>;
+export type ScheduleItem = z.infer<typeof scheduleItemSchema>;
 export type Category = z.infer<typeof categorySchema>;
 export type Board = z.infer<typeof boardSchema>;
 export type Settings = z.infer<typeof settingsSchema>;

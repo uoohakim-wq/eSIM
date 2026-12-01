@@ -44,10 +44,17 @@ export const PRODUCT_PAGES_INDEXABLE = INHOUSE_ENABLED && !PRODUCTS_ARE_SAMPLE;
 // 취소·환불 안내 — 상품별 규정이 확정되면 상품 데이터로 옮길 것
 export const CANCELLATION_NOTICE: string = contentSettings.cancellationNotice;
 
+// 하루 안의 세부 일정 한 줄 (시간은 비워도 됨, 예: "09:00")
+export interface ScheduleItem {
+  time: string;
+  text: string;
+}
+
 export interface ItineraryDay {
   day: number;
   title: string;
-  description: string;
+  description: string; // 하루 요약 (선택)
+  schedule?: ScheduleItem[]; // 시간대별 세부 일정 (어드민에서 입력)
   meals: string;
   stay: string; // 숙박 (귀국일은 "-")
 }

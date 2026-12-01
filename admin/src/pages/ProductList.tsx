@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Copy, Pencil, Plus } from "lucide-react";
-import { STATUS_LABELS, emptyProduct, type Product } from "../../shared/schema";
+import { PRODUCT_STATUSES, STATUS_LABELS, emptyProduct, type Product } from "../../shared/schema";
 import { useStore } from "../store";
 import { go } from "../router";
 import { Button, ConfirmButton, ErrorBox, OrderButtons, PageHeader, SavedNote, move, useSaver } from "../ui";
@@ -105,7 +105,20 @@ export default function ProductList() {
                   </td>
                   <td className="px-3 py-2 text-ink-sub">{catName(p.region)}</td>
                   <td className="px-3 py-2">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${STATUS_STYLE[p.status]}`}>{STATUS_LABELS[p.status]}</span>
+                    {/* 목록에서 바로 상태 변경 (공개·숨김·작성 중) → 즉시 저장, 사이트 반영은 게시 후 */}
+                    <select
+                      aria-label={`${p.title} 상태`}
+                      value={p.status}
+                      disabled={saving}
+                      onChange={(e) => void persist(ordered.map((x) => (x.id === p.id ? { ...x, status: e.target.value as Product["status"] } : x)))}
+                      className={`cursor-pointer rounded-full border-0 py-1 pl-2.5 pr-7 text-xs font-bold focus:ring-2 focus:ring-brand disabled:opacity-50 ${STATUS_STYLE[p.status]}`}
+                    >
+                      {PRODUCT_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {STATUS_LABELS[s]}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">{p.pricePerPerson.toLocaleString("ko-KR")}원</td>
                   <td className="px-3 py-2">

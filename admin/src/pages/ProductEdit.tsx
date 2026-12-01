@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Eye, EyeOff, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { CITIES } from "@/data/japanData";
-import { PRODUCT_STATUSES, STATUS_LABELS, productSchema, type ItineraryDay, type Product } from "../../shared/schema";
+import { PRODUCT_STATUSES, STATUS_LABELS, productSchema, type ItineraryDay, type Product, type ScheduleItem } from "../../shared/schema";
 import { api } from "../api";
 import { useStore } from "../store";
 import { go } from "../router";
@@ -111,6 +111,56 @@ function ImageListEditor({ images, onChange, uploadReady }: { images: string[]; 
   );
 }
 
+// 다음 세부 일정 시간 기본값: 마지막 시간 + 1시간 (입력 편의)
+function nextTime(last: string | undefined): string {
+  if (!last || !/^\d{2}:\d{2}$/.test(last)) return "";
+  return `${String(Math.min(23, Number(last.slice(0, 2)) + 1)).padStart(2, "0")}:${last.slice(3)}`;
+}
+
+// 하루 안의 시간대별 세부 일정 (시간 + 할 일, 여러 줄)
+function ScheduleEditor({ day, items, onChange }: { day: number; items: ScheduleItem[]; onChange: (v: ScheduleItem[]) => void }) {
+  const update = (i: number, patch: Partial<ScheduleItem>) => onChange(items.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="text-sm font-semibold text-ink">세부 일정</legend>
+      <p className="text-xs text-ink-sub">시간대별 할 일을 순서대로 적어요. 시간은 비워도 돼요.</p>
+      <ol className="mt-2 space-y-2">
+        {items.map((s, i) => (
+          <li key={i} className="flex items-center gap-1">
+            <input
+              type="time"
+              aria-label={`${day}일차 세부 일정 ${i + 1} 시간`}
+              className={`${INPUT_CLASS.replace("w-full ", "")} w-32 shrink-0`}
+              value={s.time}
+              onChange={(e) => update(i, { time: e.target.value })}
+            />
+            <input
+              aria-label={`${day}일차 세부 일정 ${i + 1} 내용`}
+              className={`${INPUT_CLASS} min-w-0 flex-1`}
+              placeholder="예: 인천공항 출발, 오사카성 관람"
+              value={s.text}
+              onChange={(e) => update(i, { text: e.target.value })}
+            />
+            <OrderButtons index={i} length={items.length} label={`${day}일차 세부 일정 ${i + 1}`} onMove={(d) => onChange(move(items, i, d))} />
+            <button
+              type="button"
+              aria-label={`${day}일차 세부 일정 ${i + 1} 삭제`}
+              onClick={() => onChange(items.filter((_, j) => j !== i))}
+              className="shrink-0 rounded-lg p-1.5 text-ink-sub hover:bg-red-50 hover:text-red-700"
+            >
+              <X className="size-4" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ol>
+      <Button variant="ghost" className="mt-2" onClick={() => onChange([...items, { time: nextTime(items.at(-1)?.time), text: "" }])}>
+        <Plus className="size-4" aria-hidden />
+        세부 일정 추가
+      </Button>
+    </fieldset>
+  );
+}
+
 function ItineraryEditor({ days, onChange }: { days: ItineraryDay[]; onChange: (v: ItineraryDay[]) => void }) {
   const renumber = (list: ItineraryDay[]) => list.map((d, i) => ({ ...d, day: i + 1 }));
   const update = (i: number, patch: Partial<ItineraryDay>) => onChange(days.map((d, j) => (j === i ? { ...d, ...patch } : d)));
@@ -138,8 +188,9 @@ function ItineraryEditor({ days, onChange }: { days: ItineraryDay[]; onChange: (
               <TextInput label="제목" value={d.title} onChange={(v) => update(i, { title: v })} />
               <TextInput label="숙박" value={d.stay} onChange={(v) => update(i, { stay: v })} hint="귀국일은 -" />
               <div className="sm:col-span-2">
-                <TextArea label="설명" rows={2} value={d.description} onChange={(v) => update(i, { description: v })} />
+                <TextArea label="하루 요약 (선택)" rows={2} value={d.description} onChange={(v) => update(i, { description: v })} />
               </div>
+              <ScheduleEditor day={d.day} items={d.schedule ?? []} onChange={(v) => update(i, { schedule: v })} />
               <TextInput label="식사" value={d.meals} onChange={(v) => update(i, { meals: v })} />
             </div>
           </li>
@@ -148,7 +199,7 @@ function ItineraryEditor({ days, onChange }: { days: ItineraryDay[]; onChange: (
       <Button
         variant="ghost"
         className="mt-2"
-        onClick={() => onChange([...days, { day: days.length + 1, title: "", description: "", meals: "", stay: "" }])}
+        onClick={() => onChange([...days, { day: days.length + 1, title: "", description: "", schedule: [], meals: "", stay: "" }])}
       >
         <Plus className="size-4" aria-hidden />
         일차 추가

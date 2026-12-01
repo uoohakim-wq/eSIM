@@ -23,13 +23,10 @@ export async function ensureSeeded(env: Env): Promise<void> {
     ...CONTENT_KINDS.map((kind) =>
       env.DB.prepare("INSERT OR IGNORE INTO content (kind, data, updated_at) VALUES (?, ?, ?)").bind(kind, JSON.stringify(seed[kind]), at),
     ),
-    env.DB.prepare("INSERT INTO publishes (created_at, email, commit_sha, summary, snapshot) VALUES (?, ?, ?, ?, ?)").bind(
-      at,
-      "system",
-      null,
-      "초기 데이터 (기존 사이트 내용)",
-      JSON.stringify(seed),
-    ),
+    // 첫 접속 때 요청이 동시에 와도 기준 이력은 1건만
+    env.DB.prepare(
+      "INSERT INTO publishes (created_at, email, commit_sha, summary, snapshot) SELECT ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM publishes)",
+    ).bind(at, "system", null, "초기 데이터 (기존 사이트 내용)", JSON.stringify(seed)),
   ]);
 }
 

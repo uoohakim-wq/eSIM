@@ -17,7 +17,17 @@ export default function ItineraryTimeline({ days }: { days: ItineraryDay[] }) {
             <span className="sr-only">{d.day}일차: </span>
             {d.title}
           </h3>
-          <p className="mt-1 break-keep text-sm leading-relaxed text-ink-sub">{d.description}</p>
+          {d.description && <p className="mt-1 break-keep text-sm leading-relaxed text-ink-sub">{d.description}</p>}
+          {d.schedule && d.schedule.length > 0 && (
+            <ol className="mt-3 space-y-2 rounded-2xl bg-surface-alt px-4 py-3" aria-label={`${d.day}일차 세부 일정`}>
+              {d.schedule.map((s, i) => (
+                <li key={i} className="flex gap-3 text-sm">
+                  <span className="w-12 shrink-0 pt-px font-bold tabular-nums text-brand-deep">{s.time || "·"}</span>
+                  <span className="min-w-0 break-keep leading-relaxed text-ink">{s.text}</span>
+                </li>
+              ))}
+            </ol>
+          )}
           <dl className="mt-3 flex flex-wrap gap-2 text-xs">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5">
               <dt className="inline-flex items-center gap-1 font-bold text-ink">
