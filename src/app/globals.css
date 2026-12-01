@@ -109,6 +109,11 @@
     }
   }
 
+  /* 애드센스: 채워지지 않은 광고 자리는 '광고' 라벨까지 통째로 숨김 */
+  .ad-slot:has(ins[data-ad-status="unfilled"]) {
+    display: none;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: 2px;

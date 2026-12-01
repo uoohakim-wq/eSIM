@@ -21,6 +21,8 @@ import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
 import SectionDock, { type DockSection } from "@/components/site/SectionDock";
+import AdSlot from "@/components/ads/AdSlot";
+import { AD_SLOTS } from "@/lib/adsense";
 
 const NO_OPTIONS: IncludeOptions = { flight: false, hotel4: false, pickup: false };
 
@@ -153,6 +155,8 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
         </div>
       </section>
 
+      <AdSlot slot={AD_SLOTS.afterConditions} className="bg-white" />
+
       {/* 계산기에서 고른 통신 수단에 맞춰 eSIM 또는 포켓 와이파이 비교 (데이터 조건 공유) */}
       {telecomType === "esim" ? (
         <EsimComparison
@@ -175,6 +179,8 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           onTelecomTypeChange={setTelecomType}
         />
       )}
+
+      <AdSlot slot={AD_SLOTS.afterTelecom} className="bg-white" />
 
       <RentalComparison city={city} days={days} people={people} transport={quote.transport} />
 

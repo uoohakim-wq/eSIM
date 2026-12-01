@@ -34,8 +34,10 @@ export const RENTAL_AFFILIATE = {
   // Skyscanner(Impact) mediaPartnerId. 비어 있으면 Skyscanner 연결 숨김.
   // 입력 전 Impact 계약에 렌터카(Car Hire) 수수료가 포함되는지 확인 필요.
   skyscannerMediaPartnerId: "",
-  // DiscoverCars 대시보드 Landing Page Generator로 만든 링크 (키: "도시:IATA", 예: "okinawa:OKA")
-  // 공개 문서에 날짜·제휴 파라미터 형식이 없어 생성기 링크를 그대로 붙여 넣음
+  // DiscoverCars 제휴 ID (대시보드 제휴 링크 https://www.discovercars.com/?a_aid=… 의 값)
+  // 지점 페이지 주소 뒤에 a_aid를 붙여 한국어·원화·공항 페이지로 바로 연결
+  discoverCarsAid: "uoohakim",
+  // 특정 지점만 대시보드 Landing Page Generator 링크로 덮어쓸 때 (키: "도시:IATA", 예: "okinawa:OKA")
   discoverCars: {} as Partial<Record<string, string>>,
   // Trip.com Link Builder로 변환한 링크 (키 형식 동일)
   tripCom: {} as Partial<Record<string, string>>,
@@ -82,7 +84,11 @@ function skyscannerUrl(iata: string, pickupDate: string, tripDays: number, media
 
 // DiscoverCars 한국어 페이지(/ko) + 원화 표시. ?currency= 파라미터로 통화 지정 가능 확인(2026-11-30)
 // 한국 IP는 원래 KRW 자동 선택이지만 해외·VPN 접속도 원화로 보이도록 명시
-const discoverCarsUrl = (path: string) => `https://www.discovercars.com/ko${path}?currency=KRW`;
+const discoverCarsUrl = (path: string) => {
+  const params = new URLSearchParams({ currency: "KRW" });
+  if (RENTAL_AFFILIATE.discoverCarsAid) params.set("a_aid", RENTAL_AFFILIATE.discoverCarsAid);
+  return `https://www.discovercars.com/ko${path}?${params.toString()}`;
+};
 
 export const skyscannerEnabled = () => RENTAL_AFFILIATE.skyscannerMediaPartnerId !== "";
 
@@ -107,7 +113,7 @@ export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupD
     name: "DiscoverCars",
     note: "닛폰렌터카 등 현지 업체 가격 비교",
     href: discoverCarsAffiliate ?? discoverCarsUrl(airport.discoverCarsPath),
-    isAffiliate: Boolean(discoverCarsAffiliate),
+    isAffiliate: Boolean(discoverCarsAffiliate || RENTAL_AFFILIATE.discoverCarsAid),
     datePrefilled: false,
   });
 
