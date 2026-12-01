@@ -715,5 +715,50 @@
     },
     "status": "published",
     "sortOrder": 6
+  },
+  {
+    "id": "new-product",
+    "region": "japan",
+    "citySlug": null,
+    "cityLabel": "일본 도쿄",
+    "title": "테스트",
+    "summary": "테스트",
+    "description": "상품 소개 테스트",
+    "images": [
+      "https://media.serotravel.co.kr/products/2026/12/f190cf89-dc67-4aaa-b9c6-b5f11a4a1a95.png"
+    ],
+    "nights": 3,
+    "days": 4,
+    "departure": "출발일 문의 시 확정",
+    "tags": [],
+    "includes": {
+      "flight": false,
+      "hotel4": false,
+      "pickup": false
+    },
+    "highlights": [
+      "976786"
+    ],
+    "itinerary": [
+      {
+        "day": 1,
+        "title": "123",
+        "description": "214",
+        "meals": "14",
+        "stay": "124"
+      }
+    ],
+    "included": [],
+    "excluded": [],
+    "marketPricePerPerson": 999923,
+    "pricePerPerson": 999999,
+    "childPricePerPerson": 9999,
+    "depositPerPerson": 9999999,
+    "pricing": {
+      "weekendSurcharge": 999999,
+      "peakSurcharge": 9999999
+    },
+    "status": "draft",
+    "sortOrder": 7
   }
 ]
