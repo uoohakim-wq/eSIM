@@ -1,28 +1,26 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { ArrowDown, CalendarDays, ChevronDown, Smartphone, TrainFront } from "lucide-react";
+import { CalendarDays, ChevronDown, Search, Smartphone, TrainFront } from "lucide-react";
 import { CITIES, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
-import type { TripQuote } from "@/lib/calc";
+import type { SearchPhase } from "@/components/compare/SearchGate";
 import { formatNightsDays } from "@/lib/format";
 import { addDaysIso, diffDaysIso, formatDepartureDate } from "@/lib/departures";
 import Stepper from "@/components/ui/Stepper";
-import RollingNumber from "@/components/ui/RollingNumber";
 
 interface Props {
   city: CityData;
   days: number;
   people: number;
-  quote: TripQuote;
+  phase: Record<"esim" | "rental", SearchPhase>; // 아래 영역 조회 상태 (버튼 문구용)
   startDate: string | null; // 가는 날 YYYY-MM-DD (오늘 날짜를 알기 전 서버 렌더에서는 null)
   minDate: string | null; // 오늘
   onCityChange: (slug: string) => void;
   onStartDateChange: (iso: string) => void;
   onDaysChange: (days: number) => void;
   onPeopleChange: (people: number) => void;
-  onGoTelecom: () => void;
-  onGoTransport: () => void;
+  onSearch: (section: "esim" | "rental") => void;
 }
 
 // 날짜 칸: 화면에는 "12월 24일 (목)"처럼 보여주고, 투명한 기본 날짜 입력을 위에 겹쳐 휴대폰·PC 기본 달력을 그대로 씀
@@ -74,22 +72,33 @@ function DateField({
   );
 }
 
-// 아래 영역으로 이동하는 버튼: 영역 이름 + 대표 가격 한 줄
-function JumpButton({ icon, label, sub, onClick }: { icon: ReactNode; label: string; sub: ReactNode; onClick: () => void }) {
+const SEARCH_LABEL: Record<SearchPhase, string> = { idle: "조회하기", loading: "조회 중…", ready: "결과 보기" };
+
+// 아래 영역 조회 버튼: 영역 이름 + 설명, 오른쪽에 '조회하기'
+function SearchButton({ icon, label, sub, phase, onClick }: { icon: ReactNode; label: string; sub: string; phase: SearchPhase; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left transition hover:border-brand hover:bg-brand-tint"
+      aria-label={`${label} ${SEARCH_LABEL[phase]}`}
+      className="group flex items-center gap-3 rounded-2xl border border-line bg-white p-4 text-left transition hover:border-brand hover:bg-brand-tint"
     >
       <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-tint text-brand-deep">
         {icon}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block font-bold text-ink">{label}</span>
+        <span className="block break-keep font-bold text-ink">{label}</span>
         <span className="block break-keep text-sm text-ink-sub">{sub}</span>
       </span>
-      <ArrowDown className="size-5 shrink-0 text-ink-sub" aria-hidden />
+      <span
+        aria-hidden
+        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3.5 py-2 text-sm font-bold ${
+          phase === "ready" ? "border border-brand text-brand-deep" : "bg-brand text-white group-hover:bg-brand-hover"
+        }`}
+      >
+        {phase === "idle" && <Search className="size-4" />}
+        {SEARCH_LABEL[phase]}
+      </span>
     </button>
   );
 }
@@ -99,20 +108,18 @@ export default function CalculatorCard({
   city,
   days,
   people,
-  quote,
+  phase,
   startDate,
   minDate,
   onCityChange,
   onStartDateChange,
   onDaysChange,
   onPeopleChange,
-  onGoTelecom,
-  onGoTransport,
+  onSearch,
 }: Props) {
   const destinationId = useId();
   const startId = useId();
   const endId = useId();
-  const { telecom, transport } = quote;
   const endDate = startDate ? addDaysIso(startDate, days - 1) : null;
 
   // 오는 날을 고르면 일정(일수)이 바뀜. 비교 가능한 범위(2~14일)로 맞춤
@@ -190,25 +197,19 @@ export default function CalculatorCard({
       </div>
 
       <div className="mt-6 grid gap-3">
-        <JumpButton
+        <SearchButton
           icon={<Smartphone className="size-5" />}
-          label="eSIM·와이파이 가격"
-          sub={
-            <>
-              1인 최저 <RollingNumber value={telecom.primary.perPerson} className="font-bold text-ink" />부터
-            </>
-          }
-          onClick={onGoTelecom}
+          label="eSIM·와이파이"
+          sub="판매처별 1인 최저가"
+          phase={phase.esim}
+          onClick={() => onSearch("esim")}
         />
-        <JumpButton
+        <SearchButton
           icon={<TrainFront className="size-5" />}
-          label="대중교통·렌터카 가격"
-          sub={
-            <>
-              대중교통 1인 <RollingNumber value={transport.transitPerPerson} className="font-bold text-ink" />
-            </>
-          }
-          onClick={onGoTransport}
+          label="대중교통·렌터카"
+          sub="1인 이동비·렌터카 검색"
+          phase={phase.rental}
+          onClick={() => onSearch("rental")}
         />
       </div>
     </div>

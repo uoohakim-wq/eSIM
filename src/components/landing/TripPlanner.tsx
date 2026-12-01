@@ -23,8 +23,7 @@ import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
 import SectionDock, { type DockSection } from "@/components/site/SectionDock";
-import AdSlot from "@/components/ads/AdSlot";
-import { AD_SLOTS } from "@/lib/adsense";
+import type { SearchPhase } from "@/components/compare/SearchGate";
 
 const NO_OPTIONS: IncludeOptions = { flight: false, hotel4: false, pickup: false };
 
@@ -35,6 +34,9 @@ interface Props {
   children?: ReactNode; // 비교 섹션 뒤에 들어갈 섹션 (메인: 가격 기준, 상세: 도시 팁)
   hasTipsSection?: boolean; // 페이지에 #tips(여행 팁·질문) 섹션이 있으면 플로팅 버튼에 포함
 }
+
+type CompareSection = "esim" | "rental";
+const SEARCH_DELAY_MS = 2200; // 조회 중 표시 시간
 
 // 스크롤 이동 후 섹션 제목으로 포커스 이동 (키보드·스크린리더 사용자가 위치를 잃지 않도록)
 function scrollToSection(id: string) {
@@ -106,9 +108,33 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   // 상품 지역 탭 (계산기 도시는 모두 일본이라 도시 연동 없음)
   const changeRegion = (filter: RegionFilter) => setRegionFilter(filter);
 
-  const goToCompare = (section: "esim" | "rental", placement: string) => {
-    trackEvent("compare_cta", { section, placement, city: city.slug, days, people });
+  // ── 조회하기: 처음 한 번은 2초 남짓 비교 중 표시(그 아래 광고 자리) 뒤 결과를 펼침. 이후 조건 변경은 바로 반영 ──
+  const [phase, setPhase] = useState<Record<CompareSection, SearchPhase>>({ esim: "idle", rental: "idle" });
+  const timers = useRef<number[]>([]);
+  useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  // 주소로 바로 들어오거나(#esim·#rental·?data=) 플로팅 버튼으로 이동하면 기다림 없이 결과 표시
+  // (공유 링크·쿠팡 심사 주소가 바로 결과를 보여주도록)
+  useEffect(() => {
+    const sync = () => {
+      const hash = window.location.hash;
+      const hasData = new URLSearchParams(window.location.search).has("data");
+      setPhase((p) => ({
+        esim: hash === "#esim" || hasData ? "ready" : p.esim,
+        rental: hash === "#rental" ? "ready" : p.rental,
+      }));
+    };
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+
+  const search = (section: CompareSection, placement: string) => {
+    trackEvent("compare_search", { section, placement, city: city.slug, days, people });
     scrollToSection(section);
+    if (phase[section] !== "idle") return;
+    setPhase((p) => ({ ...p, [section]: "loading" }));
+    timers.current.push(window.setTimeout(() => setPhase((p) => ({ ...p, [section]: "ready" })), SEARCH_DELAY_MS));
   };
 
 
@@ -150,21 +176,18 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               city={city}
               days={days}
               people={people}
-              quote={quote}
+              phase={phase}
               startDate={startDate}
               minDate={today}
               onCityChange={changeCity}
               onStartDateChange={setPickedStart}
               onDaysChange={setDays}
               onPeopleChange={setPeople}
-              onGoTelecom={() => goToCompare("esim", "calculator")}
-              onGoTransport={() => goToCompare("rental", "calculator")}
+              onSearch={(section) => search(section, "calculator")}
             />
           </div>
         </div>
       </section>
-
-      <AdSlot slot={AD_SLOTS.afterConditions} className="bg-white" />
 
       {/* 계산기에서 고른 통신 수단에 맞춰 eSIM 또는 포켓 와이파이 비교 (데이터 조건 공유) */}
       {telecomType === "esim" ? (
@@ -176,6 +199,8 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           roamingPerPerson={quote.telecom.roaming.perPerson}
           onFiltersChange={setEsimFilters}
           onTelecomTypeChange={setTelecomType}
+          phase={phase.esim}
+          onSearch={() => search("esim", "section")}
         />
       ) : (
         <WifiComparison
@@ -186,12 +211,20 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           roamingPerPerson={quote.telecom.roaming.perPerson}
           onDataNeedChange={(dataNeed) => setEsimFilters((f) => ({ ...f, dataNeed }))}
           onTelecomTypeChange={setTelecomType}
+          phase={phase.esim}
+          onSearch={() => search("esim", "section")}
         />
       )}
 
-      <AdSlot slot={AD_SLOTS.afterTelecom} className="bg-white" />
-
-      <RentalComparison city={city} days={days} people={people} startDate={startDate} transport={quote.transport} />
+      <RentalComparison
+        city={city}
+        days={days}
+        people={people}
+        startDate={startDate}
+        transport={quote.transport}
+        phase={phase.rental}
+        onSearch={() => search("rental", "section")}
+      />
 
       {children}
 

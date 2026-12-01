@@ -17,6 +17,8 @@ import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
 import TelecomTypeSwitch from "@/components/compare/TelecomTypeSwitch";
+import SearchGate, { type SearchPhase } from "@/components/compare/SearchGate";
+import { AD_SLOTS } from "@/lib/adsense";
 import type { TelecomType } from "@/lib/calc";
 
 const INITIAL_VISIBLE = 8;
@@ -27,6 +29,8 @@ interface Props {
   days: number;
   people: number;
   filters: PlanFilters;
+  phase: SearchPhase; // 조회 전·조회 중·결과
+  onSearch: () => void;
   roamingPerPerson: number; // 같은 일정·데이터 조건의 통신사 로밍 최저 1인 (비교 기준)
   onFiltersChange: (filters: PlanFilters) => void;
   onTelecomTypeChange: (type: TelecomType) => void;
@@ -131,7 +135,7 @@ function PlanRow({
 }
 
 // 다나와식 요금제 목록: 일정·데이터 조건을 덮는 요금제를 판매처별 최저 1개씩, 가장 싼 판매 채널 가격순으로
-export default function EsimComparison({ citySlug, days, people, filters, roamingPerPerson, onFiltersChange, onTelecomTypeChange }: Props) {
+export default function EsimComparison({ citySlug, days, people, filters, roamingPerPerson, onFiltersChange, onTelecomTypeChange, phase, onSearch }: Props) {
   const [showAll, setShowAll] = useState(false);
   const matches = useMemo(() => matchEsimPlans(days, filters), [days, filters]);
   const visible = showAll ? matches : matches.slice(0, INITIAL_VISIBLE);
@@ -149,121 +153,123 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
         <h2 id="esim-title" className="mt-2 break-keep text-3xl font-black tracking-tight text-ink sm:text-4xl">
           판매처별 eSIM 요금제, 가격순으로
         </h2>
+        <SearchGate phase={phase} onSearch={onSearch} idleTitle="판매처별 eSIM 최저가를 찾아볼까요?" loadingText="판매처별 eSIM 가격을 비교하고 있어요…" adSlot={AD_SLOTS.esimSearch}>
 
-        {/* ── 조건 ── */}
-        <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <TelecomTypeSwitch value="esim" onChange={onTelecomTypeChange} />
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink-sub">데이터</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {DATA_NEED_OPTIONS.map((o) => (
-                <TogglePill key={o.key} pressed={filters.dataNeed === o.key} onToggle={() => update({ dataNeed: o.key })}>
-                  {o.label}
-                </TogglePill>
-              ))}
-            </div>
-          </fieldset>
-          {/* 자주 안 쓰는 조건은 접어 둠 (조건이 걸려 있으면 펼친 상태로 시작) */}
-          <details
-            open={filters.network !== "all" || filters.hotspotOnly}
-            className="group [&_summary::-webkit-details-marker]:hidden"
-          >
-            <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full text-sm font-semibold text-ink-sub hover:text-ink">
-              상세 조건 (통신망·테더링)
-              <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
-            </summary>
-            <div className="mt-4 space-y-5">
-              <fieldset>
-                <legend className="text-sm font-semibold text-ink-sub">통신망</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  <TogglePill pressed={filters.network === "all"} onToggle={() => update({ network: "all" })}>
-                    전체
+          {/* ── 조건 ── */}
+          <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
+            <TelecomTypeSwitch value="esim" onChange={onTelecomTypeChange} />
+            <fieldset>
+              <legend className="text-sm font-semibold text-ink-sub">데이터</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {DATA_NEED_OPTIONS.map((o) => (
+                  <TogglePill key={o.key} pressed={filters.dataNeed === o.key} onToggle={() => update({ dataNeed: o.key })}>
+                    {o.label}
                   </TogglePill>
-                  {NETWORK_KEYS.map((key) => (
-                    <TogglePill key={key} pressed={filters.network === key} onToggle={() => update({ network: key })}>
-                      {NETWORK_LABELS[key]}
-                    </TogglePill>
-                  ))}
-                </div>
-              </fieldset>
-              <fieldset>
-                <legend className="text-sm font-semibold text-ink-sub">기타</legend>
-                <div className="mt-2">
-                  <TogglePill pressed={filters.hotspotOnly} onToggle={() => update({ hotspotOnly: !filters.hotspotOnly })}>
-                    테더링(핫스팟) 가능만
-                  </TogglePill>
-                </div>
-              </fieldset>
-            </div>
-          </details>
-        </div>
-
-        {/* ── 목록 ── */}
-        {matches.length > 0 ? (
-          <>
-            {/* 조건이 바뀔 때마다 진행 바 + 상태 문구 재생 (key 교체) */}
-            <div key={runKey} className="relative mt-6 overflow-hidden rounded-full bg-white px-4 py-2">
-              <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden">
-                <div className="h-full w-full animate-scan bg-linear-to-r from-transparent via-brand to-transparent" />
+                ))}
               </div>
-              <p className="grid text-sm text-ink-sub">
-                <span aria-hidden className="animate-status-out [grid-area:1/1]">
-                  조건에 맞는 요금제 찾는 중…
-                </span>
-                <span className="animate-status-in [grid-area:1/1]" aria-live="polite">
-                  조건에 맞는 요금제 · <strong className="font-bold text-ink">1인 가격순</strong>
-                </span>
-              </p>
-            </div>
-            {roamingPerPerson > matches[0].price && (
-              <p className="mt-3 px-1 text-xs text-ink-sub">
-                1위가 통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
-                <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
-              </p>
-            )}
-            {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
-            {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (
-              <p className="mt-1 px-1 text-xs text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
-            )}
-            <ol className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
-              {visible.map((m, i) => (
-                <PlanRow key={m.plan.id} match={m} rank={i} eventBase={eventBase} />
-              ))}
-            </ol>
-            {matches.length > INITIAL_VISIBLE && (
-              <button
-                type="button"
-                onClick={() => setShowAll((v) => !v)}
-                aria-expanded={showAll}
-                className="mt-4 w-full rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-brand"
-              >
-                {showAll ? "접기" : "요금제 더 보기"}
-              </button>
-            )}
-          </>
-        ) : (
-          <div className="mt-6 flex flex-col items-center rounded-3xl border border-dashed border-line bg-white px-6 py-14 text-center">
-            <SearchX className="size-10 text-ink-sub" aria-hidden />
-            <p className="mt-4 text-lg font-bold text-ink">
-              {ESIM_PLAN_COUNT > 0 ? "조건에 맞는 요금제가 없어요" : "요금표를 준비하고 있어요"}
-            </p>
-            {ESIM_PLAN_COUNT > 0 && (
-              <button
-                type="button"
-                onClick={() => onFiltersChange(DEFAULT_FILTERS)}
-                className="mt-5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-hover"
-              >
-                조건 초기화
-              </button>
-            )}
+            </fieldset>
+            {/* 자주 안 쓰는 조건은 접어 둠 (조건이 걸려 있으면 펼친 상태로 시작) */}
+            <details
+              open={filters.network !== "all" || filters.hotspotOnly}
+              className="group [&_summary::-webkit-details-marker]:hidden"
+            >
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full text-sm font-semibold text-ink-sub hover:text-ink">
+                상세 조건 (통신망·테더링)
+                <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+              </summary>
+              <div className="mt-4 space-y-5">
+                <fieldset>
+                  <legend className="text-sm font-semibold text-ink-sub">통신망</legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <TogglePill pressed={filters.network === "all"} onToggle={() => update({ network: "all" })}>
+                      전체
+                    </TogglePill>
+                    {NETWORK_KEYS.map((key) => (
+                      <TogglePill key={key} pressed={filters.network === key} onToggle={() => update({ network: key })}>
+                        {NETWORK_LABELS[key]}
+                      </TogglePill>
+                    ))}
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend className="text-sm font-semibold text-ink-sub">기타</legend>
+                  <div className="mt-2">
+                    <TogglePill pressed={filters.hotspotOnly} onToggle={() => update({ hotspotOnly: !filters.hotspotOnly })}>
+                      테더링(핫스팟) 가능만
+                    </TogglePill>
+                  </div>
+                </fieldset>
+              </div>
+            </details>
           </div>
-        )}
 
-        <p className="mt-6 text-xs leading-relaxed text-ink-sub">
-          ※ 가격은 각 판매 채널(공식몰·쿠팡·네이버) 상품 페이지에서 확인한 값이며 확인일 이후 바뀔 수 있어요. 최종 가격은 결제
-          화면 기준이에요. 외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의
-          수수료를 받을 수 있어요.
-        </p>
+          {/* ── 목록 ── */}
+          {matches.length > 0 ? (
+            <>
+              {/* 조건이 바뀔 때마다 진행 바 + 상태 문구 재생 (key 교체) */}
+              <div key={runKey} className="relative mt-6 overflow-hidden rounded-full bg-white px-4 py-2">
+                <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden">
+                  <div className="h-full w-full animate-scan bg-linear-to-r from-transparent via-brand to-transparent" />
+                </div>
+                <p className="grid text-sm text-ink-sub">
+                  <span aria-hidden className="animate-status-out [grid-area:1/1]">
+                    조건에 맞는 요금제 찾는 중…
+                  </span>
+                  <span className="animate-status-in [grid-area:1/1]" aria-live="polite">
+                    조건에 맞는 요금제 · <strong className="font-bold text-ink">1인 가격순</strong>
+                  </span>
+                </p>
+              </div>
+              {roamingPerPerson > matches[0].price && (
+                <p className="mt-3 px-1 text-xs text-ink-sub">
+                  1위가 통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
+                  <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
+                </p>
+              )}
+              {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
+              {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (
+                <p className="mt-1 px-1 text-xs text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+              )}
+              <ol className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
+                {visible.map((m, i) => (
+                  <PlanRow key={m.plan.id} match={m} rank={i} eventBase={eventBase} />
+                ))}
+              </ol>
+              {matches.length > INITIAL_VISIBLE && (
+                <button
+                  type="button"
+                  onClick={() => setShowAll((v) => !v)}
+                  aria-expanded={showAll}
+                  className="mt-4 w-full rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-brand"
+                >
+                  {showAll ? "접기" : "요금제 더 보기"}
+                </button>
+              )}
+            </>
+          ) : (
+            <div className="mt-6 flex flex-col items-center rounded-3xl border border-dashed border-line bg-white px-6 py-14 text-center">
+              <SearchX className="size-10 text-ink-sub" aria-hidden />
+              <p className="mt-4 text-lg font-bold text-ink">
+                {ESIM_PLAN_COUNT > 0 ? "조건에 맞는 요금제가 없어요" : "요금표를 준비하고 있어요"}
+              </p>
+              {ESIM_PLAN_COUNT > 0 && (
+                <button
+                  type="button"
+                  onClick={() => onFiltersChange(DEFAULT_FILTERS)}
+                  className="mt-5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-hover"
+                >
+                  조건 초기화
+                </button>
+              )}
+            </div>
+          )}
+
+          <p className="mt-6 text-xs leading-relaxed text-ink-sub">
+            ※ 가격은 각 판매 채널(공식몰·쿠팡·네이버) 상품 페이지에서 확인한 값이며 확인일 이후 바뀔 수 있어요. 최종 가격은 결제
+            화면 기준이에요. 외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의
+            수수료를 받을 수 있어요.
+          </p>
+        </SearchGate>
       </div>
     </section>
   );
