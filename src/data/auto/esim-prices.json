@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-01 07:41",
+ "generatedAt": "2026-12-02 01:14",
  "sources": {
   "rokebi": {
    "status": "ok",
-   "fetchedAt": "2026-12-01 07:41",
+   "fetchedAt": "2026-12-02 01:14",
    "plans": [
     {
      "provider": "로밍도깨비",
@@ -2693,7 +2693,7 @@
   },
   "dosirak": {
    "status": "ok",
-   "fetchedAt": "2026-12-01 07:41",
+   "fetchedAt": "2026-12-02 01:14",
    "plans": [
     {
      "provider": "도시락eSIM",
@@ -2708,8 +2708,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 9800,
-     "listKRW": 9800,
+     "priceKRW": 9840,
+     "listKRW": 12300,
      "url": "https://dosirakesim.com/Product/Detail/1/47655651",
      "sourceName": "로컬 일본 무제한 3일 KDDI"
     },
@@ -2726,8 +2726,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 12600,
-     "listKRW": 12600,
+     "priceKRW": 12640,
+     "listKRW": 15800,
      "url": "https://dosirakesim.com/Product/Detail/1/26316620",
      "sourceName": "로컬 일본 무제한 4일 KDDI"
     },
@@ -2744,8 +2744,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 15000,
-     "listKRW": 15000,
+     "priceKRW": 15040,
+     "listKRW": 18800,
      "url": "https://dosirakesim.com/Product/Detail/1/65560058",
      "sourceName": "로컬 일본 무제한 5일 KDDI"
     },
@@ -2762,8 +2762,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 17200,
-     "listKRW": 17200,
+     "priceKRW": 17280,
+     "listKRW": 21600,
      "url": "https://dosirakesim.com/Product/Detail/1/39315042",
      "sourceName": "로컬 일본 무제한 6일 KDDI"
     },
@@ -2780,8 +2780,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 20300,
-     "listKRW": 20300,
+     "priceKRW": 21600,
+     "listKRW": 27000,
      "url": "https://dosirakesim.com/Product/Detail/1/97958804",
      "sourceName": "로컬 일본 무제한 7일 KDDI"
     },
@@ -2798,8 +2798,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 22700,
-     "listKRW": 22700,
+     "priceKRW": 24640,
+     "listKRW": 30800,
      "url": "https://dosirakesim.com/Product/Detail/1/89128634",
      "sourceName": "로컬 일본 무제한 8일 KDDI"
     },
@@ -2816,8 +2816,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 26900,
-     "listKRW": 26900,
+     "priceKRW": 28240,
+     "listKRW": 35300,
      "url": "https://dosirakesim.com/Product/Detail/1/88354254",
      "sourceName": "로컬 일본 무제한 9일 KDDI"
     },
@@ -2834,8 +2834,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 30300,
-     "listKRW": 30300,
+     "priceKRW": 31600,
+     "listKRW": 39500,
      "url": "https://dosirakesim.com/Product/Detail/1/47443248",
      "sourceName": "로컬 일본 무제한 10일 KDDI"
     },
@@ -2852,8 +2852,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 34800,
-     "listKRW": 34800,
+     "priceKRW": 36080,
+     "listKRW": 45100,
      "url": "https://dosirakesim.com/Product/Detail/1/17113763",
      "sourceName": "로컬 일본 무제한 11일 KDDI"
     },
@@ -2870,8 +2870,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 38600,
-     "listKRW": 38600,
+     "priceKRW": 39920,
+     "listKRW": 49900,
      "url": "https://dosirakesim.com/Product/Detail/1/99243718",
      "sourceName": "로컬 일본 무제한 12일 KDDI"
     },
@@ -2888,8 +2888,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 43200,
-     "listKRW": 43200,
+     "priceKRW": 44480,
+     "listKRW": 55600,
      "url": "https://dosirakesim.com/Product/Detail/1/64252138",
      "sourceName": "로컬 일본 무제한 13일 KDDI"
     },
@@ -2906,8 +2906,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 44500,
-     "listKRW": 44500,
+     "priceKRW": 45840,
+     "listKRW": 57300,
      "url": "https://dosirakesim.com/Product/Detail/1/24404989",
      "sourceName": "로컬 일본 무제한 14일 KDDI"
     },
@@ -2924,8 +2924,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 45500,
-     "listKRW": 45500,
+     "priceKRW": 46480,
+     "listKRW": 58100,
      "url": "https://dosirakesim.com/Product/Detail/1/57718134",
      "sourceName": "로컬 일본 무제한 15일 KDDI"
     },
@@ -2942,8 +2942,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 47800,
-     "listKRW": 47800,
+     "priceKRW": 48800,
+     "listKRW": 61000,
      "url": "https://dosirakesim.com/Product/Detail/1/76680742",
      "sourceName": "로컬 일본 무제한 16일 KDDI"
     },
@@ -2960,8 +2960,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 51800,
-     "listKRW": 51800,
+     "priceKRW": 52800,
+     "listKRW": 66000,
      "url": "https://dosirakesim.com/Product/Detail/1/89538092",
      "sourceName": "로컬 일본 무제한 17일 KDDI"
     },
@@ -2978,8 +2978,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 54800,
-     "listKRW": 54800,
+     "priceKRW": 55840,
+     "listKRW": 69800,
      "url": "https://dosirakesim.com/Product/Detail/1/36318973",
      "sourceName": "로컬 일본 무제한 18일 KDDI"
     },
@@ -2996,8 +2996,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 57600,
-     "listKRW": 57600,
+     "priceKRW": 58560,
+     "listKRW": 73200,
      "url": "https://dosirakesim.com/Product/Detail/1/70981863",
      "sourceName": "로컬 일본 무제한 19일 KDDI"
     },
@@ -3014,8 +3014,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 58900,
-     "listKRW": 58900,
+     "priceKRW": 59920,
+     "listKRW": 74900,
      "url": "https://dosirakesim.com/Product/Detail/1/90254704",
      "sourceName": "로컬 일본 무제한 20일 KDDI"
     },
@@ -3032,8 +3032,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 62100,
-     "listKRW": 62100,
+     "priceKRW": 63120,
+     "listKRW": 78900,
      "url": "https://dosirakesim.com/Product/Detail/1/33493239",
      "sourceName": "로컬 일본 무제한 21일 KDDI"
     },
@@ -3050,8 +3050,8 @@
       "kddi"
      ],
      "hotspot": true,
-     "priceKRW": 77800,
-     "listKRW": 77800,
+     "priceKRW": 78800,
+     "listKRW": 98500,
      "url": "https://dosirakesim.com/Product/Detail/1/17361337",
      "sourceName": "로컬 일본 무제한 26일 KDDI"
     },
@@ -3068,8 +3068,8 @@
       "docomo"
      ],
      "hotspot": false,
-     "priceKRW": 15500,
-     "listKRW": 15500,
+     "priceKRW": 15520,
+     "listKRW": 19400,
      "url": "https://dosirakesim.com/Product/Detail/1/40696412",
      "sourceName": "로컬 일본 10GB 15일 도코모"
     },
@@ -3086,8 +3086,8 @@
       "docomo"
      ],
      "hotspot": false,
-     "priceKRW": 33700,
-     "listKRW": 33700,
+     "priceKRW": 33680,
+     "listKRW": 42100,
      "url": "https://dosirakesim.com/Product/Detail/1/88283277",
      "sourceName": "로컬 일본 20GB 30일 도코모"
     },
@@ -3105,7 +3105,7 @@
      ],
      "hotspot": false,
      "priceKRW": 7200,
-     "listKRW": 7200,
+     "listKRW": 9000,
      "url": "https://dosirakesim.com/Product/Detail/1/29728060",
      "sourceName": "로컬 일본 3GB 7일 도코모"
     },
@@ -3122,8 +3122,8 @@
       "docomo"
      ],
      "hotspot": false,
-     "priceKRW": 10500,
-     "listKRW": 10500,
+     "priceKRW": 10560,
+     "listKRW": 13200,
      "url": "https://dosirakesim.com/Product/Detail/1/49108106",
      "sourceName": "로컬 일본 5GB 15일 도코모"
     },
@@ -3140,8 +3140,8 @@
       "docomo"
      ],
      "hotspot": false,
-     "priceKRW": 13900,
-     "listKRW": 13900,
+     "priceKRW": 13920,
+     "listKRW": 17400,
      "url": "https://dosirakesim.com/Product/Detail/1/88354365",
      "sourceName": "로컬 일본 8GB 15일 도코모"
     },
@@ -9938,7 +9938,7 @@
   },
   "maaltalk": {
    "status": "ok",
-   "fetchedAt": "2026-12-01 07:42",
+   "fetchedAt": "2026-12-02 01:14",
    "plans": [
     {
      "provider": "말톡",
