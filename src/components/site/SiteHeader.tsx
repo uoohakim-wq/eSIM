@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Calculator } from "lucide-react";
 import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import { INHOUSE_LINKS, isPlaceholderUrl } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
@@ -35,11 +34,10 @@ export default function SiteHeader({ current }: Props) {
     <header className="sticky top-0 z-50 border-b border-line-soft bg-white/95 backdrop-blur">
       <HeaderHeightVar />
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2 rounded-full">
-          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-brand text-white">
-            <Calculator className="size-4" strokeWidth={2.5} />
-          </span>
-          <span className="text-lg font-black tracking-tight text-ink">{SITE_NAME}</span>
+        <Link href="/" className="flex shrink-0 items-center gap-3 rounded-lg">
+          {/* 로고 이미지에 상호가 들어 있음 → 글자 상호는 따로 쓰지 않음. 정적 내보내기라 next/image 최적화 없이 원본 사용 */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.png" alt={SITE_NAME} width={521} height={120} className="h-8 w-auto sm:h-9" />
           <span className="hidden whitespace-nowrap border-l border-line pl-2 text-sm font-semibold text-ink-sub lg:inline">
             {SITE_TAGLINE}
           </span>

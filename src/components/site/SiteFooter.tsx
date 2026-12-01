@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Calculator } from "lucide-react";
 import { LAST_UPDATED, SITE_NAME } from "@/data/japanData";
 import { BUSINESS_INFO, CONTACT_CHANNELS, SOCIAL_LINKS, isFilled } from "@/data/siteContent";
 import TrackedLink from "@/components/ui/TrackedLink";
@@ -35,11 +34,9 @@ export default function SiteFooter() {
     <footer className="bg-brand-deep pb-28 text-white md:pb-0">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr_1.4fr]">
         <div>
-          <Link href="/" className="inline-flex items-center gap-2 rounded-full focus-visible:outline-white">
-            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-white text-brand-deep">
-              <Calculator className="size-4" strokeWidth={2.5} />
-            </span>
-            <span className="text-lg font-black tracking-tight">{SITE_NAME}</span>
+          <Link href="/" className="inline-flex rounded-lg focus-visible:outline-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-white.png" alt={SITE_NAME} width={521} height={120} className="h-9 w-auto" />
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/90">
             일본 eSIM·렌터카 가격을 판매처별로 비교하고, 현지 이동비를 1인 기준으로 계산합니다.
