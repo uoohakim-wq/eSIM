@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Calculator, CarFront, Check, Lightbulb, Package, Smartphone } from "lucide-react";
+import { Calculator, Check, Lightbulb, Package, Smartphone, TrainFront } from "lucide-react";
 import { CITIES } from "@/data/japanData";
 import { HERO_BADGES, type RegionFilter } from "@/data/siteContent";
 import {
@@ -14,15 +14,12 @@ import {
 import { quoteTrip, type TelecomType } from "@/lib/calc";
 import { DATA_NEED_OPTIONS, DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
-import { formatWon } from "@/lib/format";
-import { useScrolledPast } from "@/lib/useScrolledPast";
 import CalculatorCard from "@/components/landing/CalculatorCard";
 import EsimComparison from "@/components/compare/EsimComparison";
 import WifiComparison from "@/components/compare/WifiComparison";
 import RentalComparison from "@/components/compare/RentalComparison";
 import ProductsSection from "@/components/landing/ProductsSection";
 import ProductModal from "@/components/landing/ProductModal";
-import MobileStickyBar, { STICKY_ACTION_CLASS } from "@/components/landing/MobileStickyBar";
 import SectionDock, { type DockSection } from "@/components/site/SectionDock";
 
 const NO_OPTIONS: IncludeOptions = { flight: false, hotel4: false, pickup: false };
@@ -49,9 +46,9 @@ function scrollToSection(id: string) {
 // 플로팅 섹션 이동 버튼 목록 (상단 메뉴는 페이지 이동, 페이지 안 이동은 이 버튼으로)
 function dockSections(hasTips: boolean): DockSection[] {
   return [
-    { id: "calculator", label: "계산기", icon: Calculator },
-    { id: "esim", label: "통신 비교", icon: Smartphone },
-    { id: "rental", label: "렌터카 비교", icon: CarFront },
+    { id: "calculator", label: "여행 조건", icon: Calculator },
+    { id: "esim", label: "통신", icon: Smartphone },
+    { id: "rental", label: "현지 이동", icon: TrainFront },
     ...(INHOUSE_ENABLED ? [{ id: "products", label: "여행 상품", icon: Package }] : []),
     ...(hasTips ? [{ id: "tips", label: "여행 팁", icon: Lightbulb }] : []),
   ];
@@ -78,10 +75,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [selectedProduct, setSelectedProduct] = useState<InhouseProduct | null>(null);
 
   const dock = useMemo(() => dockSections(hasTipsSection), [hasTipsSection]);
-  const calculatorRef = useRef<HTMLDivElement>(null);
   const productsHeadingRef = useRef<HTMLHeadingElement>(null);
-  // 계산기 카드가 화면 위로 지나가면 모바일 고정 바 노출
-  const stickyVisible = useScrolledPast(calculatorRef);
 
   // 계산기 eSIM 금액 = 아래 비교 목록 1위 (같은 데이터 조건) → 두 화면 숫자가 항상 일치
   const quote = useMemo(
@@ -143,20 +137,17 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
         </div>
 
         <div className="-mt-44 px-4 pb-16 sm:px-6 sm:pb-20">
-          <div ref={calculatorRef} className="mx-auto max-w-xl">
+          <div className="mx-auto max-w-xl">
             <CalculatorCard
               city={city}
               days={days}
               people={people}
-              telecomType={telecomType}
-              dataNeed={esimFilters.dataNeed}
               quote={quote}
               onCityChange={changeCity}
               onDaysChange={setDays}
               onPeopleChange={setPeople}
-              onTelecomTypeChange={setTelecomType}
-              onCompareEsim={() => goToCompare("esim", "calculator")}
-              onCompareRental={() => goToCompare("rental", "calculator")}
+              onGoTelecom={() => goToCompare("esim", "calculator")}
+              onGoTransport={() => goToCompare("rental", "calculator")}
             />
           </div>
         </div>
@@ -169,7 +160,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           days={days}
           people={people}
           filters={esimFilters}
-          onDaysChange={setDays}
+          roamingPerPerson={quote.telecom.roaming.perPerson}
           onFiltersChange={setEsimFilters}
           onTelecomTypeChange={setTelecomType}
         />
@@ -179,14 +170,13 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           days={days}
           people={people}
           dataNeed={esimFilters.dataNeed}
-          onDaysChange={setDays}
-          onPeopleChange={setPeople}
+          roamingPerPerson={quote.telecom.roaming.perPerson}
           onDataNeedChange={(dataNeed) => setEsimFilters((f) => ({ ...f, dataNeed }))}
           onTelecomTypeChange={setTelecomType}
         />
       )}
 
-      <RentalComparison city={city} days={days} people={people} onDaysChange={setDays} onPeopleChange={setPeople} />
+      <RentalComparison city={city} days={days} people={people} transport={quote.transport} />
 
       {children}
 
@@ -203,22 +193,6 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
           onOpenProduct={openProduct}
         />
       )}
-
-      <MobileStickyBar
-        visible={stickyVisible}
-        caption="1인 예상 최저 고정비"
-        amount={`${formatWon(quote.perPerson.lowest)}~`}
-        action={
-          <button
-            type="button"
-            onClick={() => goToCompare("esim", "mobile_sticky_bar")}
-            className={STICKY_ACTION_CLASS}
-          >
-            eSIM 비교
-            <ArrowRight className="size-4" aria-hidden />
-          </button>
-        }
-      />
 
       <SectionDock sections={dock} />
 

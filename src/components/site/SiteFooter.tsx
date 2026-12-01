@@ -21,7 +21,7 @@ export default function SiteFooter() {
             <span className="text-lg font-black tracking-tight">{SITE_NAME}</span>
           </Link>
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-white/90">
-            일본 eSIM·렌터카 가격을 판매처별로 비교하고, 여행 고정비를 1인 기준으로 계산합니다.
+            일본 eSIM·렌터카 가격을 판매처별로 비교하고, 현지 이동비를 1인 기준으로 계산합니다.
           </p>
         </div>
 

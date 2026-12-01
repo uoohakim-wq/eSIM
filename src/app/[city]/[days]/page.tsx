@@ -67,11 +67,11 @@ export default async function CityDaysPage({
             title: (
               <>
                 {city.name} {formatNightsDays(days)}{" "}
-                <span className="underline decoration-brand-bright decoration-[0.12em] underline-offset-[0.18em]">여행 고정비</span>{" "}
-                계산기
+                <span className="underline decoration-brand-bright decoration-[0.12em] underline-offset-[0.18em]">eSIM·렌터카</span>{" "}
+                최저가
               </>
             ),
-            description: `${days}일 일정을 덮는 eSIM 요금제를 판매처별 가격순으로 비교하고, ${city.airport} 렌터카 실시간 가격과 1인 고정비를 확인하세요.`,
+            description: `${days}일 일정을 덮는 eSIM 요금제를 판매처별 가격순으로 비교하고, ${city.airport} 렌터카 실시간 가격과 대중교통 1인 이동비를 확인하세요.`,
           }}
         >
           <CityTipsSection city={city} />

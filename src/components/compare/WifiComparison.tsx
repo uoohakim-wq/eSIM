@@ -2,12 +2,10 @@
 
 import { useMemo } from "react";
 import { ArrowRight, SearchX, Wifi } from "lucide-react";
-import { TRIP_LIMITS } from "@/data/japanData";
 import { PICKUP_LABELS, WIFI_PLANS, WIFI_PROVIDERS } from "@/data/wifiPlans";
 import { DATA_NEED_OPTIONS, describeData, type DataNeed } from "@/lib/esim";
 import { matchWifiPlans, type WifiMatch } from "@/lib/wifi";
-import { formatNightsDays, formatNumber } from "@/lib/format";
-import Stepper from "@/components/ui/Stepper";
+import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -19,8 +17,7 @@ interface Props {
   days: number;
   people: number;
   dataNeed: DataNeed;
-  onDaysChange: (days: number) => void;
-  onPeopleChange: (people: number) => void;
+  roamingPerPerson: number; // 같은 일정·데이터 조건의 통신사 로밍 최저 1인 (비교 기준)
   onDataNeedChange: (need: DataNeed) => void;
   onTelecomTypeChange: (type: TelecomType) => void;
 }
@@ -80,7 +77,7 @@ function WifiRow({ match, rank, people, eventBase }: { match: WifiMatch; rank: n
 }
 
 // 포켓 와이파이 비교: 1대 대여료 가격순, 1인 금액(대여료 ÷ 인원)을 함께 표시
-export default function WifiComparison({ citySlug, days, people, dataNeed, onDaysChange, onPeopleChange, onDataNeedChange, onTelecomTypeChange }: Props) {
+export default function WifiComparison({ citySlug, days, people, dataNeed, roamingPerPerson, onDataNeedChange, onTelecomTypeChange }: Props) {
   const matches = useMemo(() => matchWifiPlans(days, people, dataNeed), [days, people, dataNeed]);
   const eventBase = { city: citySlug, days, people, placement: "wifi_list" };
   const runKey = `${days}-${people}-${dataNeed}`;
@@ -102,10 +99,6 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, onDay
 
         <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <TelecomTypeSwitch value="wifi" onChange={onTelecomTypeChange} />
-          <div className="grid max-w-md gap-4 sm:grid-cols-2">
-            <Stepper label="여행 일정 (계산기와 연동)" value={days} valueText={formatNightsDays(days)} min={TRIP_LIMITS.minDays} max={TRIP_LIMITS.maxDays} onChange={onDaysChange} decreaseLabel="일정 줄이기" increaseLabel="일정 늘리기" />
-            <Stepper label="함께 쓰는 인원" value={people} valueText={`${people}명`} min={TRIP_LIMITS.minPeople} max={TRIP_LIMITS.maxPeople} onChange={onPeopleChange} decreaseLabel="인원 줄이기" increaseLabel="인원 늘리기" />
-          </div>
           <fieldset>
             <legend className="text-sm font-semibold text-ink-sub">데이터</legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -135,6 +128,12 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, onDay
             </div>
             <p className="mt-3 px-1 text-xs text-ink-sub">
               {formatNightsDays(days)} · {people > 1 ? `1대를 ${people}명이 나눠 쓸 때 1인 가격` : "1대 가격"}
+              {roamingPerPerson > matches[0].perPerson && (
+                <>
+                  {" · "}통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
+                  <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].perPerson)} 저렴</strong>
+                </>
+              )}
             </p>
             <ol className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
               {matches.map((m, i) => (

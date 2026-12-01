@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "일본 eSIM 요금제를 판매처별 가격순으로 비교하고, 도쿄·오사카·후쿠오카·오키나와·삿포로 렌터카 실시간 가격과 1인 여행 고정비를 확인하세요.",
+    "일본 eSIM 요금제를 판매처별 가격순으로 비교하고, 도쿄·오사카·후쿠오카·오키나와·삿포로 렌터카 실시간 가격과 대중교통 1인 이동비를 확인하세요.",
   applicationName: SITE_NAME,
   openGraph: {
     siteName: SITE_NAME,

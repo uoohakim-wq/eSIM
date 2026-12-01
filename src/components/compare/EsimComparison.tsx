@@ -1,8 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, SearchX, Smartphone } from "lucide-react";
-import { TRIP_LIMITS } from "@/data/japanData";
+import { ArrowRight, ChevronDown, SearchX, Smartphone } from "lucide-react";
 import { CHANNEL_LABELS, NETWORK_LABELS, type NetworkKey, type PlanOffer } from "@/data/esimPlans";
 import {
   DATA_NEED_OPTIONS,
@@ -15,7 +14,6 @@ import {
   type PlanMatch,
 } from "@/lib/esim";
 import { formatNightsDays, formatWon } from "@/lib/format";
-import Stepper from "@/components/ui/Stepper";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -30,7 +28,7 @@ interface Props {
   days: number;
   people: number;
   filters: PlanFilters;
-  onDaysChange: (days: number) => void;
+  roamingPerPerson: number; // 같은 일정·데이터 조건의 통신사 로밍 최저 1인 (비교 기준)
   onFiltersChange: (filters: PlanFilters) => void;
   onTelecomTypeChange: (type: TelecomType) => void;
 }
@@ -134,7 +132,7 @@ function PlanRow({
 }
 
 // 다나와식 요금제 목록: 일정·데이터 조건을 덮는 요금제를 판매처별 최저 1개씩, 가장 싼 판매 채널 가격순으로
-export default function EsimComparison({ citySlug, days, people, filters, onDaysChange, onFiltersChange, onTelecomTypeChange }: Props) {
+export default function EsimComparison({ citySlug, days, people, filters, roamingPerPerson, onFiltersChange, onTelecomTypeChange }: Props) {
   const [showAll, setShowAll] = useState(false);
   const matches = useMemo(() => matchEsimPlans(days, filters), [days, filters]);
   const visible = showAll ? matches : matches.slice(0, INITIAL_VISIBLE);
@@ -161,18 +159,6 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
         {/* ── 조건 ── */}
         <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <TelecomTypeSwitch value="esim" onChange={onTelecomTypeChange} />
-          <div className="max-w-xs">
-            <Stepper
-              label="여행 일정 (계산기와 연동)"
-              value={days}
-              valueText={formatNightsDays(days)}
-              min={TRIP_LIMITS.minDays}
-              max={TRIP_LIMITS.maxDays}
-              onChange={onDaysChange}
-              decreaseLabel="일정 줄이기"
-              increaseLabel="일정 늘리기"
-            />
-          </div>
           <fieldset>
             <legend className="text-sm font-semibold text-ink-sub">데이터</legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -183,27 +169,39 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
               ))}
             </div>
           </fieldset>
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink-sub">통신망</legend>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <TogglePill pressed={filters.network === "all"} onToggle={() => update({ network: "all" })}>
-                전체
-              </TogglePill>
-              {NETWORK_KEYS.map((key) => (
-                <TogglePill key={key} pressed={filters.network === key} onToggle={() => update({ network: key })}>
-                  {NETWORK_LABELS[key]}
-                </TogglePill>
-              ))}
+          {/* 자주 안 쓰는 조건은 접어 둠 (조건이 걸려 있으면 펼친 상태로 시작) */}
+          <details
+            open={filters.network !== "all" || filters.hotspotOnly}
+            className="group [&_summary::-webkit-details-marker]:hidden"
+          >
+            <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full text-sm font-semibold text-ink-sub hover:text-ink">
+              상세 조건 (통신망·테더링)
+              <ChevronDown className="size-4 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+            </summary>
+            <div className="mt-4 space-y-5">
+              <fieldset>
+                <legend className="text-sm font-semibold text-ink-sub">통신망</legend>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <TogglePill pressed={filters.network === "all"} onToggle={() => update({ network: "all" })}>
+                    전체
+                  </TogglePill>
+                  {NETWORK_KEYS.map((key) => (
+                    <TogglePill key={key} pressed={filters.network === key} onToggle={() => update({ network: key })}>
+                      {NETWORK_LABELS[key]}
+                    </TogglePill>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="text-sm font-semibold text-ink-sub">기타</legend>
+                <div className="mt-2">
+                  <TogglePill pressed={filters.hotspotOnly} onToggle={() => update({ hotspotOnly: !filters.hotspotOnly })}>
+                    테더링(핫스팟) 가능만
+                  </TogglePill>
+                </div>
+              </fieldset>
             </div>
-          </fieldset>
-          <fieldset>
-            <legend className="text-sm font-semibold text-ink-sub">기타</legend>
-            <div className="mt-2">
-              <TogglePill pressed={filters.hotspotOnly} onToggle={() => update({ hotspotOnly: !filters.hotspotOnly })}>
-                테더링(핫스팟) 가능만
-              </TogglePill>
-            </div>
-          </fieldset>
+          </details>
         </div>
 
         {/* ── 목록 ── */}
@@ -224,7 +222,15 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
                 </span>
               </p>
             </div>
-            <p className="mt-3 px-1 text-xs text-ink-sub">{formatNightsDays(days)} · 1인 가격</p>
+            <p className="mt-3 px-1 text-xs text-ink-sub">
+              {formatNightsDays(days)} · 1인 가격
+              {roamingPerPerson > matches[0].price && (
+                <>
+                  {" · "}통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
+                  <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
+                </>
+              )}
+            </p>
             {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
             {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (
               <p className="mt-1 px-1 text-xs text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>

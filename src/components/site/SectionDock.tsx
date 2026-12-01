@@ -53,7 +53,7 @@ export default function SectionDock({ sections }: { sections: DockSection[] }) {
     <nav
       aria-label="이 페이지 섹션 바로가기"
       inert={!visible}
-      className={`fixed bottom-24 right-3 z-40 md:right-4 transition duration-300 motion-reduce:transition-none md:bottom-8 ${
+      className={`fixed bottom-4 right-3 z-40 md:right-4 transition duration-300 motion-reduce:transition-none md:bottom-8 ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-4 opacity-0"
       }`}
     >
