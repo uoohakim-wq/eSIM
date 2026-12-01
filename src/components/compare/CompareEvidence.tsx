@@ -83,6 +83,7 @@ export default function CompareEvidence({ runKey, ranked, comparedPlans, provide
             {/* 판매처 상품 페이지로 바로 이동 (로밍은 비교 기준이라 버튼 없음 → 자리만 맞춤) */}
             {r.link ? (
               <TrackedLink
+                hoverTitle={`${r.title} ${r.detail}`}
                 href={r.link}
                 target="_blank"
                 rel={r.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}

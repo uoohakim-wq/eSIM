@@ -60,6 +60,7 @@ function WifiRow({ match, rank, people, eventBase }: { match: WifiMatch; rank: n
           )}
         </span>
         <TrackedLink
+          hoverTitle={`${plan.provider} ${plan.name}`}
           href={plan.url}
           target="_blank"
           rel={plan.isAffiliate ? "noopener noreferrer nofollow sponsored" : "noopener noreferrer nofollow"}

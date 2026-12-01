@@ -114,6 +114,7 @@ function PlanRow({
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <RollingNumber value={price} className="text-base font-black text-ink" />
         <TrackedLink
+          hoverTitle={`${plan.provider} ${plan.name}`}
           href={offer.url}
           target="_blank"
           rel={affiliateRel(offer.isAffiliate)}
