@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ArrowRight, SearchX, Wifi } from "lucide-react";
-import { PICKUP_LABELS, WIFI_PLANS } from "@/data/wifiPlans";
+import { PICKUP_LABELS } from "@/data/wifiPlans";
 import { DATA_NEED_OPTIONS, describeData, type DataNeed } from "@/lib/esim";
 import { matchWifiPlans, type WifiMatch } from "@/lib/wifi";
 import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
@@ -115,10 +115,10 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, roami
               </div>
               <p className="grid text-sm text-ink-sub">
                 <span aria-hidden className="animate-status-out [grid-area:1/1]">
-                  요금제 {WIFI_PLANS.length}개에서 조건에 맞는 요금제 찾는 중…
+                  조건에 맞는 요금제 찾는 중…
                 </span>
                 <span className="animate-status-in [grid-area:1/1]" aria-live="polite">
-                  요금제 {WIFI_PLANS.length}개 중 조건에 맞는 <strong className="font-bold text-ink">{matches.length}개</strong> · 대여료 가격순
+                  조건에 맞는 요금제 · <strong className="font-bold text-ink">대여료 가격순</strong>
                 </span>
               </p>
             </div>
@@ -141,7 +141,7 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, roami
           <div className="mt-6 flex flex-col items-center rounded-3xl border border-dashed border-line bg-white px-6 py-14 text-center">
             <SearchX className="size-10 text-ink-sub" aria-hidden />
             <p className="mt-4 text-lg font-bold text-ink">조건에 맞는 포켓 와이파이가 없어요</p>
-            <button type="button" onClick={() => onDataNeedChange("any")} className="mt-5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-hover">
+            <button type="button" onClick={() => onDataNeedChange("daily1")} className="mt-5 rounded-full bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-hover">
               데이터 조건 풀기
             </button>
           </div>

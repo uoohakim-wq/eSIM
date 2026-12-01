@@ -10,18 +10,21 @@ import {
   type TelecomPlan,
 } from "@/data/esimPlans";
 
-export type DataNeed = "daily1" | "daily2" | "unlimited" | "any";
+// "any"(조건 없음)는 화면 선택지에는 없고, 로밍 비교 기준을 찾을 때 마지막 완화 단계로만 씀
+export type DataNeed = "daily1" | "daily2" | "daily3" | "unlimited" | "any";
 
+// 하루 N GB = 하루 N GB 이상 쓸 수 있는 요금제 (1.5GB를 쓰면 '하루 2GB'를 고르면 됨)
 export const DATA_NEED_OPTIONS: { key: DataNeed; label: string }[] = [
-  { key: "daily1", label: "하루 1GB 이상" },
-  { key: "daily2", label: "하루 2GB 이상" },
+  { key: "daily1", label: "하루 1GB" },
+  { key: "daily2", label: "하루 2GB" },
+  { key: "daily3", label: "하루 3GB" },
   { key: "unlimited", label: "무제한" },
-  { key: "any", label: "전체" },
 ];
 
-export const DATA_NEED_LABEL: Record<DataNeed, string> = Object.fromEntries(
-  DATA_NEED_OPTIONS.map((o) => [o.key, o.label]),
-) as Record<DataNeed, string>;
+export const DATA_NEED_LABEL: Record<DataNeed, string> = {
+  ...(Object.fromEntries(DATA_NEED_OPTIONS.map((o) => [o.key, o.label])) as Record<DataNeed, string>),
+  any: "전체",
+};
 
 export interface PlanFilters {
   dataNeed: DataNeed;
@@ -48,7 +51,7 @@ function priceMatch(plan: TelecomPlan, days: number): PlanMatch {
   return { plan, offers, offer: offers[0].offer, price: offers[0].price };
 }
 
-const DAILY_GB_NEED: Record<"daily1" | "daily2", number> = { daily1: 1, daily2: 2 };
+const DAILY_GB_NEED: Record<"daily1" | "daily2" | "daily3", number> = { daily1: 1, daily2: 2, daily3: 3 };
 
 export function meetsDataNeed(data: DataAllowance, days: number, need: DataNeed): boolean {
   if (need === "any") return true;
@@ -88,9 +91,10 @@ function matchPlans(plans: TelecomPlan[], days: number, filters: PlanFilters): P
 
 export const matchEsimPlans = (days: number, filters: PlanFilters) => matchPlans(ESIM_PLANS, days, filters);
 
-// 로밍에 같은 조건 상품이 없을 때 가장 가까운 조건부터 차례로 완화 (무제한 → 하루 2GB → 하루 1GB → 전체)
+// 로밍에 같은 조건 상품이 없을 때 가장 가까운 조건부터 차례로 완화 (무제한 → 하루 3GB → 2GB → 1GB → 전체)
 const ROAMING_FALLBACK: Record<DataNeed, DataNeed[]> = {
-  unlimited: ["unlimited", "daily2", "daily1", "any"],
+  unlimited: ["unlimited", "daily3", "daily2", "daily1", "any"],
+  daily3: ["daily3", "daily2", "daily1", "any"],
   daily2: ["daily2", "daily1", "any"],
   daily1: ["daily1", "any"],
   any: ["any"],

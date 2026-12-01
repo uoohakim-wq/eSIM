@@ -208,11 +208,10 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
               </div>
               <p className="grid text-sm text-ink-sub">
                 <span aria-hidden className="animate-status-out [grid-area:1/1]">
-                  요금제 {ESIM_PLAN_COUNT}개에서 조건에 맞는 요금제 찾는 중…
+                  조건에 맞는 요금제 찾는 중…
                 </span>
                 <span className="animate-status-in [grid-area:1/1]" aria-live="polite">
-                  요금제 {ESIM_PLAN_COUNT}개 중 조건에 맞는 <strong className="font-bold text-ink">{matches.length}개</strong>{" "}
-                  · 1인 가격순
+                  조건에 맞는 요금제 · <strong className="font-bold text-ink">1인 가격순</strong>
                 </span>
               </p>
             </div>
@@ -238,7 +237,7 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
                 aria-expanded={showAll}
                 className="mt-4 w-full rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-brand"
               >
-                {showAll ? "접기" : `요금제 ${matches.length - INITIAL_VISIBLE}개 더 보기`}
+                {showAll ? "접기" : "요금제 더 보기"}
               </button>
             )}
           </>

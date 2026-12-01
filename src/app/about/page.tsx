@@ -4,7 +4,6 @@ import { ArrowRight, Database, Mail, MessageCircle } from "lucide-react";
 import { CITIES, FX_JPY_KRW, SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import { BUSINESS_INFO, CONTACT_CHANNELS, SOCIAL_LINKS, isFilled } from "@/data/siteContent";
 import TrackedLink from "@/components/ui/TrackedLink";
-import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import PriceMethodSection from "@/components/landing/PriceMethodSection";
@@ -58,8 +57,7 @@ export default function AboutPage() {
             </h1>
             <p className="mt-6 max-w-2xl break-keep text-lg leading-relaxed text-white/90">
               일본 여행에서 매번 비교하기 번거로운 통신비와 현지 이동비를 판매처별로 모아, 여행 일정과 인원에 맞는 1인 최저가를
-              바로 보여드려요. 지금은 {CITIES.map((c) => c.name).join("·")} {CITIES.length}개 도시, eSIM 판매처{" "}
-              {ESIM_PROVIDER_COUNT}곳의 요금제 {ESIM_PLAN_COUNT}개를 비교해요.
+              바로 보여드려요. 지금은 {CITIES.map((c) => c.name).join("·")} 여행을 비교할 수 있어요.
             </p>
             <Link
               href="/"

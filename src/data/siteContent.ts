@@ -1,5 +1,4 @@
 import { CITIES, LAST_UPDATED, isServerProduction, type RegionKey } from "@/data/japanData";
-import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
 import { PRODUCT_REGIONS, type ProductRegion } from "@/data/products";
 
 // ── 사업자 정보: 인하우스 상품 판매 전 반드시 실제 값으로 교체 ───────────────
@@ -50,7 +49,6 @@ if (isServerProduction && Object.values(INHOUSE_LINKS).some(isPlaceholderUrl)) {
 
 // 히어로 신뢰 배지 — 사실인 문구만 사용 (근거 없는 누적 수치·보장 문구 금지)
 export const HERO_BADGES = [
-  `eSIM 판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개`,
   "1인 가격순 정렬",
   "요금제마다 가격 확인일 표시",
 ];

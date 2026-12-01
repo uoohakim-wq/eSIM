@@ -1,6 +1,4 @@
 import { ArrowDownWideNarrow, CalendarCheck, Link2 } from "lucide-react";
-import { ESIM_PLAN_COUNT, ESIM_PROVIDER_COUNT } from "@/lib/esim";
-import { CITIES } from "@/data/japanData";
 
 // 가격 비교 서비스의 신뢰 근거: 실제로 지키는 운영 원칙만 적음
 const PRINCIPLES = [
@@ -22,12 +20,6 @@ const PRINCIPLES = [
 ];
 
 export default function PriceMethodSection() {
-  const facts = [
-    { value: `${ESIM_PROVIDER_COUNT}곳`, label: "비교 중인 eSIM 판매처" },
-    { value: `${ESIM_PLAN_COUNT}개`, label: "등록된 eSIM 요금제" },
-    { value: `${CITIES.length}곳`, label: "렌터카 비교 도시" },
-  ];
-
   return (
     <section id="method" aria-labelledby="method-title" className="bg-brand-deep text-white">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
@@ -48,14 +40,6 @@ export default function PriceMethodSection() {
           ))}
         </ul>
 
-        <dl className="mt-10 grid gap-6 rounded-3xl border border-white/20 p-6 sm:grid-cols-3 sm:p-8">
-          {facts.map((fact) => (
-            <div key={fact.label} className="text-center">
-              <dt className="text-sm text-white/90">{fact.label}</dt>
-              <dd className="mt-1 text-3xl font-black tabular-nums">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   );
