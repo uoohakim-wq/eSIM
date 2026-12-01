@@ -66,6 +66,8 @@ const PROVIDER_LINKS = {
   nomad: { url: "https://www.nomadesim.com/japan-esim", isAffiliate: false },
   dosirak: { url: "https://dosirakesim.com/Product/List?cId=JPN", isAffiliate: false },
   rokebi: { url: "https://www.rokebi.com/store", isAffiliate: false },
+  // 쿠팡 파트너스 링크 (쿠팡 트래블 상품, 옵션 지정 링크 → 링크 옵션 가격과 아래 가격이 같아야 함)
+  theblankCoupang4d: { url: "https://link.coupang.com/a/i68C0euuVU", isAffiliate: true },
   maaltalk: { url: "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265", isAffiliate: false },
   skt: { url: "https://m.tworld.co.kr/product/roaming/fee-info", isAffiliate: false },
   kt: { url: "https://m.globalroaming.kt.com/product/data/main", isAffiliate: false },
@@ -95,10 +97,13 @@ export interface ChannelSpec {
   channel: Exclude<ChannelKey, "direct">;
   url: string; // 제휴 링크 (쿠팡 파트너스·네이버 쇼핑 커넥트로 생성)
   isAffiliate: boolean;
-  prices: DayPrices;
+  prices: ChannelDayPrices;
   promoDays?: number[];
   checkedAt: string;
 }
+
+// [일수, 가격, 그 일수 옵션 전용 링크(없으면 ChannelSpec.url)]
+type ChannelDayPrices = [days: number, amount: number, url?: string][];
 
 // 일수별 가격표 → 요금제 목록. 공식몰 가격(prices)과 채널 가격(channels)을 일수 기준으로 묶음
 function series(spec: SeriesSpec, prices: DayPrices, channels: ChannelSpec[] = []): TelecomPlan[] {
@@ -127,7 +132,7 @@ function series(spec: SeriesSpec, prices: DayPrices, channels: ChannelSpec[] = [
         channel: c.channel,
         priceKRW: hit[1],
         originalPrice: null,
-        url: c.url,
+        url: hit[2] ?? c.url,
         isAffiliate: c.isAffiliate,
         checkedAt: c.checkedAt,
         promo: c.promoDays?.includes(days) ?? false,
@@ -250,6 +255,13 @@ const MANUAL_ESIM_PLANS: TelecomPlan[] = [
   ...series(
     { provider: "말톡", link: "maaltalk", seriesId: "maaltalk-docomo-1gb", label: "도코모 매일 1GB", data: { kind: "daily", gb: 1, afterCap: null }, networks: ["docomo"], hotspot: null },
     [[3, 4000], [5, 6000], [7, 7900]],
+  ),
+
+  // ── 쿠팡 단독 판매 (쿠팡 트래블 상품 페이지 옵션 가격 기준) ──
+  ...series(
+    { provider: "더블랭크", link: "theblankCoupang4d", seriesId: "theblank-unl", label: "일본 완전무제한 (매일 01시 리셋)", data: UNLIMITED, networks: [], hotspot: null },
+    [],
+    [{ channel: "coupang", url: PROVIDER_LINKS.theblankCoupang4d.url, isAffiliate: true, prices: [[4, 9820]], checkedAt: "2026-12-01" }],
   ),
 ];
 

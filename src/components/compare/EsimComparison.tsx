@@ -124,7 +124,7 @@ function PlanRow({
             isLowest ? "bg-brand text-white hover:bg-brand-hover" : "border border-brand text-brand-deep hover:bg-brand-tint"
           }`}
         >
-          {offers.length > 1 ? CHANNEL_LABELS[offer.channel] : "구매"}
+          {offers.length > 1 || offer.channel !== "direct" ? CHANNEL_LABELS[offer.channel] : "구매"}
           <ArrowRight className="size-3.5" aria-hidden />
         </TrackedLink>
       </div>
@@ -263,6 +263,7 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
           화면 기준이에요. 외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의
           수수료를 받을 수 있어요.
         </p>
+        <p className="mt-1 text-xs leading-relaxed text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
     </section>
   );

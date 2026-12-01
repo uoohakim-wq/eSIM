@@ -88,6 +88,7 @@ export default function SiteFooter() {
             ※ 계산 결과는 평균 시세 기반 추정치이며(기준일 {LAST_UPDATED}), 최종 결제 금액은 예약 시점 판매처 기준입니다.
           </p>
           <p>※ 일부 링크는 제휴 링크이며, 이를 통해 구매 시 소정의 수수료를 받을 수 있습니다.</p>
+          <p>※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
           <p>© {LAST_UPDATED.slice(0, 4)} {SITE_NAME}</p>
         </div>
       </div>
