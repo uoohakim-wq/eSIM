@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowRight, Calculator, CarFront, Check, Lightbulb, Package, Smartphone } from "lucide-react";
 import { CITIES } from "@/data/japanData";
 import { HERO_BADGES, type RegionFilter } from "@/data/siteContent";
@@ -12,7 +12,7 @@ import {
   type InhouseProduct,
 } from "@/data/products";
 import { quoteTrip, type TelecomType } from "@/lib/calc";
-import { DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
+import { DATA_NEED_OPTIONS, DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
 import { formatWon } from "@/lib/format";
 import { useScrolledPast } from "@/lib/useScrolledPast";
@@ -64,6 +64,14 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [people, setPeople] = useState(2);
   const [telecomType, setTelecomType] = useState<TelecomType>("esim");
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
+
+  // 공유용 주소: ?data=unlimited 처럼 데이터 조건을 미리 선택 (정적 페이지라 첫 렌더 후 적용)
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("data");
+    const option = DATA_NEED_OPTIONS.find((o) => o.key === want);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 값은 브라우저에서만 읽을 수 있음
+    if (option) setEsimFilters((f) => ({ ...f, dataNeed: option.key }));
+  }, []);
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
   const [regionFilter, setRegionFilter] = useState<RegionFilter>("all");
