@@ -758,7 +758,7 @@
       "weekendSurcharge": 999999,
       "peakSurcharge": 9999999
     },
-    "status": "draft",
+    "status": "published",
     "sortOrder": 7
   }
 ]
