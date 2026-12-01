@@ -224,6 +224,10 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
               </p>
             </div>
             <p className="mt-3 px-1 text-xs text-ink-sub">{formatNightsDays(days)} · 1인 가격</p>
+            {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
+            {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (
+              <p className="mt-1 px-1 text-xs text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+            )}
             <ol className="mt-1.5 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
               {visible.map((m, i) => (
                 <PlanRow key={m.plan.id} match={m} rank={i} eventBase={eventBase} />
@@ -263,7 +267,6 @@ export default function EsimComparison({ citySlug, days, people, filters, onDays
           화면 기준이에요. 외화 상품은 카드 해외결제 수수료가 붙을 수 있어요. 일부 링크는 제휴 링크이며, 구매 시 소정의
           수수료를 받을 수 있어요.
         </p>
-        <p className="mt-1 text-xs leading-relaxed text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
       </div>
     </section>
   );
