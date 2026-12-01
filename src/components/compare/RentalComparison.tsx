@@ -3,7 +3,9 @@
 import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, Baby, CarFront, ChevronDown, IdCard, KeyRound, ShieldCheck, TrainFront } from "lucide-react";
 import { FX_JPY_KRW, RENTAL_RATES, type CityData } from "@/data/japanData";
-import { RENTAL_AIRPORTS, getRentalLinks, skyscannerEnabled } from "@/lib/rental";
+import { RENTAL_AIRPORTS, getRentalLinks } from "@/lib/rental";
+import { addDaysIso, formatDepartureDate } from "@/lib/departures";
+import { TRANSIT_PASSES } from "@/data/transitPasses";
 import type { TripQuote } from "@/lib/calc";
 import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
 import TrackedLink from "@/components/ui/TrackedLink";
@@ -13,6 +15,7 @@ interface Props {
   city: CityData;
   days: number;
   people: number;
+  startDate: string | null; // 맨 위 조건의 가는 날 (렌터카 대여일)
   transport: TripQuote["transport"];
 }
 
@@ -66,18 +69,19 @@ function TransportCard({
 }
 
 // 현지 이동: 대중교통 vs 렌터카 1인 금액 → 렌터카 실시간 검색 (여행지·일정·인원은 맨 위 조건을 따름)
-export default function RentalComparison({ city, days, people, transport }: Props) {
-  const dateId = useId();
+export default function RentalComparison({ city, days, people, startDate, transport }: Props) {
   const airportId = useId();
   const airports = RENTAL_AIRPORTS[city.slug] ?? [];
   const [airportIata, setAirportIata] = useState<string | null>(null);
-  const [pickupDate, setPickupDate] = useState("");
   const airport = airports.find((a) => a.iata === airportIata) ?? airports[0];
   const { car, rentalDays } = transport;
-  const showDate = skyscannerEnabled(); // 날짜를 미리 채울 수 있는 제휴사가 있을 때만 입력 노출
-  const links = airport ? getRentalLinks(city.slug, airport, pickupDate, days) : [];
+  const links = airport ? getRentalLinks(city.slug, airport, startDate ?? "", days) : [];
+  // 도착일 10:00 대여 → 출국일 10:00 반납
+  const pickup = startDate ? formatDepartureDate(startDate) : null;
+  const dropoff = startDate ? formatDepartureDate(addDaysIso(startDate, rentalDays)) : null;
   const eventBase = { city: city.slug, days, people, placement: "rental_section", car_class: car.key };
   const transitCheaper = transport.transitPerPerson <= transport.rentalPerPerson;
+  const passes = TRANSIT_PASSES[city.slug] ?? [];
 
   return (
     <section id="rental" aria-labelledby="rental-title" className="-scroll-mt-14 bg-white">
@@ -99,7 +103,7 @@ export default function RentalComparison({ city, days, people, transport }: Prop
             title="대중교통 · 패스"
             perPerson={transport.transitPerPerson}
             cheaper={transitCheaper}
-            detail={`공항 왕복 ${formatNumber(transport.transit.airportRoundTripJpy)}엔 + ${city.transit.pass.name} ${transport.transit.passDays}일 ${formatNumber(transport.transit.passJpy)}엔 (공식 요금)`}
+            detail={`공항 왕복 ${formatNumber(transport.transit.airportRoundTripJpy)}엔 + ${city.transit.pass.name} ${transport.transit.passDays}일 ${formatNumber(transport.transit.passJpy)}엔`}
             note={city.transit.note}
             action={
               // 운영사 공식 안내 페이지 (제휴 링크 아님)
@@ -121,7 +125,7 @@ export default function RentalComparison({ city, days, people, transport }: Prop
             title={`렌터카 · ${car.label} ${car.seats}인승`}
             perPerson={transport.rentalPerPerson}
             cheaper={!transitCheaper}
-            detail={`1대 ${rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명 (공식 정가+면책보상 참고값)`}
+            detail={`1대 ${rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명`}
           />
         </div>
 
@@ -131,12 +135,18 @@ export default function RentalComparison({ city, days, people, transport }: Prop
             <CarFront className="size-5 text-brand-deep" aria-hidden />
             렌터카 실시간 가격
           </h3>
-          <p className="mt-1 break-keep text-sm text-ink-sub">
-            렌터카는 날짜·재고마다 가격이 달라요. 도착일 대여 → 출국일 반납 {rentalDays}일, {car.label}({car.seats}인승) 기준으로
-            검색해 보세요.
-          </p>
+          {pickup && dropoff && (
+            <p className="mt-2 rounded-2xl bg-white px-4 py-3 text-sm text-ink-sub">
+              <strong className="font-bold text-ink">
+                {pickup} 10:00 대여 → {dropoff} 10:00 반납
+              </strong>
+              <span className="block">
+                {rentalDays}일 · {car.label}({car.seats}인승) 추천 · 이 날짜로 검색하세요
+              </span>
+            </p>
+          )}
 
-          <div className={`mt-4 grid gap-4 ${showDate ? "sm:grid-cols-2" : ""}`}>
+          <div className="mt-4">
             <div>
               {airports.length > 1 ? (
                 <>
@@ -160,14 +170,6 @@ export default function RentalComparison({ city, days, people, transport }: Prop
                 </>
               )}
             </div>
-            {showDate && (
-              <div>
-                <label htmlFor={dateId} className="text-sm font-semibold text-ink-sub">
-                  대여일
-                </label>
-                <input id={dateId} type="date" value={pickupDate} onChange={(e) => setPickupDate(e.target.value)} className={FIELD_CLASS} />
-              </div>
-            )}
           </div>
 
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -197,13 +199,6 @@ export default function RentalComparison({ city, days, people, transport }: Prop
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-ink-sub">
-            {showDate
-              ? pickupDate
-                ? "Skyscanner는 대여일·반납일이 미리 채워져요. 다른 사이트는 이동 후 날짜를 선택하세요."
-                : "대여일을 넣으면 Skyscanner 검색에 날짜가 미리 채워져요."
-              : "이동한 사이트에서 대여·반납 날짜를 선택하면 실제 가격이 나와요."}
-          </p>
         </div>
 
         {/* ── 필수 체크: 필요한 사람만 펼쳐 보도록 접어 둠 ── */}
@@ -224,6 +219,24 @@ export default function RentalComparison({ city, days, people, transport }: Prop
             ))}
           </ul>
         </details>
+
+        {/* ── 대중교통·패스 종류: 이름과 쓰임새만 간단히 ── */}
+        {passes.length > 0 && (
+          <details className="group mt-3 rounded-2xl border border-line [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 font-bold text-ink">
+              {city.name} 대중교통 · 패스 종류
+              <ChevronDown className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+            </summary>
+            <dl className="divide-y divide-line-soft px-5 pb-3">
+              {passes.map((p) => (
+                <div key={p.name} className="grid gap-0.5 py-3 sm:grid-cols-[16rem_1fr] sm:gap-4">
+                  <dt className="break-keep font-bold text-ink">{p.name}</dt>
+                  <dd className="break-keep text-sm text-ink-sub">{p.desc}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
 
         <p className="mt-6 text-xs leading-relaxed text-ink-sub">
           ※ 대중교통은 운영사 공식 요금, 렌터카는 {RENTAL_RATES.basis} 기준 참고값이에요(엔화는 {FX_JPY_KRW.source} 100엔{" "}

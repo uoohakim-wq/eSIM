@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_NAME } from "@/data/japanData";
-import { BUSINESS_INFO } from "@/data/siteContent";
+import { BUSINESS_INFO, CONTACT_CHANNELS, isFilled } from "@/data/siteContent";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 
@@ -11,6 +11,17 @@ export const metadata: Metadata = {
 };
 
 const EFFECTIVE_DATE = "2026-12-01";
+
+// 실제 값을 넣은 항목만 표시
+const contactLines = (
+  [
+    ["운영자", BUSINESS_INFO.companyName],
+    ["책임자", BUSINESS_INFO.ceo],
+    ["주소", BUSINESS_INFO.address],
+    ["전화", BUSINESS_INFO.phone],
+    ["이메일", BUSINESS_INFO.email],
+  ] as [string, string][]
+).filter(([, value]) => isFilled(value));
 
 // 외부 링크 공통 속성
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -119,17 +130,24 @@ export default function PrivacyPage() {
 
           <Section id="contact" title="7. 개인정보 보호책임자·문의">
             <dl className="space-y-1">
+              {contactLines.map(([label, value]) => (
+                <div key={label} className="flex flex-wrap gap-x-2">
+                  <dt className="font-bold text-ink">{label}</dt>
+                  <dd className="break-all">{value}</dd>
+                </div>
+              ))}
               <div className="flex flex-wrap gap-x-2">
-                <dt className="font-bold text-ink">운영자</dt>
-                <dd>{BUSINESS_INFO.companyName}</dd>
-              </div>
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="font-bold text-ink">책임자</dt>
-                <dd>{BUSINESS_INFO.ceo}</dd>
-              </div>
-              <div className="flex flex-wrap gap-x-2">
-                <dt className="font-bold text-ink">이메일</dt>
-                <dd className="break-all">{BUSINESS_INFO.email}</dd>
+                <dt className="font-bold text-ink">문의 채널</dt>
+                <dd>
+                  {CONTACT_CHANNELS.map((c, i) => (
+                    <span key={c.key}>
+                      {i > 0 && " · "}
+                      <a href={c.href} {...ext} className={linkClass}>
+                        {c.label}
+                      </a>
+                    </span>
+                  ))}
+                </dd>
               </div>
             </dl>
             <p>

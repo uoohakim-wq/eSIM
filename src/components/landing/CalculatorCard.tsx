@@ -1,11 +1,12 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { ArrowDown, ChevronDown, Smartphone, TrainFront } from "lucide-react";
+import { ArrowDown, CalendarDays, ChevronDown, Smartphone, TrainFront } from "lucide-react";
 import { CITIES, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
 import type { TripQuote } from "@/lib/calc";
 import { formatNightsDays } from "@/lib/format";
+import { addDaysIso, diffDaysIso, formatDepartureDate } from "@/lib/departures";
 import Stepper from "@/components/ui/Stepper";
 import RollingNumber from "@/components/ui/RollingNumber";
 
@@ -14,11 +15,63 @@ interface Props {
   days: number;
   people: number;
   quote: TripQuote;
+  startDate: string | null; // 가는 날 YYYY-MM-DD (오늘 날짜를 알기 전 서버 렌더에서는 null)
+  minDate: string | null; // 오늘
   onCityChange: (slug: string) => void;
+  onStartDateChange: (iso: string) => void;
   onDaysChange: (days: number) => void;
   onPeopleChange: (people: number) => void;
   onGoTelecom: () => void;
   onGoTransport: () => void;
+}
+
+// 날짜 칸: 화면에는 "12월 24일 (목)"처럼 보여주고, 투명한 기본 날짜 입력을 위에 겹쳐 휴대폰·PC 기본 달력을 그대로 씀
+function DateField({
+  id,
+  label,
+  value,
+  min,
+  max,
+  disabled,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: string | null;
+  min?: string;
+  max?: string;
+  disabled?: boolean;
+  onChange: (iso: string) => void;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-xs text-ink-sub">
+        {label}
+      </label>
+      <div className="relative mt-1 flex items-center justify-between gap-2 rounded-2xl border border-line bg-white px-3 py-3 has-[:focus-visible]:border-brand has-[:focus-visible]:ring-1 has-[:focus-visible]:ring-brand has-[:disabled]:opacity-50">
+        <span className="break-keep text-base font-bold text-ink">{value ? formatDepartureDate(value) : "날짜 선택"}</span>
+        <CalendarDays className="size-5 shrink-0 text-ink-sub" aria-hidden />
+        <input
+          id={id}
+          type="date"
+          value={value ?? ""}
+          min={min}
+          max={max}
+          disabled={disabled}
+          onChange={(e) => e.target.value && onChange(e.target.value)}
+          onClick={(e) => {
+            // PC 브라우저도 칸 어디를 눌러도 달력이 열리도록
+            try {
+              e.currentTarget.showPicker?.();
+            } catch {
+              // showPicker 미지원 브라우저는 기본 동작
+            }
+          }}
+          className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
+        />
+      </div>
+    </div>
+  );
 }
 
 // 아래 영역으로 이동하는 버튼: 영역 이름 + 대표 가격 한 줄
@@ -47,14 +100,27 @@ export default function CalculatorCard({
   days,
   people,
   quote,
+  startDate,
+  minDate,
   onCityChange,
+  onStartDateChange,
   onDaysChange,
   onPeopleChange,
   onGoTelecom,
   onGoTransport,
 }: Props) {
   const destinationId = useId();
+  const startId = useId();
+  const endId = useId();
   const { telecom, transport } = quote;
+  const endDate = startDate ? addDaysIso(startDate, days - 1) : null;
+
+  // 오는 날을 고르면 일정(일수)이 바뀜. 비교 가능한 범위(2~14일)로 맞춤
+  const changeEnd = (iso: string) => {
+    if (!startDate || !iso) return;
+    const next = diffDaysIso(startDate, iso) + 1;
+    onDaysChange(Math.min(TRIP_LIMITS.maxDays, Math.max(TRIP_LIMITS.minDays, next)));
+  };
 
   return (
     <div className="rounded-3xl border border-line bg-white p-5 shadow-xl shadow-black/5 sm:p-7">
@@ -89,28 +155,38 @@ export default function CalculatorCard({
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Stepper
-            label="인원"
-            value={people}
-            valueText={`${people}명`}
-            min={TRIP_LIMITS.minPeople}
-            max={TRIP_LIMITS.maxPeople}
-            onChange={onPeopleChange}
-            decreaseLabel="인원 줄이기"
-            increaseLabel="인원 늘리기"
-          />
-          <Stepper
-            label="일정"
-            value={days}
-            valueText={formatNightsDays(days)}
-            min={TRIP_LIMITS.minDays}
-            max={TRIP_LIMITS.maxDays}
-            onChange={onDaysChange}
-            decreaseLabel="일정 줄이기"
-            increaseLabel="일정 늘리기"
-          />
-        </div>
+        <fieldset>
+          <legend className="text-sm font-semibold text-ink-sub">
+            일정 <span className="font-bold text-ink">· {formatNightsDays(days)}</span>
+          </legend>
+          {/* 좁은 화면은 위아래로: 날짜·요일이 잘리지 않게 */}
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            <DateField id={startId} label="가는 날" value={startDate} min={minDate ?? undefined} onChange={onStartDateChange} />
+            <DateField
+              id={endId}
+              label="오는 날"
+              value={endDate}
+              min={startDate ? addDaysIso(startDate, TRIP_LIMITS.minDays - 1) : undefined}
+              max={startDate ? addDaysIso(startDate, TRIP_LIMITS.maxDays - 1) : undefined}
+              disabled={!startDate}
+              onChange={changeEnd}
+            />
+          </div>
+          <p className="mt-1.5 text-xs text-ink-sub">
+            {TRIP_LIMITS.maxDays - 1}박 {TRIP_LIMITS.maxDays}일까지 비교할 수 있어요.
+          </p>
+        </fieldset>
+
+        <Stepper
+          label="인원"
+          value={people}
+          valueText={`${people}명`}
+          min={TRIP_LIMITS.minPeople}
+          max={TRIP_LIMITS.maxPeople}
+          onChange={onPeopleChange}
+          decreaseLabel="인원 줄이기"
+          increaseLabel="인원 늘리기"
+        />
       </div>
 
       <div className="mt-6 grid gap-3">

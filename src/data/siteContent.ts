@@ -8,8 +8,8 @@ import { PRODUCT_REGIONS, type ProductRegion } from "@/data/products";
 export const BUSINESS_INFO = {
   companyName: "(입력 필요)",
   ceo: "(입력 필요)",
-  address: "(입력 필요)",
-  phone: "(입력 필요)",
+  address: "서울시 중구 세종대로 20길 15 건설회관",
+  phone: "02-722-7167",
   email: "(입력 필요)",
   csHours: "운영시간 (입력 필요)",
   bizNumber: "(입력 필요)",
@@ -18,11 +18,19 @@ export const BUSINESS_INFO = {
   hostingProvider: "Cloudflare",
 };
 
+// 아직 실제 값을 넣지 않은 항목인지 (화면에는 채워진 항목만 노출)
+export const isFilled = (value: string) => value !== "" && !value.includes("입력 필요");
+
+// 문의 채널 (헤더·푸터·회사 소개의 '문의하기'가 연결되는 곳)
+export const CONTACT_CHANNELS = [
+  { key: "kakao", label: "카카오톡 오픈채팅", href: "https://open.kakao.com/o/sXpN0Acg" },
+  { key: "naver_talk", label: "네이버 톡톡", href: "https://talk.naver.com/w5ytyh" },
+] as const;
+
 // 공식 SNS·채널 — 주소를 넣은 항목만 푸터에 노출 (빈 문자열이면 숨김)
 export const SOCIAL_LINKS: { label: string; href: string }[] = [
-  { label: "카카오톡 채널", href: "" },
+  { label: "네이버 블로그", href: "https://blog.naver.com/serotravel" },
   { label: "인스타그램", href: "" },
-  { label: "네이버 블로그", href: "" },
   { label: "유튜브", href: "" },
 ];
 

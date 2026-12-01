@@ -36,6 +36,9 @@ export function addDaysIso(iso: string, n: number): string {
   return toIso(dt);
 }
 
+// 두 날짜 사이 일수 (b - a)
+export const diffDaysIso = (a: string, b: string) => Math.round((toUtc(b).getTime() - toUtc(a).getTime()) / 86_400_000);
+
 // "12월 5일 (토)"
 export function formatDepartureDate(iso: string): string {
   const dt = toUtc(iso);

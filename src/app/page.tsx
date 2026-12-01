@@ -3,7 +3,6 @@ import { SITE_NAME, SITE_TAGLINE } from "@/data/japanData";
 import SiteHeader from "@/components/site/SiteHeader";
 import SiteFooter from "@/components/site/SiteFooter";
 import TripPlanner from "@/components/landing/TripPlanner";
-import PriceMethodSection from "@/components/landing/PriceMethodSection";
 import TipsFaqSection from "@/components/landing/TipsFaqSection";
 
 export const metadata: Metadata = {
@@ -39,9 +38,7 @@ export default function HomePage() {
             description:
               "여행지·인원·일정만 넣으면 eSIM 요금제는 판매처별 가격순으로, 현지 이동은 대중교통·렌터카 1인 금액으로 바로 보여드려요.",
           }}
-        >
-          <PriceMethodSection />
-        </TripPlanner>
+        />
         <TipsFaqSection />
       </main>
       <SiteFooter />

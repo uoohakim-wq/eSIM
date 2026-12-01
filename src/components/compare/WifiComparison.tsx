@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { ArrowRight, SearchX, Wifi } from "lucide-react";
-import { PICKUP_LABELS, WIFI_PLANS, WIFI_PROVIDERS } from "@/data/wifiPlans";
+import { PICKUP_LABELS, WIFI_PLANS } from "@/data/wifiPlans";
 import { DATA_NEED_OPTIONS, describeData, type DataNeed } from "@/lib/esim";
 import { matchWifiPlans, type WifiMatch } from "@/lib/wifi";
 import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
@@ -92,10 +92,6 @@ export default function WifiComparison({ citySlug, days, people, dataNeed, roami
         <h2 id="esim-title" className="mt-2 break-keep text-3xl font-black tracking-tight text-ink sm:text-4xl">
           판매처별 포켓 와이파이, 가격순으로
         </h2>
-        <p className="mt-3 break-keep text-ink-sub">
-          판매처 {WIFI_PROVIDERS.length}곳 · 요금제 {WIFI_PLANS.length}개를 1대 대여료 가격순으로 보여드려요. 1대를 일행이 나눠
-          쓰면 1인 금액이 내려가요.
-        </p>
 
         <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
           <TelecomTypeSwitch value="wifi" onChange={onTelecomTypeChange} />

@@ -5,6 +5,7 @@ import { INHOUSE_LINKS, isPlaceholderUrl } from "@/data/siteContent";
 import { INHOUSE_ENABLED } from "@/data/products";
 import TrackedLink from "@/components/ui/TrackedLink";
 import HeaderHeightVar from "@/components/site/HeaderHeightVar";
+import ContactMenu from "@/components/site/ContactMenu";
 
 // 상단 메뉴: 각 항목은 별도 페이지 (페이지 안 섹션 이동은 SectionDock 플로팅 버튼이 담당)
 export const NAV_PAGES = [
@@ -48,7 +49,11 @@ export default function SiteHeader({ current }: Props) {
           <ul className="flex items-center gap-1">
             {pages.map((p) => (
               <li key={p.key}>
-                <Link href={p.href} aria-current={current === p.key ? "page" : undefined} className={linkClass(current === p.key)}>
+                <Link
+                  href={p.href}
+                  aria-current={current === p.key ? "page" : undefined}
+                  className={linkClass(current === p.key)}
+                >
                   {p.label}
                   {p.soon && (
                     <span className="ml-1 rounded-full bg-surface-alt px-1.5 py-0.5 text-[10px] font-bold text-ink-sub">
@@ -61,25 +66,30 @@ export default function SiteHeader({ current }: Props) {
           </ul>
         </nav>
 
-        {INHOUSE_ENABLED && !isPlaceholderUrl(INHOUSE_LINKS.quote) && (
-          <TrackedLink
-            href={INHOUSE_LINKS.quote}
-            target="_blank"
-            rel="noopener noreferrer"
-            event="inhouse_click"
-            eventParams={{ type: "quote", placement: "header" }}
-            className="shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
-          >
-            맞춤 견적 받기
-          </TrackedLink>
-        )}
+        <div className="flex shrink-0 items-center gap-2">
+          <ContactMenu />
+          {INHOUSE_ENABLED && !isPlaceholderUrl(INHOUSE_LINKS.quote) && (
+            <TrackedLink
+              href={INHOUSE_LINKS.quote}
+              target="_blank"
+              rel="noopener noreferrer"
+              event="inhouse_click"
+              eventParams={{ type: "quote", placement: "header" }}
+              className="shrink-0 rounded-full bg-brand px-4 py-2 text-sm font-bold text-white transition hover:bg-brand-hover"
+            >
+              맞춤 견적 받기
+            </TrackedLink>
+          )}
+        </div>
       </div>
 
       {/* 모바일: 메뉴를 숨기지 않고 균등 칸으로 제공 */}
       <nav aria-label="주요 메뉴 (모바일)" className="border-t border-line-soft md:hidden">
         <ul
           className="mx-auto grid max-w-6xl gap-1 px-2 py-1"
-          style={{ gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))` }}
+          style={{
+            gridTemplateColumns: `repeat(${pages.length}, minmax(0, 1fr))`,
+          }}
         >
           {pages.map((p) => (
             <li key={p.key}>

@@ -14,6 +14,8 @@ import {
 import { quoteTrip, type TelecomType } from "@/lib/calc";
 import { DATA_NEED_OPTIONS, DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
+import { addDaysIso } from "@/lib/departures";
+import { useTodayIso } from "@/lib/useClientValue";
 import CalculatorCard from "@/components/landing/CalculatorCard";
 import EsimComparison from "@/components/compare/EsimComparison";
 import WifiComparison from "@/components/compare/WifiComparison";
@@ -60,6 +62,10 @@ function dockSections(hasTips: boolean): DockSection[] {
 export default function TripPlanner({ initialCitySlug, initialDays, hero, children, hasTipsSection = false }: Props) {
   const [citySlug, setCitySlug] = useState(initialCitySlug);
   const [days, setDays] = useState(initialDays);
+  // 가는 날: 고르기 전에는 오늘 + 2주를 기본값으로 (오늘 날짜는 하이드레이션 후에 알 수 있음)
+  const today = useTodayIso();
+  const [pickedStart, setPickedStart] = useState<string | null>(null);
+  const startDate = pickedStart ?? (today ? addDaysIso(today, 14) : null);
   const [people, setPeople] = useState(2);
   const [telecomType, setTelecomType] = useState<TelecomType>("esim");
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
@@ -145,7 +151,10 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               days={days}
               people={people}
               quote={quote}
+              startDate={startDate}
+              minDate={today}
               onCityChange={changeCity}
+              onStartDateChange={setPickedStart}
               onDaysChange={setDays}
               onPeopleChange={setPeople}
               onGoTelecom={() => goToCompare("esim", "calculator")}
@@ -182,7 +191,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
 
       <AdSlot slot={AD_SLOTS.afterTelecom} className="bg-white" />
 
-      <RentalComparison city={city} days={days} people={people} transport={quote.transport} />
+      <RentalComparison city={city} days={days} people={people} startDate={startDate} transport={quote.transport} />
 
       {children}
 

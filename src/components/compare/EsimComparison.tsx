@@ -7,13 +7,12 @@ import {
   DATA_NEED_OPTIONS,
   DEFAULT_FILTERS,
   ESIM_PLAN_COUNT,
-  ESIM_PROVIDER_COUNT,
   describeData,
   matchEsimPlans,
   type PlanFilters,
   type PlanMatch,
 } from "@/lib/esim";
-import { formatNightsDays, formatWon } from "@/lib/format";
+import { formatWon } from "@/lib/format";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -150,11 +149,6 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
         <h2 id="esim-title" className="mt-2 break-keep text-3xl font-black tracking-tight text-ink sm:text-4xl">
           판매처별 eSIM 요금제, 가격순으로
         </h2>
-        <p className="mt-3 break-keep text-ink-sub">
-          {ESIM_PROVIDER_COUNT > 0
-            ? `판매처 ${ESIM_PROVIDER_COUNT}곳 · 요금제 ${ESIM_PLAN_COUNT}개를 조건에 맞게 1인 가격순으로 보여드려요.`
-            : "판매처별 요금표를 준비하고 있어요."}
-        </p>
 
         {/* ── 조건 ── */}
         <div className="mt-8 space-y-5 rounded-3xl border border-line bg-white p-5 sm:p-6">
@@ -222,15 +216,12 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
                 </span>
               </p>
             </div>
-            <p className="mt-3 px-1 text-xs text-ink-sub">
-              {formatNightsDays(days)} · 1인 가격
-              {roamingPerPerson > matches[0].price && (
-                <>
-                  {" · "}통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
-                  <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
-                </>
-              )}
-            </p>
+            {roamingPerPerson > matches[0].price && (
+              <p className="mt-3 px-1 text-xs text-ink-sub">
+                1위가 통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
+                <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
+              </p>
+            )}
             {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
             {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (
               <p className="mt-1 px-1 text-xs text-ink-sub">※ 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
