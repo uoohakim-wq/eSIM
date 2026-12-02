@@ -5,6 +5,7 @@ import { ArrowRight, Baby, CarFront, ChevronDown, IdCard, KeyRound, ShieldCheck,
 import { FX_JPY_KRW, RENTAL_RATES, type CityData } from "@/data/japanData";
 import { RENTAL_AIRPORTS, companyOffers, getRentalLinks } from "@/lib/rental";
 import { RENTAL_COMPANIES_CHECKED_AT } from "@/data/rentalCompanies";
+import { RENTAL_MARKET } from "@/data/rentalMarket";
 import { addDaysIso, formatDepartureDate } from "@/lib/departures";
 import { TRANSIT_PASSES } from "@/data/transitPasses";
 import type { TripQuote } from "@/lib/calc";
@@ -102,6 +103,7 @@ export default function RentalComparison({ city, days, people, startDate, transp
   const rentalPerPerson = cheapest ? roundTo10(cheapest.totalKrw / people) : transport.rentalPerPerson;
   const transitCheaper = transport.transitPerPerson <= rentalPerPerson;
   const passes = TRANSIT_PASSES[city.slug] ?? [];
+  const market = airport ? RENTAL_MARKET.airports[airport.iata] : undefined;
 
   return (
     <section id="rental" aria-labelledby="rental-title" className="-scroll-mt-14 bg-white">
@@ -171,6 +173,30 @@ export default function RentalComparison({ city, days, people, startDate, transp
                 )}
               </div>
             </div>
+
+            {/* 참고 시세: 실시간이 아니라 대표 일정으로 조사한 공항별 최저가 */}
+            {market && (
+              <div className="mt-4 rounded-2xl bg-white px-4 py-3">
+                <p className="text-xs font-semibold text-ink-sub">
+                  참고 시세 · 1일 최저
+                </p>
+                <dl className="mt-2 grid grid-cols-2 gap-2">
+                  <div className={`rounded-xl px-3 py-2 ${car.seats <= 5 ? "bg-brand-tint" : "bg-surface-alt"}`}>
+                    <dt className="text-xs text-ink-sub">5인승 이하</dt>
+                    <dd className="text-base font-black tabular-nums text-ink">{formatWon(market.upTo5PerDay)}~</dd>
+                  </div>
+                  <div className={`rounded-xl px-3 py-2 ${car.seats > 5 ? "bg-brand-tint" : "bg-surface-alt"}`}>
+                    <dt className="text-xs text-ink-sub">6인승 이상</dt>
+                    <dd className="text-base font-black tabular-nums text-ink">{formatWon(market.sixPlusPerDay)}~</dd>
+                  </div>
+                </dl>
+                <p className="mt-2 break-keep text-xs text-ink-sub">
+                  최저가 예: {market.cheapest.model} · {market.cheapest.supplier}. {RENTAL_MARKET.source}에서 {RENTAL_MARKET.tripLabel}{" "}
+                  일정으로 조사한 값이에요({RENTAL_MARKET.surveyedAt}). 할인이 포함될 수 있고 날짜·재고에 따라 달라요. 고른 날짜의 실제
+                  가격은 아래에서 확인하세요.
+                </p>
+              </div>
+            )}
 
             <ul className="mt-5 grid gap-3 sm:grid-cols-2">
               {links.map((link) => (
