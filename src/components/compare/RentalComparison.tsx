@@ -26,8 +26,16 @@ interface Props {
 
 // 일본 렌터카 필수 체크 (사실 정보만)
 const CHECKLIST = [
-  { icon: IdCard, title: "국제운전면허증", body: "한국 운전면허증만으로는 운전할 수 없어요. 출국 전 국제운전면허증을 발급받으세요." },
-  { icon: ShieldCheck, title: "면책 보험 · NOC", body: "기본 면책 외에 사고 시 영업 손실 보상(NOC)까지 보장되는 옵션인지 확인하세요." },
+  {
+    icon: IdCard,
+    title: "국제운전면허증",
+    body: "한국 운전면허증만으로는 운전할 수 없어요. 출국 전 국제운전면허증을 발급받으세요.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "면책 보험 · NOC",
+    body: "기본 면책 외에 사고 시 영업 손실 보상(NOC)까지 보장되는 옵션인지 확인하세요.",
+  },
   { icon: Baby, title: "어린이 카시트", body: "6세 미만 어린이는 카시트 착용이 의무예요. 예약 시 함께 신청하세요." },
   { icon: KeyRound, title: "ETC 카드", body: "고속도로를 탄다면 ETC 카드를 빌리면 톨게이트를 정차 없이 통과할 수 있어요." },
 ];
@@ -54,7 +62,9 @@ function TransportCard({
   cheaper: boolean;
 }) {
   return (
-    <div className={`flex flex-col rounded-2xl border bg-white p-5 ${cheaper ? "border-brand ring-1 ring-brand" : "border-line"}`}>
+    <div
+      className={`flex flex-col rounded-2xl border bg-white p-5 ${cheaper ? "border-brand ring-1 ring-brand" : "border-line"}`}
+    >
       <p className="flex flex-wrap items-center gap-2 font-bold text-ink">
         <span aria-hidden className="text-brand-deep">
           {icon}
@@ -103,107 +113,19 @@ export default function RentalComparison({ city, days, people, startDate, transp
         <h2 id="rental-title" className="mt-2 break-keep text-3xl font-black tracking-tight text-ink sm:text-4xl">
           {city.name} 대중교통 vs 렌터카
         </h2>
-        <SearchGate phase={phase} onSearch={onSearch} idleTitle="대중교통·렌터카 비용을 찾아볼까요?" loadingText="대중교통 요금과 렌터카 시세를 계산하고 있어요…" adSlot={AD_SLOTS.rentalSearch}>
+        <SearchGate
+          phase={phase}
+          onSearch={onSearch}
+          idleTitle="대중교통·렌터카 비용을 찾아볼까요?"
+          loadingText="대중교통 요금과 렌터카 시세를 계산하고 있어요…"
+          adSlot={AD_SLOTS.rentalSearch}
+        >
           <p className="mt-3 break-keep text-ink-sub">
             {formatNightsDays(days)} · {people}명 기준 1인 금액이에요.
           </p>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <TransportCard
-              icon={<TrainFront className="size-5" />}
-              title="대중교통 · 패스"
-              perPerson={transport.transitPerPerson}
-              cheaper={transitCheaper}
-              detail={`공항 왕복 ${formatNumber(transport.transit.airportRoundTripJpy)}엔 + ${city.transit.pass.name} ${transport.transit.passDays}일 ${formatNumber(transport.transit.passJpy)}엔`}
-              note={city.transit.note}
-              action={
-                // 운영사 공식 안내 페이지 (제휴 링크 아님)
-                <TrackedLink
-                  href={city.transit.pass.url}
-                  target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  event="affiliate_click"
-                  eventParams={{ ...eventBase, button_type: "transit_pass", is_affiliate: false }}
-                  className="inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
-                >
-                  {city.transit.pass.name} 공식 안내
-                  <ArrowRight className="size-4" aria-hidden />
-                </TrackedLink>
-              }
-            />
-            <TransportCard
-              icon={<CarFront className="size-5" />}
-              title={`렌터카 · ${car.label} ${car.seats}인승`}
-              perPerson={rentalPerPerson}
-              cheaper={!transitCheaper}
-              detail={`1대 ${rentalDays}일 ${formatWon(rentalTotal)} ÷ ${people}명${cheapest ? ` · ${cheapest.company.name} 공식 정가` : ""}`}
-            />
-          </div>
-
-          {/* ── 회사별 공식 요금 (eSIM 목록처럼 가격순) ── */}
-          {offers.length > 0 && (
-            <div className="mt-6">
-              <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
-                <CarFront className="size-5 text-brand-deep" aria-hidden />
-                렌터카 회사별 공식 요금
-              </h3>
-              <p className="mt-1 break-keep text-sm text-ink-sub">
-                {car.label}({car.seats}인승) · {rentalDays}일 대여 · 면책보상 포함 · 1대 가격순
-              </p>
-              <ol className="mt-3 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
-                {offers.map((o, i) => (
-                  <li key={o.company.key} className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${i === 0 ? "bg-brand-tint" : ""}`}>
-                    <span
-                      className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
-                        i === 0 ? "bg-brand-deep text-white" : "bg-surface-alt text-ink-sub"
-                      }`}
-                    >
-                      {i + 1}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <p className="break-keep text-sm font-bold text-ink">
-                        {o.company.name} <span className="font-semibold text-ink-sub">· {o.tariff.className}</span>
-                      </p>
-                      <p className="mt-0.5 break-keep text-xs tabular-nums text-ink-sub">
-                        24시간 {formatNumber(o.first24h)}엔{rentalDays > 1 && ` + 추가 ${rentalDays - 1}일 × ${formatNumber(o.extraDay)}엔`} + 면책보상{" "}
-                        {formatNumber(o.cdwJpy)}엔 = {formatNumber(o.totalJpy)}엔
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
-                      <span>
-                        <RollingNumber value={o.totalKrw} className="text-base font-black text-ink" />
-                        {people > 1 && (
-                          <span className="block text-[11px] tabular-nums text-ink-sub">
-                            1인 <RollingNumber value={roundTo10(o.totalKrw / people)} />
-                          </span>
-                        )}
-                      </span>
-                      <TrackedLink
-                        href={o.link}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow"
-                        event="affiliate_click"
-                        eventParams={{ ...eventBase, button_type: "rental_company", provider: o.company.key, rank: i + 1, is_affiliate: false }}
-                        aria-label={`${o.company.name} 공식 예약 페이지 (새 창)`}
-                        className="inline-flex items-center gap-0.5 rounded-full border border-brand px-3 py-1.5 text-xs font-bold text-brand-deep transition hover:bg-brand-tint"
-                      >
-                        공식 예약
-                        <ArrowRight className="size-3.5" aria-hidden />
-                      </TrackedLink>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-2 break-keep text-xs leading-relaxed text-ink-sub">
-                ※ 각 회사 한국어(외국 면허) 사이트의 통상기 공식 정가예요({RENTAL_COMPANIES_CHECKED_AT} 확인
-                {city.slug === "tokyo" && offers.some((o) => o.company.key === "toyota") && ", 토요타는 도쿄 23구·나리타 영업소 요금"}). 성수기·지역 요금과 인터넷 할인은 반영되지 않아
-                실제 예약가는 다를 수 있어요. 타임즈 카 렌탈은 공식 요금을 확인하지 못해 뺐어요.
-              </p>
-            </div>
-          )}
-
           {/* ── 렌터카 실시간 가격 ── */}
-          <div className="mt-6 rounded-3xl border border-line bg-surface-alt p-5 sm:p-6">
+          <div className="mt-8 rounded-3xl border border-brand bg-surface-alt p-5 ring-1 ring-brand sm:p-6">
             <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
               <CarFront className="size-5 text-brand-deep" aria-hidden />
               렌터카 실시간 가격
@@ -226,7 +148,12 @@ export default function RentalComparison({ city, days, people, startDate, transp
                     <label htmlFor={airportId} className="text-sm font-semibold text-ink-sub">
                       대여 장소
                     </label>
-                    <select id={airportId} value={airport?.iata ?? ""} onChange={(e) => setAirportIata(e.target.value)} className={FIELD_CLASS}>
+                    <select
+                      id={airportId}
+                      value={airport?.iata ?? ""}
+                      onChange={(e) => setAirportIata(e.target.value)}
+                      className={FIELD_CLASS}
+                    >
                       {airports.map((a) => (
                         <option key={a.iata} value={a.iata}>
                           {a.label} ({a.iata})
@@ -274,11 +201,126 @@ export default function RentalComparison({ city, days, people, startDate, transp
             </ul>
           </div>
 
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <TransportCard
+              icon={<TrainFront className="size-5" />}
+              title="대중교통 · 패스"
+              perPerson={transport.transitPerPerson}
+              cheaper={transitCheaper}
+              detail={`공항 왕복 ${formatNumber(transport.transit.airportRoundTripJpy)}엔 + ${city.transit.pass.name} ${transport.transit.passDays}일 ${formatNumber(transport.transit.passJpy)}엔`}
+              note={city.transit.note}
+              action={
+                // 운영사 공식 안내 페이지 (제휴 링크 아님)
+                <TrackedLink
+                  href={city.transit.pass.url}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                  event="affiliate_click"
+                  eventParams={{ ...eventBase, button_type: "transit_pass", is_affiliate: false }}
+                  className="inline-flex items-center gap-1 rounded-full text-sm font-bold text-brand-deep underline-offset-4 hover:underline"
+                >
+                  {city.transit.pass.name} 공식 안내
+                  <ArrowRight className="size-4" aria-hidden />
+                </TrackedLink>
+              }
+            />
+            <TransportCard
+              icon={<CarFront className="size-5" />}
+              title={`렌터카 · ${car.label} ${car.seats}인승`}
+              perPerson={rentalPerPerson}
+              cheaper={!transitCheaper}
+              detail={`1대 ${rentalDays}일 ${formatWon(rentalTotal)} ÷ ${people}명${cheapest ? ` · ${cheapest.company.name} 공식 정가` : ""}`}
+            />
+          </div>
+
+          {/* ── 회사별 공식 정가: 참고용, 접어 둠 ── */}
+          {offers.length > 0 && (
+            <details className="group mt-6 rounded-2xl border border-line [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 font-bold text-ink">
+                렌터카 회사별 공식 정가 (참고)
+                <ChevronDown
+                  className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  aria-hidden
+                />
+              </summary>
+              <div className="px-5 pb-5">
+                <p className="break-keep text-sm text-ink-sub">
+                  {car.label}({car.seats}인승) · {rentalDays}일 대여 · 면책보상 포함 · 1대 가격순
+                </p>
+                <ol className="mt-3 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
+                  {offers.map((o, i) => (
+                    <li
+                      key={o.company.key}
+                      className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${i === 0 ? "bg-brand-tint" : ""}`}
+                    >
+                      <span
+                        className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                          i === 0 ? "bg-brand-deep text-white" : "bg-surface-alt text-ink-sub"
+                        }`}
+                      >
+                        {i + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="break-keep text-sm font-bold text-ink">
+                          {o.company.name} <span className="font-semibold text-ink-sub">· {o.tariff.className}</span>
+                        </p>
+                        <p className="mt-0.5 break-keep text-xs tabular-nums text-ink-sub">
+                          24시간 {formatNumber(o.first24h)}엔
+                          {rentalDays > 1 && ` + 추가 ${rentalDays - 1}일 × ${formatNumber(o.extraDay)}엔`} + 면책보상{" "}
+                          {formatNumber(o.cdwJpy)}엔 = {formatNumber(o.totalJpy)}엔
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+                        <span>
+                          <RollingNumber value={o.totalKrw} className="text-base font-black text-ink" />
+                          {people > 1 && (
+                            <span className="block text-[11px] tabular-nums text-ink-sub">
+                              1인 <RollingNumber value={roundTo10(o.totalKrw / people)} />
+                            </span>
+                          )}
+                        </span>
+                        <TrackedLink
+                          href={o.link}
+                          target="_blank"
+                          rel="noopener noreferrer nofollow"
+                          event="affiliate_click"
+                          eventParams={{
+                            ...eventBase,
+                            button_type: "rental_company",
+                            provider: o.company.key,
+                            rank: i + 1,
+                            is_affiliate: false,
+                          }}
+                          aria-label={`${o.company.name} 공식 예약 페이지 (새 창)`}
+                          className="inline-flex items-center gap-0.5 rounded-full border border-brand px-3 py-1.5 text-xs font-bold text-brand-deep transition hover:bg-brand-tint"
+                        >
+                          공식 예약
+                          <ArrowRight className="size-3.5" aria-hidden />
+                        </TrackedLink>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+                <p className="mt-2 break-keep text-xs leading-relaxed text-ink-sub">
+                  ※ 각 회사 한국어(외국 면허) 사이트의 통상기 공식 정가예요({RENTAL_COMPANIES_CHECKED_AT} 확인
+                  {city.slug === "tokyo" &&
+                    offers.some((o) => o.company.key === "toyota") &&
+                    ", 토요타는 도쿄 23구·나리타 영업소 요금"}
+                  ). 성수기·지역 요금과 인터넷 할인은 반영되지 않아 실제 예약가는 다를 수 있어요. 타임즈 카 렌탈은 공식 요금을
+                  확인하지 못해 뺐어요.
+                </p>
+              </div>
+            </details>
+          )}
+
           {/* ── 필수 체크: 필요한 사람만 펼쳐 보도록 접어 둠 ── */}
           <details className="group mt-6 rounded-2xl border border-line [&_summary::-webkit-details-marker]:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 font-bold text-ink">
               일본 렌터카 예약 전 체크 {CHECKLIST.length}가지
-              <ChevronDown className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+              <ChevronDown
+                className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                aria-hidden
+              />
             </summary>
             <ul className="grid gap-3 px-5 pb-5 sm:grid-cols-2">
               {CHECKLIST.map(({ icon: Icon, title, body }) => (
@@ -298,7 +340,10 @@ export default function RentalComparison({ city, days, people, startDate, transp
             <details className="group mt-3 rounded-2xl border border-line [&_summary::-webkit-details-marker]:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-2xl px-5 py-4 font-bold text-ink">
                 {city.name} 대중교통 · 패스 종류
-                <ChevronDown className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+                <ChevronDown
+                  className="size-5 shrink-0 text-ink-sub transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  aria-hidden
+                />
               </summary>
               <dl className="divide-y divide-line-soft px-5 pb-3">
                 {passes.map((p) => (
@@ -312,9 +357,10 @@ export default function RentalComparison({ city, days, people, startDate, transp
           )}
 
           <p className="mt-6 text-xs leading-relaxed text-ink-sub">
-            ※ 대중교통은 운영사 공식 요금이에요. 엔화는 {FX_JPY_KRW.source}(100엔 {FX_JPY_KRW.per100}원, {FX_JPY_KRW.checkedAt})로 환산했어요.
-            {!cheapest && ` 렌터카는 ${RENTAL_RATES.basis} 기준 참고값이에요(${RENTAL_RATES.checkedAt} 확인).`} 렌터카 실제 가격은 위
-            실시간 검색에서 확인하세요.
+            ※ 대중교통은 운영사 공식 요금이에요. 엔화는 {FX_JPY_KRW.source}(100엔 {FX_JPY_KRW.per100}원, {FX_JPY_KRW.checkedAt})로
+            환산했어요.
+            {!cheapest && ` 렌터카는 ${RENTAL_RATES.basis} 기준 참고값이에요(${RENTAL_RATES.checkedAt} 확인).`} 렌터카 실제 가격은
+            위 실시간 검색에서 확인하세요.
           </p>
         </SearchGate>
       </div>
