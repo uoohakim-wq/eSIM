@@ -66,6 +66,10 @@ const isValidDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
 // 도착일 10:00 대여 → 출국일 10:00 반납 기준 (판매처 화면에서 시간 변경 가능)
 export const rentalDaysForTrip = (tripDays: number) => Math.max(1, tripDays - 1);
 
+import { RENTAL_COMPANIES, type RentalCompany, type RentalTariff } from "@/data/rentalCompanies";
+import type { RentalCarClassKey } from "@/data/japanData";
+import { jpyToKrw } from "@/lib/transit";
+
 // Skyscanner 렌터카 리퍼럴 딥링크 (developers.skyscanner.net/docs/referrals/cars-parameters)
 // 필수: pickupPlace(IATA), pickupTime, dropoffTime("YYYY-MM-DDTHH:MM") / ko-KR·KR·KRW 값은 Localisation 문서로 재확인 권장
 function skyscannerUrl(iata: string, pickupDate: string, tripDays: number, mediaPartnerId: string): string {
@@ -130,4 +134,44 @@ export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupD
   }
 
   return links;
+}
+
+// ── 회사별 공식 요금 비교 (통상기 정가) ─────────────────────────────────────
+// 합계 = 처음 24시간 + (대여일 - 1) × 추가 24시간 + 면책보상 × 대여일 (요금에 포함된 회사는 더하지 않음)
+export interface CompanyOffer {
+  company: RentalCompany;
+  tariff: RentalTariff;
+  first24h: number;
+  extraDay: number;
+  baseJpy: number;
+  cdwJpy: number;
+  totalJpy: number;
+  totalKrw: number;
+  link: string; // 해당 공항 영업소(한국어) 또는 한국어 사이트
+}
+
+export function companyOffers(citySlug: string, classKey: RentalCarClassKey, rentalDays: number, airportIata?: string): CompanyOffer[] {
+  const offers: CompanyOffer[] = [];
+  for (const company of RENTAL_COMPANIES) {
+    const tariff = company.tariffs[classKey];
+    if (!tariff) continue;
+    // 도쿄: 도쿄 전용 요금이 있으면 그 값, 확인 못 했으면(null) 제외
+    if (citySlug === "tokyo" && tariff.tokyo === null) continue;
+    const rate = citySlug === "tokyo" && tariff.tokyo ? tariff.tokyo : tariff;
+    const baseJpy = rate.first24h + Math.max(0, rentalDays - 1) * rate.extraDay;
+    const cdwJpy = tariff.cdwIncluded ? 0 : tariff.cdwPerDay * rentalDays;
+    const totalJpy = baseJpy + cdwJpy;
+    offers.push({
+      company,
+      tariff,
+      first24h: rate.first24h,
+      extraDay: rate.extraDay,
+      baseJpy,
+      cdwJpy,
+      totalJpy,
+      totalKrw: jpyToKrw(totalJpy),
+      link: (airportIata && company.airportPages[airportIata]) || company.koreanSiteUrl,
+    });
+  }
+  return offers.sort((a, b) => a.totalJpy - b.totalJpy);
 }

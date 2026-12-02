@@ -3,11 +3,12 @@
 import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, Baby, CarFront, ChevronDown, IdCard, KeyRound, ShieldCheck, TrainFront } from "lucide-react";
 import { FX_JPY_KRW, RENTAL_RATES, type CityData } from "@/data/japanData";
-import { RENTAL_AIRPORTS, getRentalLinks } from "@/lib/rental";
+import { RENTAL_AIRPORTS, companyOffers, getRentalLinks } from "@/lib/rental";
+import { RENTAL_COMPANIES_CHECKED_AT } from "@/data/rentalCompanies";
 import { addDaysIso, formatDepartureDate } from "@/lib/departures";
 import { TRANSIT_PASSES } from "@/data/transitPasses";
 import type { TripQuote } from "@/lib/calc";
-import { formatNightsDays, formatNumber, formatWon } from "@/lib/format";
+import { formatNightsDays, formatNumber, formatWon, roundTo10 } from "@/lib/format";
 import TrackedLink from "@/components/ui/TrackedLink";
 import SearchGate, { type SearchPhase } from "@/components/compare/SearchGate";
 import { AD_SLOTS } from "@/lib/adsense";
@@ -84,7 +85,12 @@ export default function RentalComparison({ city, days, people, startDate, transp
   const pickup = startDate ? formatDepartureDate(startDate) : null;
   const dropoff = startDate ? formatDepartureDate(addDaysIso(startDate, rentalDays)) : null;
   const eventBase = { city: city.slug, days, people, placement: "rental_section", car_class: car.key };
-  const transitCheaper = transport.transitPerPerson <= transport.rentalPerPerson;
+  // 회사별 공식 정가(통상기, 면책보상 포함) 가격순. 확인된 회사가 없으면 기존 참고값 사용
+  const offers = companyOffers(city.slug, car.key, rentalDays, airport?.iata);
+  const cheapest = offers[0];
+  const rentalTotal = cheapest ? cheapest.totalKrw : transport.carTotal;
+  const rentalPerPerson = cheapest ? roundTo10(cheapest.totalKrw / people) : transport.rentalPerPerson;
+  const transitCheaper = transport.transitPerPerson <= rentalPerPerson;
   const passes = TRANSIT_PASSES[city.slug] ?? [];
 
   return (
@@ -128,11 +134,73 @@ export default function RentalComparison({ city, days, people, startDate, transp
             <TransportCard
               icon={<CarFront className="size-5" />}
               title={`렌터카 · ${car.label} ${car.seats}인승`}
-              perPerson={transport.rentalPerPerson}
+              perPerson={rentalPerPerson}
               cheaper={!transitCheaper}
-              detail={`1대 ${rentalDays}일 ${formatWon(transport.carTotal)} ÷ ${people}명`}
+              detail={`1대 ${rentalDays}일 ${formatWon(rentalTotal)} ÷ ${people}명${cheapest ? ` · ${cheapest.company.name} 공식 정가` : ""}`}
             />
           </div>
+
+          {/* ── 회사별 공식 요금 (eSIM 목록처럼 가격순) ── */}
+          {offers.length > 0 && (
+            <div className="mt-6">
+              <h3 className="flex items-center gap-2 text-lg font-bold text-ink">
+                <CarFront className="size-5 text-brand-deep" aria-hidden />
+                렌터카 회사별 공식 요금
+              </h3>
+              <p className="mt-1 break-keep text-sm text-ink-sub">
+                {car.label}({car.seats}인승) · {rentalDays}일 대여 · 면책보상 포함 · 1대 가격순
+              </p>
+              <ol className="mt-3 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
+                {offers.map((o, i) => (
+                  <li key={o.company.key} className={`flex items-start gap-3 px-4 py-3.5 sm:px-5 ${i === 0 ? "bg-brand-tint" : ""}`}>
+                    <span
+                      className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+                        i === 0 ? "bg-brand-deep text-white" : "bg-surface-alt text-ink-sub"
+                      }`}
+                    >
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="break-keep text-sm font-bold text-ink">
+                        {o.company.name} <span className="font-semibold text-ink-sub">· {o.tariff.className}</span>
+                      </p>
+                      <p className="mt-0.5 break-keep text-xs tabular-nums text-ink-sub">
+                        24시간 {formatNumber(o.first24h)}엔{rentalDays > 1 && ` + 추가 ${rentalDays - 1}일 × ${formatNumber(o.extraDay)}엔`} + 면책보상{" "}
+                        {formatNumber(o.cdwJpy)}엔 = {formatNumber(o.totalJpy)}엔
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1.5 text-right">
+                      <span>
+                        <RollingNumber value={o.totalKrw} className="text-base font-black text-ink" />
+                        {people > 1 && (
+                          <span className="block text-[11px] tabular-nums text-ink-sub">
+                            1인 <RollingNumber value={roundTo10(o.totalKrw / people)} />
+                          </span>
+                        )}
+                      </span>
+                      <TrackedLink
+                        href={o.link}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        event="affiliate_click"
+                        eventParams={{ ...eventBase, button_type: "rental_company", provider: o.company.key, rank: i + 1, is_affiliate: false }}
+                        aria-label={`${o.company.name} 공식 예약 페이지 (새 창)`}
+                        className="inline-flex items-center gap-0.5 rounded-full border border-brand px-3 py-1.5 text-xs font-bold text-brand-deep transition hover:bg-brand-tint"
+                      >
+                        공식 예약
+                        <ArrowRight className="size-3.5" aria-hidden />
+                      </TrackedLink>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-2 break-keep text-xs leading-relaxed text-ink-sub">
+                ※ 각 회사 한국어(외국 면허) 사이트의 통상기 공식 정가예요({RENTAL_COMPANIES_CHECKED_AT} 확인
+                {city.slug === "tokyo" && offers.some((o) => o.company.key === "toyota") && ", 토요타는 도쿄 23구·나리타 영업소 요금"}). 성수기·지역 요금과 인터넷 할인은 반영되지 않아
+                실제 예약가는 다를 수 있어요. 타임즈 카 렌탈은 공식 요금을 확인하지 못해 뺐어요.
+              </p>
+            </div>
+          )}
 
           {/* ── 렌터카 실시간 가격 ── */}
           <div className="mt-6 rounded-3xl border border-line bg-surface-alt p-5 sm:p-6">
@@ -244,9 +312,9 @@ export default function RentalComparison({ city, days, people, startDate, transp
           )}
 
           <p className="mt-6 text-xs leading-relaxed text-ink-sub">
-            ※ 대중교통은 운영사 공식 요금, 렌터카는 {RENTAL_RATES.basis} 기준 참고값이에요(엔화는 {FX_JPY_KRW.source} 100엔{" "}
-            {FX_JPY_KRW.per100}원, {RENTAL_RATES.checkedAt} 확인).{city.rentalFactor.note && ` ${city.rentalFactor.note}.`} 온라인 예약가는 이보다
-            낮은 경우가 많고 성수기에는 올라가요. 실제 가격은 위 실시간 검색에서 확인하세요.
+            ※ 대중교통은 운영사 공식 요금이에요. 엔화는 {FX_JPY_KRW.source}(100엔 {FX_JPY_KRW.per100}원, {FX_JPY_KRW.checkedAt})로 환산했어요.
+            {!cheapest && ` 렌터카는 ${RENTAL_RATES.basis} 기준 참고값이에요(${RENTAL_RATES.checkedAt} 확인).`} 렌터카 실제 가격은 위
+            실시간 검색에서 확인하세요.
           </p>
         </SearchGate>
       </div>
