@@ -2,7 +2,7 @@
 // 실시간 가격은 제휴사 공식 검색 화면에서 확인 (크롤링 없음).
 // 페이지 안에 가격을 직접 띄우는 공식 위젯은 없음 → 가격 API(Skyscanner 등)는 트래픽 요건 충족 후 검토.
 
-export type RentalPartnerKey = "skyscanner" | "discovercars" | "tripcom";
+export type RentalPartnerKey = "skyscanner" | "discovercars" | "klook" | "tripcom";
 
 export interface RentalAirport {
   iata: string;
@@ -39,8 +39,16 @@ export const RENTAL_AFFILIATE = {
   discoverCarsAid: "uoohakim",
   // 특정 지점만 대시보드 Landing Page Generator 링크로 덮어쓸 때 (키: "도시:IATA", 예: "okinawa:OKA")
   discoverCars: {} as Partial<Record<string, string>>,
-  // Trip.com Link Builder로 변환한 링크 (키 형식 동일)
-  tripCom: {} as Partial<Record<string, string>>,
+  // Trip.com 제휴 값 (대시보드 링크가 넘겨주는 Allianceid·SID). 공항·날짜를 넣어 검색 주소를 직접 만듦
+  tripCom: { allianceId: "11571211", sid: "337444192", sub3: "D21752530" },
+  // Klook 제휴 단축 링크 (도시 렌터카 페이지, 한국어·원화) — 키: 도시 slug
+  klook: {
+    tokyo: "https://affiliate.klook.com/sl/zCK6WIl",
+    osaka: "https://affiliate.klook.com/sl/1RwaQND",
+    fukuoka: "https://affiliate.klook.com/sl/GCsaLv4",
+    okinawa: "https://affiliate.klook.com/sl/LZqf09j",
+    sapporo: "https://affiliate.klook.com/sl/1Z8MVU6",
+  } as Partial<Record<string, string>>,
 };
 
 export interface RentalLink {
@@ -94,6 +102,25 @@ const discoverCarsUrl = (path: string) => {
   return `https://www.discovercars.com/ko${path}?${params.toString()}`;
 };
 
+// Trip.com 렌터카 검색 주소 (날짜 형식: "YYYY/MM/DD HH:mm", 확인 2026-12-02)
+function tripComUrl(iata: string, pickupDate: string | null, tripDays: number): string {
+  const params = new URLSearchParams({ pcode: iata, rcode: iata });
+  if (pickupDate) {
+    const slash = (iso: string) => iso.replace(/-/g, "/");
+    params.set("ptime", `${slash(pickupDate)} 10:00`);
+    params.set("rtime", `${slash(addDays(pickupDate, rentalDaysForTrip(tripDays)))} 10:00`);
+  }
+  const { allianceId, sid, sub3 } = RENTAL_AFFILIATE.tripCom;
+  params.set("Allianceid", allianceId);
+  params.set("SID", sid);
+  params.set("trip_sub1", iata);
+  params.set("trip_sub3", sub3);
+  params.set("curr", "KRW");
+  params.set("locale", "ko-KR");
+  // 공백은 %20으로 (확인한 형식과 동일하게)
+  return `https://kr.trip.com/carhire/online/list/?${params.toString().replace(/\+/g, "%20")}`;
+}
+
 export const skyscannerEnabled = () => RENTAL_AFFILIATE.skyscannerMediaPartnerId !== "";
 
 export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupDate: string, tripDays: number): RentalLink[] {
@@ -121,17 +148,30 @@ export function getRentalLinks(citySlug: string, airport: RentalAirport, pickupD
     datePrefilled: false,
   });
 
-  if (airport.tripComPath) {
-    const tripAffiliate = RENTAL_AFFILIATE.tripCom[key];
+  // Klook: 도시 단위 페이지 (토요타·닛폰·오릭스·타임즈 등 일본 대형사를 한국어로 예약)
+  const klookLink = RENTAL_AFFILIATE.klook[citySlug];
+  if (klookLink) {
     links.push({
-      partner: "tripcom",
-      name: "Trip.com",
-      note: "타임즈·오릭스·닛산 등 일본 업체 포함",
-      href: tripAffiliate ?? `https://www.trip.com${airport.tripComPath}`,
-      isAffiliate: Boolean(tripAffiliate),
+      partner: "klook",
+      name: "Klook",
+      note: "토요타·닛폰·오릭스·타임즈 등 한국어 예약",
+      href: klookLink,
+      isAffiliate: true,
       datePrefilled: false,
     });
   }
+
+  // Trip.com: 공항 단위 제휴 링크가 있는 공항만 (없으면 확인된 공식 지점 페이지가 있을 때만)
+  // Trip.com: 모든 공항, 고른 날짜(도착일 10:00 대여 → 출국일 10:00 반납)를 채운 한국어·원화 검색
+  const tripDates = isValidDate(pickupDate);
+  links.push({
+    partner: "tripcom",
+    name: "Trip.com",
+    note: tripDates ? "고른 날짜로 바로 검색 · 일본 업체 포함" : "타임즈·오릭스·닛산 등 일본 업체 포함",
+    href: tripComUrl(airport.iata, tripDates ? pickupDate : null, tripDays),
+    isAffiliate: true,
+    datePrefilled: tripDates,
+  });
 
   return links;
 }
