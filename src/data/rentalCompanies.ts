@@ -35,13 +35,14 @@ export const RENTAL_COMPANIES: RentalCompany[] = [
     name: "오릭스 렌터카",
     priceUrl: "https://car.orix.co.jp/price/price_compact.html",
     koreanSiteUrl: "https://car.orix.co.jp/kr/",
+    // 영업소가 지정된 예약(날짜 선택) 단계. 날짜는 주소로 넘길 수 없음(일회용 보안값) — 2026-12-02 확인
     airportPages: {
-      HND: "https://car.orix.co.jp/kr/search_airports/?airports_pk=19",
-      NRT: "https://car.orix.co.jp/kr/search_airports/?airports_pk=18",
-      KIX: "https://car.orix.co.jp/kr/search_airports/?airports_pk=27",
-      FUK: "https://car.orix.co.jp/kr/search_airports/?airports_pk=41",
-      OKA: "https://car.orix.co.jp/kr/search_airports/?airports_pk=55",
-      CTS: "https://car.orix.co.jp/kr/search_airports/?airports_pk=1",
+      HND: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=265&return_shops_pk=265",
+      NRT: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=1529&return_shops_pk=1529",
+      KIX: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=566&return_shops_pk=566",
+      FUK: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=1199&return_shops_pk=1199",
+      OKA: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=777&return_shops_pk=777",
+      CTS: "https://car.orix.co.jp/kr/orderdates/?start_shops_pk=1&return_shops_pk=1",
     },
     tariffs: {
       kei: { className: "KSS (왜건R·데이즈 등)", seats: 4, first24h: 8250, extraDay: 6160, cdwPerDay: 1100, cdwIncluded: false },
@@ -94,7 +95,15 @@ export const RENTAL_COMPANIES: RentalCompany[] = [
     name: "토요타 렌터카",
     priceUrl: "https://rent.toyota.co.jp/ko/pricelist_minicompact.aspx",
     koreanSiteUrl: "https://rent.toyota.co.jp/ko/",
-    airportPages: {}, // 공항 영업소 고정 주소 없음(검색 폼 방식) → 한국어 사이트로 연결
+    // 영업소가 맨 위에 놓인 예약 첫 단계 (날짜는 주소로 넘길 수 없음) — 2026-12-02 확인
+    airportPages: {
+      HND: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=63601&eShop=046",
+      NRT: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=63601&eShop=035",
+      KIX: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=65302&eShop=400",
+      FUK: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=68101&eShop=013",
+      OKA: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=69101&eShop=001",
+      CTS: "https://rent.toyota.co.jp/ko/reservation/index01.aspx?shopMode=0&rShop=61201&eShop=002",
+    },
     // 경차: C0 클래스가 경차인지 공식 표기가 없어 제외
     tariffs: {
       compact: {

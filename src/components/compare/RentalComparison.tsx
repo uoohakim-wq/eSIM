@@ -247,6 +247,15 @@ export default function RentalComparison({ city, days, people, startDate, transp
                 <p className="break-keep text-sm text-ink-sub">
                   {car.label}({car.seats}인승) · {rentalDays}일 대여 · 면책보상 포함 · 1대 가격순
                 </p>
+                {/* 공식 사이트는 날짜를 주소로 넘길 수 없음 → 이동 후 고를 날짜를 미리 안내 */}
+                {pickup && dropoff && (
+                  <p className="mt-2 rounded-xl bg-surface-alt px-3 py-2 text-xs text-ink-sub">
+                    공식 예약은 이동한 뒤 날짜를 직접 골라요:{" "}
+                    <strong className="font-bold text-ink">
+                      {pickup} 10:00 → {dropoff} 10:00
+                    </strong>
+                  </p>
+                )}
                 <ol className="mt-3 divide-y divide-line-soft overflow-hidden rounded-2xl border border-line bg-white">
                   {offers.map((o, i) => (
                     <li
