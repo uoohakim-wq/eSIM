@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-02 01:14",
+ "generatedAt": "2026-12-03 00:10",
  "sources": {
   "rokebi": {
    "status": "ok",
-   "fetchedAt": "2026-12-02 01:14",
+   "fetchedAt": "2026-12-03 00:10",
    "plans": [
     {
      "provider": "로밍도깨비",
@@ -2693,7 +2693,7 @@
   },
   "dosirak": {
    "status": "ok",
-   "fetchedAt": "2026-12-02 01:14",
+   "fetchedAt": "2026-12-03 00:10",
    "plans": [
     {
      "provider": "도시락eSIM",
@@ -9938,7 +9938,7 @@
   },
   "maaltalk": {
    "status": "ok",
-   "fetchedAt": "2026-12-02 01:14",
+   "fetchedAt": "2026-12-03 00:11",
    "plans": [
     {
      "provider": "말톡",
@@ -10299,6 +10299,546 @@
      "listKRW": 71100,
      "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
      "sourceName": "일본 KDDI 5G 무제한 26일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 1,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 2000,
+     "listKRW": 2000,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 1일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 2,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 4300,
+     "listKRW": 4300,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 2일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 3,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 6300,
+     "listKRW": 6300,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 3일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 4,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 8400,
+     "listKRW": 8400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 4일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 5,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 10400,
+     "listKRW": 10400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 5일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 6,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 12400,
+     "listKRW": 12400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 6일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 7,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 14400,
+     "listKRW": 14400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 7일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 8,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 16500,
+     "listKRW": 16500,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 8일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 9,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 18500,
+     "listKRW": 18500,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 9일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 10,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 20500,
+     "listKRW": 20500,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 10일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 11,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 22400,
+     "listKRW": 22400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 11일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 12,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 24300,
+     "listKRW": 24300,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 12일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 13,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 26400,
+     "listKRW": 26400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 13일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 14,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 28400,
+     "listKRW": 28400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 14일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 15,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 30400,
+     "listKRW": 30400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 15일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 16,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 32400,
+     "listKRW": 32400,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 16일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 17,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 34300,
+     "listKRW": 34300,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 17일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 18,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 36200,
+     "listKRW": 36200,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 18일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 19,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 38200,
+     "listKRW": 38200,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 19일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 20,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 40100,
+     "listKRW": 40100,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 20일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 21,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 42100,
+     "listKRW": 42100,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 21일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 22,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 44100,
+     "listKRW": 44100,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 22일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 23,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 46000,
+     "listKRW": 46000,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 23일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 24,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 48000,
+     "listKRW": 48000,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 24일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 25,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 50000,
+     "listKRW": 50000,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 25일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 26,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 51900,
+     "listKRW": 51900,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 26일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 27,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 53900,
+     "listKRW": 53900,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 27일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 28,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 55800,
+     "listKRW": 55800,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 28일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 29,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 57700,
+     "listKRW": 57700,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 29일 (옵션 선택)"
+    },
+    {
+     "provider": "말톡",
+     "seriesKey": "maaltalk-5G 도코모 완전 무제한",
+     "label": "5G 도코모 완전 무제한",
+     "days": 30,
+     "data": {
+      "kind": "unlimited",
+      "note": null
+     },
+     "networks": [
+      "docomo"
+     ],
+     "hotspot": null,
+     "priceKRW": 59700,
+     "listKRW": 59700,
+     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
+     "sourceName": "일본 Docomo 5G 데이터 무제한 30일 (옵션 선택)"
     },
     {
      "provider": "말톡",
@@ -12813,690 +13353,6 @@
      "listKRW": 79500,
      "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
      "sourceName": "일본Softbank 5G 데이터 무제한 30일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 0.5GB",
-     "label": "도코모 매일 0.5GB",
-     "days": 1,
-     "data": {
-      "kind": "daily",
-      "gb": 0.5,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 1600,
-     "listKRW": 1600,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 500MB 1일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 0.5GB",
-     "label": "도코모 매일 0.5GB",
-     "days": 10,
-     "data": {
-      "kind": "daily",
-      "gb": 0.5,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 8200,
-     "listKRW": 8200,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 500MB 10일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 0.5GB",
-     "label": "도코모 매일 0.5GB",
-     "days": 20,
-     "data": {
-      "kind": "daily",
-      "gb": 0.5,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 15200,
-     "listKRW": 15200,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 500MB 20일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 0.5GB",
-     "label": "도코모 매일 0.5GB",
-     "days": 30,
-     "data": {
-      "kind": "daily",
-      "gb": 0.5,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 22300,
-     "listKRW": 22300,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 500MB 30일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 1,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 4500,
-     "listKRW": 4500,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 1일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 3,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 11300,
-     "listKRW": 11300,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 3일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 5,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 18500,
-     "listKRW": 18500,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 5일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 7,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 25600,
-     "listKRW": 25600,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 7일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 10,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 35900,
-     "listKRW": 35900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 10일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 15,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 53400,
-     "listKRW": 53400,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 15일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 20,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 70900,
-     "listKRW": 70900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 20일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 10GB",
-     "label": "도코모 매일 10GB",
-     "days": 30,
-     "data": {
-      "kind": "daily",
-      "gb": 10,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 106100,
-     "listKRW": 106100,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 10GB 30일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 1,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 2000,
-     "listKRW": 2000,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 1일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 3,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 4000,
-     "listKRW": 4000,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 3일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 5,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 6000,
-     "listKRW": 6000,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 5일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 7,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 7900,
-     "listKRW": 7900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 7일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 10,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 10700,
-     "listKRW": 10700,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 10일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 15,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 15200,
-     "listKRW": 15200,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 15일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 20,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 20100,
-     "listKRW": 20100,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 20일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 1GB",
-     "label": "도코모 매일 1GB",
-     "days": 30,
-     "data": {
-      "kind": "daily",
-      "gb": 1,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 29800,
-     "listKRW": 29800,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 1GB 30일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 1,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 2600,
-     "listKRW": 2600,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 1일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 3,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 6300,
-     "listKRW": 6300,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 3일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 5,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 9800,
-     "listKRW": 9800,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 5일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 7,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 13300,
-     "listKRW": 13300,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 7일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 10,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 18500,
-     "listKRW": 18500,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 10일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 15,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 27200,
-     "listKRW": 27200,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 15일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 20,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 35900,
-     "listKRW": 35900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 20일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 2GB",
-     "label": "도코모 매일 2GB",
-     "days": 30,
-     "data": {
-      "kind": "daily",
-      "gb": 2,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 53400,
-     "listKRW": 53400,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 2GB 30일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 1,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 3300,
-     "listKRW": 3300,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 1일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 3,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 8200,
-     "listKRW": 8200,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 3일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 5,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 13000,
-     "listKRW": 13000,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 5일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 7,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 17800,
-     "listKRW": 17800,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 7일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 10,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 24900,
-     "listKRW": 24900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 10일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 15,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 36900,
-     "listKRW": 36900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 15일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 20,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 48900,
-     "listKRW": 48900,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 20일 (옵션 선택)"
-    },
-    {
-     "provider": "말톡",
-     "seriesKey": "maaltalk-도코모 매일 3GB",
-     "label": "도코모 매일 3GB",
-     "days": 30,
-     "data": {
-      "kind": "daily",
-      "gb": 3,
-      "afterCap": null
-     },
-     "networks": [
-      "docomo"
-     ],
-     "hotspot": null,
-     "priceKRW": 72500,
-     "listKRW": 72500,
-     "url": "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265",
-     "sourceName": "일본 Docomo 매일 3GB 30일 (옵션 선택)"
     },
     {
      "provider": "말톡",
