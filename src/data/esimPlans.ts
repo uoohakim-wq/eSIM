@@ -295,8 +295,9 @@ const autoSources = Object.values((autoPrices as { sources: Record<string, AutoS
   (s) => s.plans.length > 0,
 );
 
-// 자동 수집 요금제에 붙이는 다른 판매 채널 (수동 확인, 주 1회 — 수집 대상 아님)
-// 도시락eSIM 쿠팡 트래블: '로컬망'(KDDI 표기 없음) = 로컬 소프트뱅크. 20% 즉시할인 적용가가 공식몰 가격과 같음
+// 자동 수집 요금제에 붙이는 다른 판매 채널 (수동 확인 — 수집 대상 아님)
+// 도시락eSIM 쿠팡 트래블: '로컬망'(KDDI 표기 없음) = 로컬 소프트뱅크. 20% 즉시할인 적용가 (2026-12-03 상품 페이지 옵션 목록 확인)
+// 2~6일은 공식몰과 같고, 7일 이상은 공식몰보다 30~80원 쌈
 const dosirakCoupang = (optionLabel: string, prices: ChannelDayPrices): ChannelSpec => ({
   channel: "coupang",
   url: PROVIDER_LINKS.dosirakCoupang.url,
@@ -306,17 +307,37 @@ const dosirakCoupang = (optionLabel: string, prices: ChannelDayPrices): ChannelS
   checkedAt: "2026-12-03",
   optionName: (days) => `일본 ${optionLabel} 로컬망 ${days}일권`,
 });
+// [2일, 3일, …, 14일] 가격 → 일수별 가격표
+const days2to14 = (amounts: number[]): ChannelDayPrices => amounts.map((amount, i) => [i + 2, amount]);
 const AUTO_CHANNELS: Record<string, ChannelSpec[]> = {
-  "dosirak-로컬 소프트뱅크 매일 1GB": [dosirakCoupang("매일 1GB", [[3, 2080], [4, 2560], [5, 3200]])],
-  "dosirak-로컬 소프트뱅크 매일 2GB": [dosirakCoupang("매일 2GB", [[3, 3440], [4, 4400], [5, 5280]])],
-  "dosirak-로컬 소프트뱅크 매일 3GB": [dosirakCoupang("매일 3GB", [[3, 4720], [4, 6160], [5, 7840]])],
-  "dosirak-로컬 소프트뱅크 완전 무제한": [dosirakCoupang("무제한", [[3, 7920], [4, 10240], [5, 12560]])],
+  "dosirak-로컬 소프트뱅크 매일 1GB": [
+    dosirakCoupang("매일 1GB", days2to14([1520, 2080, 2560, 3200, 3680, 5170, 5770, 6600, 7500, 8100, 8850, 9370, 9900])),
+  ],
+  "dosirak-로컬 소프트뱅크 매일 2GB": [
+    dosirakCoupang("매일 2GB", days2to14([2400, 3440, 4400, 5280, 6240, 9150, 10270, 11470, 12600, 13800, 15150, 16200, 17400])),
+  ],
+  "dosirak-로컬 소프트뱅크 매일 3GB": [
+    dosirakCoupang("매일 3GB", days2to14([3360, 4720, 6160, 7840, 9200, 13200, 15000, 16870, 18600, 20170, 21970, 23700, 25650])),
+  ],
+  "dosirak-로컬 소프트뱅크 매일 5GB": [
+    dosirakCoupang("매일 5GB", days2to14([4240, 6160, 7920, 9920, 12000, 17170, 19350, 21750, 24450, 27070, 29550, 32100, 34270])),
+  ],
+  "dosirak-로컬 소프트뱅크 완전 무제한": [
+    dosirakCoupang("무제한", days2to14([7600, 7920, 10240, 12560, 14320, 20770, 23770, 27370, 30750, 35250, 39070, 43650, 45000])),
+  ],
 };
+
+// 수동 채널 가격은 확인 후 7일이 지나면 숨김 (할인 종료 등으로 틀린 가격이 남지 않게).
+// 기준 시각은 가장 최근 자동 수집 시각 → 빌드·브라우저 모두 같은 결과
+const CHANNEL_MAX_AGE_DAYS = 7;
+const LATEST_AUTO_DATE = autoSources.map((s) => s.fetchedAt?.slice(0, 10)).filter(Boolean).sort().at(-1) ?? null;
+const isFreshChannel = (checkedAt: string) =>
+  !LATEST_AUTO_DATE || (Date.parse(LATEST_AUTO_DATE) - Date.parse(checkedAt)) / 86_400_000 <= CHANNEL_MAX_AGE_DAYS;
 
 function channelOffers(seriesKey: string, days: number): PlanOffer[] {
   return (AUTO_CHANNELS[seriesKey] ?? []).flatMap((c) => {
     const hit = c.prices.find(([d]) => d === days);
-    if (!hit) return [];
+    if (!hit || !isFreshChannel(c.checkedAt)) return [];
     return [
       {
         channel: c.channel,
