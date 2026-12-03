@@ -34,6 +34,7 @@ export interface PlanOffer {
   isAffiliate: boolean;
   checkedAt: string; // YYYY-MM-DD
   promo: boolean; // 기간 한정 할인가 여부
+  optionName?: string; // 상품 링크가 다른 옵션으로 열릴 때, 판매 페이지에서 골라야 할 옵션 이름
 }
 
 export interface TelecomPlan {
@@ -68,6 +69,8 @@ const PROVIDER_LINKS = {
   rokebi: { url: "https://www.rokebi.com/store", isAffiliate: false },
   // 쿠팡 파트너스 링크 (쿠팡 트래블 상품, 옵션 지정 링크 → 링크 옵션 가격과 아래 가격이 같아야 함)
   theblankCoupang4d: { url: "https://link.coupang.com/a/i68C0euuVU", isAffiliate: true },
+  // 도시락eSIM 쿠팡 트래블 상품 링크 (첫 옵션 '매일 500MB 로컬망 1일권'으로 열림 → 화면에 고를 옵션 이름 안내)
+  dosirakCoupang: { url: "https://link.coupang.com/a/jaT0LZsbZI", isAffiliate: true },
   maaltalk: { url: "https://store.maaltalk.com/goods/goods_view.php?goodsNo=1000000265", isAffiliate: false },
   skt: { url: "https://m.tworld.co.kr/product/roaming/fee-info", isAffiliate: false },
   kt: { url: "https://m.globalroaming.kt.com/product/data/main", isAffiliate: false },
@@ -100,6 +103,7 @@ export interface ChannelSpec {
   prices: ChannelDayPrices;
   promoDays?: number[];
   checkedAt: string;
+  optionName?: (days: number) => string; // 상품 링크일 때 판매 페이지 옵션 이름
 }
 
 // [일수, 가격, 그 일수 옵션 전용 링크(없으면 ChannelSpec.url)]
@@ -136,6 +140,7 @@ function series(spec: SeriesSpec, prices: DayPrices, channels: ChannelSpec[] = [
         isAffiliate: c.isAffiliate,
         checkedAt: c.checkedAt,
         promo: c.promoDays?.includes(days) ?? false,
+        optionName: c.optionName?.(days),
       });
     }
     return {
@@ -290,6 +295,43 @@ const autoSources = Object.values((autoPrices as { sources: Record<string, AutoS
   (s) => s.plans.length > 0,
 );
 
+// 자동 수집 요금제에 붙이는 다른 판매 채널 (수동 확인, 주 1회 — 수집 대상 아님)
+// 도시락eSIM 쿠팡 트래블: '로컬망'(KDDI 표기 없음) = 로컬 소프트뱅크. 20% 즉시할인 적용가가 공식몰 가격과 같음
+const dosirakCoupang = (optionLabel: string, prices: ChannelDayPrices): ChannelSpec => ({
+  channel: "coupang",
+  url: PROVIDER_LINKS.dosirakCoupang.url,
+  isAffiliate: true,
+  prices,
+  promoDays: prices.map(([d]) => d),
+  checkedAt: "2026-12-03",
+  optionName: (days) => `일본 ${optionLabel} 로컬망 ${days}일권`,
+});
+const AUTO_CHANNELS: Record<string, ChannelSpec[]> = {
+  "dosirak-로컬 소프트뱅크 매일 1GB": [dosirakCoupang("매일 1GB", [[3, 2080], [4, 2560], [5, 3200]])],
+  "dosirak-로컬 소프트뱅크 매일 2GB": [dosirakCoupang("매일 2GB", [[3, 3440], [4, 4400], [5, 5280]])],
+  "dosirak-로컬 소프트뱅크 매일 3GB": [dosirakCoupang("매일 3GB", [[3, 4720], [4, 6160], [5, 7840]])],
+  "dosirak-로컬 소프트뱅크 완전 무제한": [dosirakCoupang("무제한", [[3, 7920], [4, 10240], [5, 12560]])],
+};
+
+function channelOffers(seriesKey: string, days: number): PlanOffer[] {
+  return (AUTO_CHANNELS[seriesKey] ?? []).flatMap((c) => {
+    const hit = c.prices.find(([d]) => d === days);
+    if (!hit) return [];
+    return [
+      {
+        channel: c.channel,
+        priceKRW: hit[1],
+        originalPrice: null,
+        url: hit[2] ?? c.url,
+        isAffiliate: c.isAffiliate,
+        checkedAt: c.checkedAt,
+        promo: c.promoDays?.includes(days) ?? false,
+        optionName: c.optionName?.(days),
+      },
+    ];
+  });
+}
+
 const AUTO_ESIM_PLANS: TelecomPlan[] = autoSources.flatMap((source) =>
   source.plans.map((p) => ({
     id: `${p.seriesKey}-${p.days}d`,
@@ -312,6 +354,7 @@ const AUTO_ESIM_PLANS: TelecomPlan[] = autoSources.flatMap((source) =>
         checkedAt: source.fetchedAt ?? "",
         promo: p.priceKRW < p.listKRW,
       },
+      ...channelOffers(p.seriesKey, p.days),
     ],
   })),
 );
@@ -376,11 +419,15 @@ export const ROAMING_PLANS: TelecomPlan[] = [
 export const offerTripPrice = (plan: TelecomPlan, offer: PlanOffer, days: number) =>
   plan.dailyRate ? offer.priceKRW * days : offer.priceKRW;
 
-// 가장 싼 채널 순으로 정렬한 가격 목록 (동률이면 공식몰 → 쿠팡 → 네이버 순)
+// 가장 싼 채널 순으로 정렬한 가격 목록
+// 동률이면 제휴 채널 우선(구매자 부담은 같음) → 공식몰 → 쿠팡 → 네이버 순. 요금제 순위는 가격으로만 정함
 const CHANNEL_ORDER: ChannelKey[] = ["direct", "coupang", "naver"];
 export const sortedOffers = (plan: TelecomPlan) =>
   [...plan.offers].sort(
-    (a, b) => a.priceKRW - b.priceKRW || CHANNEL_ORDER.indexOf(a.channel) - CHANNEL_ORDER.indexOf(b.channel),
+    (a, b) =>
+      a.priceKRW - b.priceKRW ||
+      Number(b.isAffiliate) - Number(a.isAffiliate) ||
+      CHANNEL_ORDER.indexOf(a.channel) - CHANNEL_ORDER.indexOf(b.channel),
   );
 
 export const coversTrip = (plan: TelecomPlan, days: number) => plan.dailyRate || plan.validityDays >= days;

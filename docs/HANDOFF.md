@@ -69,7 +69,7 @@
 | Klook | 승인. 도시별 단축 링크 5개(aid 146064, 한국어·KRW 도시 렌터카 페이지) | `src/lib/rental.ts` |
 | Trip.com | 승인. Allianceid 11571211 / SID 337444192 / trip_sub3 D21752530로 공항·날짜 딥링크를 직접 생성 | `src/lib/rental.ts` `tripComUrl` |
 | Travelpayouts | Airalo·Saily 제휴 링크 | `src/data/esimPlans.ts` |
-| 쿠팡 파트너스 | 가입 완료, 최종 승인 대기. 더블랭크 4일 무제한 9,820원 링크. 심사용 주소 `/tokyo/4days?data=unlimited#esim` | `esimPlans.ts` |
+| 쿠팡 파트너스 | 가입 완료, 최종 승인 대기. 더블랭크 4일 무제한 9,820원 링크. 도시락eSIM 쿠팡 트래블 상품 링크(로컬 소프트뱅크 1GB·2GB·3GB·무제한 3·4·5일, 공식몰과 같은 가격 → 동률이면 제휴 채널을 구매 버튼으로). 링크가 첫 옵션으로 열려 화면에 고를 옵션 이름을 안내. 말톡은 판매자가 파트너스 링크를 막음. 심사용 주소 `/tokyo/4days?data=unlimited#esim` | `esimPlans.ts` (`AUTO_CHANNELS`) |
 | AdSense | 사이트 검토 중(준비 중). ads.txt 승인됨. 게시자 ID `ca-pub-3025747717864404` | `src/lib/adsense.ts` |
 | AdSense 광고 단위 | **미설정**: 승인 후 `AD_SLOTS.esimSearch`, `AD_SLOTS.rentalSearch`에 data-ad-slot 숫자 입력 | `src/lib/adsense.ts` |
 | GA4 | 연결됨 `G-WWRK868RN2`(실시간 이벤트 확인). 이벤트: affiliate_click, compare_search, contact_click, share_click, telecom_switch, inhouse_click | `src/app/layout.tsx`, `src/lib/analytics.ts` |
@@ -101,7 +101,7 @@
 | 항목 | 주기 | 방법 |
 |---|---|---|
 | eSIM 가격(로밍도깨비·도시락·말톡) | 자동 3시간 | GitHub Actions |
-| 수동 eSIM 요금(Airalo·Holafly·Nomad 등, 쿠팡) | 주 1회 권장 | `src/data/esimPlans.ts` 확인일 갱신 |
+| 수동 eSIM 요금(Airalo·Holafly·Nomad 등, 쿠팡) | 주 1회 권장 | `src/data/esimPlans.ts` 확인일 갱신. 도시락 쿠팡 가격은 즉시할인(20%) 적용가라 할인 종료 여부를 꼭 확인(`AUTO_CHANNELS`) |
 | 렌터카 회사별 공식 정가 | 월 1회 | 각사 **한국어(외국 면허) 사이트** 요금 확인 → `rentalCompanies.ts` (토요타·닛폰은 한국어 사이트가 일본 사이트보다 15~20% 비쌈, 면책보상 별도. 타임즈는 403 차단으로 미수록) |
 | 렌터카 참고 시세 | 월 1회 ("렌터카 시세 갱신") | Claude in Chrome으로 kr.trip.com 공항별 검색 결과를 **공항당 1회만** 열어 1일 최저가 기록 → `rentalMarket.ts`. CAPTCHA가 뜨면 건너뜀(우회 금지), 자동 반복 조회 금지 |
 | 환율 | 필요 시 | `FX_JPY_KRW`(japanData), `FX_USD_KRW`(esimPlans) |

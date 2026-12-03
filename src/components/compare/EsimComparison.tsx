@@ -96,6 +96,12 @@ function PlanRow({
           {offer.originalPrice && ` · US$${offer.originalPrice.amount} 환산`}
           {offer.checkedAt && ` · ${offer.checkedAt} 확인`}
         </p>
+        {/* 상품 링크가 다른 옵션으로 열리는 채널: 골라야 할 옵션 이름 안내 */}
+        {offer.optionName && (
+          <p className="mt-0.5 break-keep text-xs text-ink-sub">
+            {CHANNEL_LABELS[offer.channel]}에서 <strong className="font-semibold text-ink">{offer.optionName}</strong> 옵션 선택
+          </p>
+        )}
         {/* 같은 요금제의 다른 판매 채널 가격 */}
         {otherOffers.length > 0 && (
           <p className="mt-1 flex flex-wrap gap-x-3 text-xs">
@@ -118,7 +124,7 @@ function PlanRow({
       <div className="flex shrink-0 flex-col items-end gap-1.5">
         <RollingNumber value={price} className="text-base font-black text-ink" />
         <TrackedLink
-          hoverTitle={`${plan.provider} ${plan.name}`}
+          hoverTitle={offer.optionName ? `${plan.provider} · ${offer.optionName}` : `${plan.provider} ${plan.name}`}
           href={offer.url}
           target="_blank"
           rel={affiliateRel(offer.isAffiliate)}
