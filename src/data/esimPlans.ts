@@ -297,7 +297,7 @@ const autoSources = Object.values((autoPrices as { sources: Record<string, AutoS
 
 // 자동 수집 요금제에 붙이는 다른 판매 채널 (수동 확인 — 수집 대상 아님)
 // 도시락eSIM 쿠팡 트래블: '로컬망'(KDDI 표기 없음) = 로컬 소프트뱅크. 20% 즉시할인 적용가 (2026-12-03 상품 페이지 옵션 목록 확인)
-// 2~6일은 공식몰과 같고, 7일 이상은 공식몰보다 30~80원 쌈
+// 2~6일(매일 3GB는 2~7일)은 공식몰과 같고, 그 이상은 공식몰보다 10~70원 쌈
 const dosirakCoupang = (optionLabel: string, prices: ChannelDayPrices): ChannelSpec => ({
   channel: "coupang",
   url: PROVIDER_LINKS.dosirakCoupang.url,
