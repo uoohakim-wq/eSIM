@@ -101,7 +101,7 @@
 | 항목 | 주기 | 방법 |
 |---|---|---|
 | eSIM 가격(로밍도깨비·도시락·말톡) | 자동 3시간 | GitHub Actions |
-| 수동 eSIM 요금(Airalo·Holafly·Nomad 등, 쿠팡) | 주 1회 권장 | `src/data/esimPlans.ts` 확인일 갱신. 도시락 쿠팡 가격은 즉시할인(20%) 적용가라 할인 종료 여부를 꼭 확인(`AUTO_CHANNELS`). **확인일 7일이 지나면 쿠팡 가격은 자동으로 숨겨짐**(최근 자동 수집일 기준) → "쿠팡 가격 확인해줘"로 상품 페이지를 한 번 열어 옵션 목록을 읽고 checkedAt 갱신 |
+| 수동 eSIM 요금(Airalo·Holafly·Nomad 등, 쿠팡) | 주 1회 권장 | `src/data/esimPlans.ts` 확인일 갱신. 도시락 쿠팡 가격은 즉시할인(20%) 적용가라 할인 종료 여부를 꼭 확인(`AUTO_CHANNELS`). **확인일 7일이 지나면 쿠팡 가격은 자동으로 숨겨짐**(최근 자동 수집일 기준). 갱신은 루틴 `docs/routines/coupang-price-check.md` — 원래 PC는 Claude 앱 예약 작업 `coupang-price-check`(월·목 10:00)가 실행, 다른 PC에서는 이 문서로 예약 작업을 다시 만들거나 "쿠팡 가격 확인해줘"로 수동 실행 |
 | 렌터카 회사별 공식 정가 | 월 1회 | 각사 **한국어(외국 면허) 사이트** 요금 확인 → `rentalCompanies.ts` (토요타·닛폰은 한국어 사이트가 일본 사이트보다 15~20% 비쌈, 면책보상 별도. 타임즈는 403 차단으로 미수록) |
 | 렌터카 참고 시세 | 월 1회 ("렌터카 시세 갱신") | Claude in Chrome으로 kr.trip.com 공항별 검색 결과를 **공항당 1회만** 열어 1일 최저가 기록 → `rentalMarket.ts`. CAPTCHA가 뜨면 건너뜀(우회 금지), 자동 반복 조회 금지 |
 | 환율 | 필요 시 | `FX_JPY_KRW`(japanData), `FX_USD_KRW`(esimPlans) |
