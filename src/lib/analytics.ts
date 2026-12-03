@@ -6,9 +6,10 @@ declare global {
 
 export type AnalyticsParams = Record<string, string | number | boolean>;
 
-// GA4 커스텀 이벤트 (NEXT_PUBLIC_GA_ID 미설정 시 아무 동작 안 함)
+// GA4 커스텀 이벤트 (gtag가 없으면 아무 동작 안 함 — 광고 차단기 등)
 // - affiliate_click: { city, days, people, button_type, placement, (eSIM 목록) provider, plan_id, rank, is_affiliate }
-// - compare_cta:     { section: esim | rental, placement, city, days, people }
+// - compare_search:  { section: esim | rental, placement, city, days, people } (조회하기)
+// - contact_click:   { channel, placement } (문의하기)
 // - inhouse_click:   { type: quote | product_cta | product_open | booking, ... }
 export function trackEvent(name: string, params: AnalyticsParams = {}) {
   if (typeof window === "undefined" || typeof window.gtag !== "function") return;

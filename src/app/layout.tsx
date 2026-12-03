@@ -28,7 +28,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   const ADSENSE_ID = ADSENSE_CLIENT;
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID;           // 예: G-XXXXXXXXXX
+  // GA4 측정 ID는 페이지 소스에 공개되는 값이라 기본값으로 둠 (환경변수로 덮어쓰기 가능)
+  const GA_ID = process.env.NEXT_PUBLIC_GA_ID || "G-WWRK868RN2";
 
   return (
     <html lang="ko" data-scroll-behavior="smooth">
