@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Calculator, Check, Lightbulb, Package, Smartphone, TrainFront } from "lucide-react";
-import { CITIES } from "@/data/japanData";
+import { CITIES, TRIP_LIMITS } from "@/data/japanData";
 import { HERO_BADGES, type RegionFilter } from "@/data/siteContent";
 import {
   INCLUDE_OPTIONS,
@@ -15,7 +15,7 @@ import { quoteTrip, type TelecomType } from "@/lib/calc";
 import { DATA_NEED_OPTIONS, DEFAULT_FILTERS, type PlanFilters } from "@/lib/esim";
 import { trackEvent } from "@/lib/analytics";
 import { addDaysIso } from "@/lib/departures";
-import { useTodayIso } from "@/lib/useClientValue";
+import { parseIntInRange, useTodayIso } from "@/lib/useClientValue";
 import CalculatorCard from "@/components/landing/CalculatorCard";
 import EsimComparison from "@/components/compare/EsimComparison";
 import WifiComparison from "@/components/compare/WifiComparison";
@@ -72,13 +72,38 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
   const [telecomType, setTelecomType] = useState<TelecomType>("esim");
   const [esimFilters, setEsimFilters] = useState<PlanFilters>(DEFAULT_FILTERS);
 
-  // 공유용 주소: ?data=unlimited 처럼 데이터 조건을 미리 선택 (정적 페이지라 첫 렌더 후 적용)
+  // 공유 주소로 조건 복원: ?city=osaka&days=4&start=2027-01-13&people=3&data=daily2&telecom=wifi
+  // (정적 페이지라 첫 렌더 후 적용. 잘못된 값·지난 날짜는 무시)
   useEffect(() => {
-    const want = new URLSearchParams(window.location.search).get("data");
-    const option = DATA_NEED_OPTIONS.find((o) => o.key === want);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- URL 값은 브라우저에서만 읽을 수 있음
+    const q = new URLSearchParams(window.location.search);
+    /* eslint-disable react-hooks/set-state-in-effect -- URL 값은 브라우저에서만 읽을 수 있음 */
+    const option = DATA_NEED_OPTIONS.find((o) => o.key === q.get("data"));
     if (option) setEsimFilters((f) => ({ ...f, dataNeed: option.key }));
+    const sharedCity = CITIES.find((c) => c.slug === q.get("city"));
+    if (sharedCity) setCitySlug(sharedCity.slug);
+    const sharedDays = parseIntInRange(q.get("days"), TRIP_LIMITS.minDays, TRIP_LIMITS.maxDays);
+    if (sharedDays) setDays(sharedDays);
+    const sharedPeople = parseIntInRange(q.get("people"), TRIP_LIMITS.minPeople, TRIP_LIMITS.maxPeople);
+    if (sharedPeople) setPeople(sharedPeople);
+    const start = q.get("start");
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const todayIso = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    if (start && /^\d{4}-\d{2}-\d{2}$/.test(start) && !Number.isNaN(Date.parse(start)) && start >= todayIso) {
+      setPickedStart(start);
+    }
+    const telecom = q.get("telecom");
+    if (telecom === "esim" || telecom === "wifi") setTelecomType(telecom);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
+
+  // 지금 조건을 담은 공유 주소 (현재 페이지 경로 기준)
+  const shareUrl = () => {
+    const q = new URLSearchParams({ city: citySlug, days: String(days), people: String(people), data: esimFilters.dataNeed });
+    if (pickedStart) q.set("start", pickedStart);
+    if (telecomType !== "esim") q.set("telecom", telecomType);
+    return `${window.location.origin}${window.location.pathname}?${q.toString()}`;
+  };
   const [includeOptions, setIncludeOptions] = useState<IncludeOptions>(NO_OPTIONS);
   const city = CITIES.find((c) => c.slug === citySlug) ?? CITIES[0];
   const [regionFilter, setRegionFilter] = useState<RegionFilter>("all");
@@ -184,6 +209,7 @@ export default function TripPlanner({ initialCitySlug, initialDays, hero, childr
               onDaysChange={setDays}
               onPeopleChange={setPeople}
               onSearch={(section) => search(section, "calculator")}
+              getShareUrl={shareUrl}
             />
           </div>
         </div>

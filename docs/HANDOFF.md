@@ -48,13 +48,15 @@
 2. **조회하기를 누르면** 약 2.2초 "비교 중" 표시와 그 아래 광고 자리가 나오고, 그다음 결과가 펼쳐진다. 광고는 결과 뒤에도 같은 자리에 남는다.
    - 결과는 HTML에 들어 있고 화면에서만 접혀 있다(검색 노출용).
    - `#esim`, `#rental`, `?data=`로 들어오면 기다림 없이 바로 결과를 보여준다.
+   - **조건 공유하기:** 카드 아래 버튼. 휴대폰은 기본 공유 창, PC는 주소 복사. 주소 `?city=&days=&start=&people=&data=&telecom=`로 조건을 복원한다(지난 날짜·잘못된 값은 무시).
 3. **eSIM 영역**
    - 데이터 선택지: 하루 1GB·2GB·3GB·무제한.
    - 통신망·테더링은 접힌 상세 조건이고, 1~3위는 구매 버튼을 강조한다.
    - 쿠팡 상품이 보일 때는 목록 위에 쿠팡 필수 고지 문구를 띄운다.
+   - 2명 이상이고 포켓 와이파이 1대를 나눠 쓰는 게 eSIM 1위보다 싸면 안내 + 전환 버튼. 기기 데이터는 1인 데이터 × 인원(하루 3GB 초과 시 무제한)으로 본다(`sharedDataNeed`).
 4. **현지 이동 영역** (위에서부터)
    1. **렌터카 실시간 가격:** 날짜 안내, 대여 장소, 참고 시세(공항별 1일 최저), DiscoverCars·Klook·Trip.com 버튼. Trip.com은 고른 날짜를 채워 연결한다.
-   2. 대중교통 vs 렌터카 1인 금액 카드
+   2. 대중교통 vs 렌터카 1인 금액 카드. 렌터카는 **참고 시세(1일 최저 × 대여일)** 기준, 공식 정가는 보조 문구로 표시. 시세가 없는 공항만 공식 정가 → 기존 참고값 순으로 대체.
    3. 렌터카 회사별 공식 정가(참고, 접힘): 오릭스·닛산·닛폰·토요타
    4. 예약 전 체크 4가지 (접힘)
    5. 대중교통·패스 종류 (접힘)
@@ -70,7 +72,7 @@
 | 쿠팡 파트너스 | 가입 완료, 최종 승인 대기. 더블랭크 4일 무제한 9,820원 링크. 심사용 주소 `/tokyo/4days?data=unlimited#esim` | `esimPlans.ts` |
 | AdSense | 사이트 검토 중(준비 중). ads.txt 승인됨. 게시자 ID `ca-pub-3025747717864404` | `src/lib/adsense.ts` |
 | AdSense 광고 단위 | **미설정**: 승인 후 `AD_SLOTS.esimSearch`, `AD_SLOTS.rentalSearch`에 data-ad-slot 숫자 입력 | `src/lib/adsense.ts` |
-| GA4 | **미설정**: 측정 ID를 받아 `NEXT_PUBLIC_GA_ID`로 넣어야 함(빌드 환경변수 또는 layout 기본값) | `src/app/layout.tsx` |
+| GA4 | 연결됨 `G-WWRK868RN2`(실시간 이벤트 확인). 이벤트: affiliate_click, compare_search, contact_click, share_click, telecom_switch, inhouse_click | `src/app/layout.tsx`, `src/lib/analytics.ts` |
 
 **확인 필요:** Trip.com 딥링크가 대시보드에서 클릭으로 잡히는지. 사용자가 확인해야 한다.
 
@@ -106,8 +108,8 @@
 | GitHub 토큰 만료 | 만료 전 | 새 토큰 → `npx wrangler secret put GITHUB_TOKEN --config admin/wrangler.jsonc` |
 
 ## 7. 남은 일 (우선순위)
-1. **GA4 측정 ID 연결.** 30일 목표(2026-12-30 무렵: 검색 등록, 월 1,000명 방문, 제휴 클릭 100회) 판단에 필요하다.
-2. **Google Search Console·네이버 서치어드바이저 등록과 사이트맵 제출.** 소유 확인 코드는 사용자가 받고, 코드 삽입은 개발에서 한다.
+1. **GA4 (사용자 작업):** affiliate_click을 주요 이벤트로 표시, 데이터 보관 14개월로 변경.
+2. **검색 등록은 보류(사용자 결정, 2026-12-03).** 상품·기능 개발이 끝난 뒤 Google Search Console·네이버 서치어드바이저 등록과 사이트맵 제출. 그전에는 등록하지 않는다.
 3. **AdSense 승인 후 광고 단위 ID 2개 입력.**
 4. **Trip.com 딥링크 클릭 추적 확인.** 안 잡히면 공항별 단축 링크 방식으로 되돌린다.
 5. **제휴 위젯 확인:** Trip.com·Klook·DiscoverCars·Travelpayouts 대시보드에 렌터카 목록·가격 위젯이나 API가 있으면, 실시간 가격 칸에 목록을 직접 표시한다(사용자 희망).

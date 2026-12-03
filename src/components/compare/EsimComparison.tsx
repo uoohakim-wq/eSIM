@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, ChevronDown, SearchX, Smartphone } from "lucide-react";
+import { ArrowRight, ChevronDown, SearchX, Smartphone, Wifi } from "lucide-react";
 import { CHANNEL_LABELS, NETWORK_LABELS, type NetworkKey, type PlanOffer } from "@/data/esimPlans";
 import {
+  DATA_NEED_LABEL,
   DATA_NEED_OPTIONS,
   DEFAULT_FILTERS,
   ESIM_PLAN_COUNT,
@@ -13,6 +14,8 @@ import {
   type PlanMatch,
 } from "@/lib/esim";
 import { formatWon } from "@/lib/format";
+import { matchWifiPlans, sharedDataNeed } from "@/lib/wifi";
+import { trackEvent } from "@/lib/analytics";
 import TogglePill from "@/components/ui/TogglePill";
 import TrackedLink from "@/components/ui/TrackedLink";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -142,6 +145,24 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
   const eventBase = { city: citySlug, days, people, placement: "esim_list" };
   const update = (patch: Partial<PlanFilters>) => onFiltersChange({ ...filters, ...patch });
   const runKey = `${days}-${filters.dataNeed}-${filters.network}-${filters.hotspotOnly}`;
+  // 일행이 포켓 와이파이 1대를 나눠 쓰는 게 더 싸면 안내 (기기 데이터 = 1인 데이터 × 인원)
+  const wifiNeed = sharedDataNeed(filters.dataNeed, people);
+  const wifiBest = useMemo(
+    () => (people > 1 ? matchWifiPlans(days, people, wifiNeed)[0] : undefined),
+    [days, people, wifiNeed],
+  );
+  const wifiSaving = wifiBest && matches[0] ? matches[0].price - wifiBest.perPerson : 0;
+  const switchToWifi = () => {
+    trackEvent("telecom_switch", { from: "esim_wifi_hint", city: citySlug, days, people, saving: wifiSaving });
+    onFiltersChange({ ...filters, dataNeed: wifiNeed });
+    onTelecomTypeChange("wifi");
+    // 버튼이 사라지므로 바뀐 섹션 제목으로 포커스 이동 (키보드 사용자가 위치를 잃지 않도록)
+    requestAnimationFrame(() => {
+      const heading = document.getElementById("esim-title");
+      heading?.setAttribute("tabindex", "-1");
+      heading?.focus({ preventScroll: true });
+    });
+  };
 
   return (
     <section id="esim" aria-labelledby="esim-title" className="-scroll-mt-14 bg-surface-alt">
@@ -225,6 +246,26 @@ export default function EsimComparison({ citySlug, days, people, filters, roamin
                   1위가 통신사 로밍 최저 {formatWon(roamingPerPerson)}보다{" "}
                   <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(roamingPerPerson - matches[0].price)} 저렴</strong>
                 </p>
+              )}
+              {wifiBest && wifiSaving > 0 && (
+                <div className="mt-3 flex flex-col gap-3 rounded-2xl border border-line bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex gap-2 break-keep text-sm text-ink-sub">
+                    <Wifi className="mt-0.5 size-4 shrink-0 text-brand-deep" aria-hidden />
+                    <span>
+                      {people}명이 함께 다니면 포켓 와이파이 1대({DATA_NEED_LABEL[wifiNeed]})를 나눠 쓸 때 1인{" "}
+                      <strong className="font-bold text-ink">{formatWon(wifiBest.perPerson)}</strong>, eSIM 1위보다{" "}
+                      <strong className="whitespace-nowrap font-bold text-brand-tint-ink">{formatWon(wifiSaving)} 저렴</strong>해요.
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={switchToWifi}
+                    className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full border border-brand px-4 py-2 text-sm font-bold text-brand-deep hover:bg-brand-tint"
+                  >
+                    포켓 와이파이 보기
+                    <ArrowRight className="size-4" aria-hidden />
+                  </button>
+                </div>
               )}
               {/* 쿠팡 파트너스 필수 고지: 쿠팡 링크가 보이는 목록에서는 목록 위(첫 부분)에 표시 */}
               {visible.some((m) => m.plan.offers.some((o) => o.channel === "coupang")) && (

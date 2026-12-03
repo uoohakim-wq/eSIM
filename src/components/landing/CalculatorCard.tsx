@@ -1,13 +1,14 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
-import { CalendarDays, ChevronDown, Search, Smartphone, TrainFront } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { CalendarDays, Check, ChevronDown, Search, Share2, Smartphone, TrainFront } from "lucide-react";
 import { CITIES, TRIP_LIMITS, type CityData } from "@/data/japanData";
 import { UPCOMING_DESTINATIONS } from "@/data/siteContent";
 import type { SearchPhase } from "@/components/compare/SearchGate";
 import { formatNightsDays } from "@/lib/format";
 import { addDaysIso, diffDaysIso, formatDepartureDate } from "@/lib/departures";
 import Stepper from "@/components/ui/Stepper";
+import { trackEvent } from "@/lib/analytics";
 
 interface Props {
   city: CityData;
@@ -21,6 +22,77 @@ interface Props {
   onDaysChange: (days: number) => void;
   onPeopleChange: (people: number) => void;
   onSearch: (section: "esim" | "rental") => void;
+  getShareUrl: () => string; // 지금 조건을 담은 공유 주소
+}
+
+type ShareState = "idle" | "copied" | "failed";
+
+// 조건 공유: 휴대폰은 기본 공유 창, 안 되면 주소 복사. 복사도 막히면 주소를 보여 줘 직접 복사하게 함
+function ShareConditions({ city, days, people, getShareUrl }: { city: CityData; days: number; people: number; getShareUrl: () => string }) {
+  const urlId = useId();
+  const [state, setState] = useState<ShareState>("idle");
+  const [url, setUrl] = useState("");
+  // '복사했어요'는 잠깐만 보여 주고 원래 문구로
+  useEffect(() => {
+    if (state !== "copied") return;
+    const t = window.setTimeout(() => setState("idle"), 2500);
+    return () => window.clearTimeout(t);
+  }, [state]);
+
+  const share = async () => {
+    const link = getShareUrl();
+    setUrl(link);
+    const params = { city: city.slug, days, people };
+    // 공유 창은 휴대폰(터치)에서만. PC는 바로 주소 복사
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    if (touch && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: "새로트래블 여행 경비 비교", text: `${city.name} ${formatNightsDays(days)} · ${people}명 조건`, url: link });
+        trackEvent("share_click", { ...params, method: "web_share" });
+        setState("idle");
+        return;
+      } catch (e) {
+        if (e instanceof DOMException && e.name === "AbortError") return; // 사용자가 공유 창을 닫음
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      trackEvent("share_click", { ...params, method: "clipboard" });
+      setState("copied");
+    } catch {
+      setState("failed");
+    }
+  };
+
+  return (
+    <div className="mt-4 text-center">
+      <button
+        type="button"
+        onClick={share}
+        className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold text-ink-sub hover:bg-surface-alt hover:text-ink"
+      >
+        {state === "copied" ? <Check className="size-4 text-brand-deep" aria-hidden /> : <Share2 className="size-4" aria-hidden />}
+        {state === "copied" ? "링크를 복사했어요" : "이 조건 공유하기"}
+      </button>
+      <p aria-live="polite" className="sr-only">
+        {state === "copied" ? "공유 링크를 복사했어요" : ""}
+      </p>
+      {state === "failed" && (
+        <div className="mt-2 text-left">
+          <label htmlFor={urlId} className="text-xs text-ink-sub">
+            자동 복사가 안 돼요. 아래 주소를 길게 눌러 복사하세요.
+          </label>
+          <input
+            id={urlId}
+            readOnly
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+            className="mt-1 w-full rounded-xl border border-line bg-surface-alt px-3 py-2 text-xs text-ink"
+          />
+        </div>
+      )}
+    </div>
+  );
 }
 
 // 날짜 칸: 화면에는 "12월 24일 (목)"처럼 보여주고, 투명한 기본 날짜 입력을 위에 겹쳐 휴대폰·PC 기본 달력을 그대로 씀
@@ -116,6 +188,7 @@ export default function CalculatorCard({
   onDaysChange,
   onPeopleChange,
   onSearch,
+  getShareUrl,
 }: Props) {
   const destinationId = useId();
   const startId = useId();
@@ -212,6 +285,7 @@ export default function CalculatorCard({
           onClick={() => onSearch("rental")}
         />
       </div>
+      <ShareConditions city={city} days={days} people={people} getShareUrl={getShareUrl} />
     </div>
   );
 }

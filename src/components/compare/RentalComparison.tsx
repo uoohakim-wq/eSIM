@@ -96,14 +96,28 @@ export default function RentalComparison({ city, days, people, startDate, transp
   const pickup = startDate ? formatDepartureDate(startDate) : null;
   const dropoff = startDate ? formatDepartureDate(addDaysIso(startDate, rentalDays)) : null;
   const eventBase = { city: city.slug, days, people, placement: "rental_section", car_class: car.key };
-  // 회사별 공식 정가(통상기, 면책보상 포함) 가격순. 확인된 회사가 없으면 기존 참고값 사용
+  // 회사별 공식 정가(통상기, 면책보상 포함) 가격순 — 인터넷 할인 전 상한값
   const offers = companyOffers(city.slug, car.key, rentalDays, airport?.iata);
   const cheapest = offers[0];
-  const rentalTotal = cheapest ? cheapest.totalKrw : transport.carTotal;
-  const rentalPerPerson = cheapest ? roundTo10(cheapest.totalKrw / people) : transport.rentalPerPerson;
-  const transitCheaper = transport.transitPerPerson <= rentalPerPerson;
   const passes = TRANSIT_PASSES[city.slug] ?? [];
   const market = airport ? RENTAL_MARKET.airports[airport.iata] : undefined;
+  // 렌터카 1인 금액: 실제 예약가에 가까운 참고 시세(공항별 1일 최저 × 대여일) 우선 → 공식 정가 → 기존 참고값
+  const marketPerDay = market ? (car.seats <= 5 ? market.upTo5PerDay : market.sixPlusPerDay) : null;
+  const rentalBasis: "market" | "official" | "estimate" = marketPerDay ? "market" : cheapest ? "official" : "estimate";
+  const rentalTotal = marketPerDay ? marketPerDay * rentalDays : cheapest ? cheapest.totalKrw : transport.carTotal;
+  const rentalPerPerson = rentalBasis === "estimate" ? transport.rentalPerPerson : roundTo10(rentalTotal / people);
+  const transitCheaper = transport.transitPerPerson <= rentalPerPerson;
+  const rentalDetail =
+    `1대 ${rentalDays}일 ${formatWon(rentalTotal)} ÷ ${people}명` +
+    (rentalBasis === "market"
+      ? ` · 참고 시세(${RENTAL_MARKET.tripLabel} 조사) 기준`
+      : rentalBasis === "official" && cheapest
+        ? ` · ${cheapest.company.name} 공식 정가`
+        : "");
+  const rentalNote =
+    rentalBasis === "market" && cheapest
+      ? `대형사 공식 정가로는 1대 ${formatWon(cheapest.totalKrw)}이에요(1인 ${formatWon(roundTo10(cheapest.totalKrw / people))}). 실제 가격은 날짜·재고에 따라 달라요.`
+      : null;
 
   return (
     <section id="rental" aria-labelledby="rental-title" className="-scroll-mt-14 bg-white">
@@ -255,7 +269,8 @@ export default function RentalComparison({ city, days, people, startDate, transp
               title={`렌터카 · ${car.label} ${car.seats}인승`}
               perPerson={rentalPerPerson}
               cheaper={!transitCheaper}
-              detail={`1대 ${rentalDays}일 ${formatWon(rentalTotal)} ÷ ${people}명${cheapest ? ` · ${cheapest.company.name} 공식 정가` : ""}`}
+              detail={rentalDetail}
+              note={rentalNote}
             />
           </div>
 
@@ -394,7 +409,10 @@ export default function RentalComparison({ city, days, people, startDate, transp
           <p className="mt-6 text-xs leading-relaxed text-ink-sub">
             ※ 대중교통은 운영사 공식 요금이에요. 엔화는 {FX_JPY_KRW.source}(100엔 {FX_JPY_KRW.per100}원, {FX_JPY_KRW.checkedAt})로
             환산했어요.
-            {!cheapest && ` 렌터카는 ${RENTAL_RATES.basis} 기준 참고값이에요(${RENTAL_RATES.checkedAt} 확인).`} 렌터카 실제 가격은
+            {rentalBasis === "estimate" && ` 렌터카는 ${RENTAL_RATES.basis} 기준 참고값이에요(${RENTAL_RATES.checkedAt} 확인).`}
+            {rentalBasis === "market" &&
+              ` 렌터카 1인 금액은 ${RENTAL_MARKET.source} 참고 시세(${RENTAL_MARKET.surveyedAt} 조사, 연료·톨비 제외)로 계산했어요.`}{" "}
+            렌터카 실제 가격은
             위 실시간 검색에서 확인하세요.
           </p>
         </SearchGate>

@@ -17,3 +17,11 @@ export function matchWifiPlans(days: number, people: number, dataNeed: DataNeed)
     })
     .sort((a, b) => a.total - b.total);
 }
+
+// 일행이 1대를 나눠 쓸 때 기기에 필요한 데이터: 1인 하루 N GB × 인원 (하루 3GB를 넘으면 무제한)
+export function sharedDataNeed(need: DataNeed, people: number): DataNeed {
+  if (people <= 1 || need === "any" || need === "unlimited") return need;
+  const perPersonGb = { daily1: 1, daily2: 2, daily3: 3 }[need];
+  const total = perPersonGb * people;
+  return total <= 3 ? (`daily${total}` as DataNeed) : "unlimited";
+}
